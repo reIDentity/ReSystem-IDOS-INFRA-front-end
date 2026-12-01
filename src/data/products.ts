@@ -90,7 +90,12 @@ export function orderedCatalogue(rows: readonly LandingProject[]) {
     const row = featuredProject(product, rows);
     return row ? [row] : [];
   });
-  return [...featured, ...rows.filter(row => row.project.status === "PUBLISHED" && !productForProject(row.project.id))];
+  const visible = [...featured, ...rows.filter(row => row.project.status === "PUBLISHED" && !productForProject(row.project.id))];
+  // The API already returns the order staff saved. Keep which projects show, and
+  // keep featured products first only until a published project has been placed.
+  if (!rows.some(row => row.project.status === "PUBLISHED" && typeof row.project.displayOrder === "number")) return visible;
+  const shown = new Set(visible);
+  return rows.filter(row => shown.has(row));
 }
 
 export function projectCategory(row: LandingProject): Category | null {

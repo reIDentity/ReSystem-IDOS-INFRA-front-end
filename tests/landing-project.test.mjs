@@ -71,6 +71,35 @@ test('featured links keep their original until retirement, then bind only the re
   }
 });
 
+test('the landing grid and carousel follow the order staff saved without changing which projects show', () => {
+  const { products, orderedCatalogue } = clientRenderer().load('src/data/products.ts');
+  const [global, reaed] = products;
+  const row = (id, changes = {}) => ({ project: { id, status: 'PUBLISHED', title: id, displayOrder: null, ...changes } });
+  const original = row(global.projectId), featured = row(reaed.projectId), other = row('other-project'), newest = row('newest-project');
+  const hidden = row(global.replacementProjectId, { businessOpportunity: true, replacesProjectId: global.projectId });
+  const ids = rows => [...orderedCatalogue(rows)].map(r => r.project.id);
+  const place = rows => rows.map((r, i) => ({ project: { ...r.project, displayOrder: i + 1 } }));
+
+  // Nothing placed yet, or an API that does not send the field: featured products stay first.
+  const unplaced = [newest, other, featured, original];
+  assert.deepEqual(ids(unplaced), [global.projectId, reaed.projectId, 'newest-project', 'other-project']);
+  const legacy = unplaced.map(({ project }) => ({ project: { ...project, displayOrder: undefined } }));
+  assert.deepEqual(ids(legacy), ids(unplaced));
+
+  // Once saved, API order wins, with unplaced projects last as the API returns them.
+  assert.deepEqual(ids([...place([other, featured, original]), newest]), ['other-project', reaed.projectId, global.projectId, 'newest-project']);
+  assert.deepEqual(ids([...place([original, other]), featured]), [global.projectId, 'other-project', reaed.projectId]);
+
+  // A placed replacement still stays hidden while its original is published, as before.
+  const before = new Set(ids([hidden, other, original, featured]));
+  const after = ids(place([hidden, other, original, featured]));
+  assert.deepEqual(after, ['other-project', global.projectId, reaed.projectId]);
+  assert.deepEqual(new Set(after), before);
+
+  // A position left on a project that is no longer published does not count as a saved order.
+  assert.deepEqual(ids([row('retired', { status: 'ARCHIVED', displayOrder: 1 }), newest, original]), [global.projectId, 'newest-project']);
+});
+
 test('actual supply and owner-published yield populate existing slots without using marketing fixture totals', () => {
   const stats = landingProjectStats(project(), chain(), null);
   assert.equal(stats.sold, '12.34%'); assert.equal(stats.yieldPace, '6.50%'); assert.equal(stats.sale, 'Open');
