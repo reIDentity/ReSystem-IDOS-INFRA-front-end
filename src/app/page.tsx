@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { LandingData } from "@/components/LandingData";
 import { Calculator } from "@/components/Calculator";
 import { Compare } from "@/components/Compare";
@@ -16,6 +17,12 @@ import { WhyInvest } from "@/components/WhyInvest";
 import { Suspense, type ReactNode } from "react";
 import { getInitialLandingCatalogue } from "@/lib/platform/landing-server";
 import { connection } from "next/server";
+import { shareOpenGraph } from "@/lib/share-metadata";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: { ...shareOpenGraph, url: "/" },
+};
 
 async function PublishedLanding({ children }: { children: ReactNode }) {
   await connection();

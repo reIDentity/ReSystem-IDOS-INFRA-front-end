@@ -294,10 +294,20 @@ test('project metadata has exact canonical, descriptions and public artwork; mis
   const metadata = await page.generateMetadata({ params: Promise.resolve({ slug: 'infra-global' }) });
   assert.equal(metadata.title, 'INFRA Global — reSystem Investment');
   assert.equal(metadata.description, 'Real project details.');
-  assert.equal(metadata.alternates.canonical, 'https://investor.example.invalid/projects/infra-global');
+  assert.equal(metadata.alternates.canonical, 'https://shares.resystem.org/projects/infra-global');
   assert.equal(metadata.openGraph.url, metadata.alternates.canonical);
-  assert.equal(metadata.openGraph.images[0].url, `https://investor.example.invalid/api/artwork/${originalId}/${cid}?size=card`);
+  assert.equal(metadata.openGraph.images[0].url, `https://shares.resystem.org/api/artwork/${originalId}/${cid}?size=card`);
   assert.equal(metadata.openGraph.images[0].alt, 'INFRA Global');
+  assert.equal(metadata.twitter.images[0].url, metadata.openGraph.images[0].url);
+  assert.equal(metadata.openGraph.siteName, 'reSystem Investment');
+  const plainPage = pageModule(async () => ({ project: project(originalId, { title: 'INFRA Global' }), canonical: '/projects/infra-global' }));
+  const fallback = await plainPage.generateMetadata({ params: Promise.resolve({ slug: 'infra-global' }) });
+  for (const tags of [fallback.openGraph, fallback.twitter]) {
+    assert.equal(tags.title, 'INFRA Global — reSystem Investment');
+    assert.equal(tags.images[0].url, 'https://shares.resystem.org/images/social-share.png');
+    assert.equal(tags.images[0].width, 1200); assert.equal(tags.images[0].height, 630);
+  }
+  assert.equal(fallback.twitter.card, 'summary_large_image');
   const missing = pageModule(async () => null);
   await assert.rejects(missing.default({ params: Promise.resolve({ slug: 'not-published' }) }), error => error.status === 404);
   await assert.rejects(missing.generateMetadata({ params: Promise.resolve({ slug: 'not-published' }) }), error => error.status === 404);

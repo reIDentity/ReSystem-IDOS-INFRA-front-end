@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { SHARE_DESCRIPTION, SITE_ORIGIN, shareOpenGraph, shareTwitter } from "@/lib/share-metadata";
 import "./globals.css";
 import "./design.css";
 import "./fonts/fallbacks.css";
@@ -43,10 +44,13 @@ const montserrat = localFont({
   fallback: ["Montserrat Fallback"],
 });
 
+// Canonical and og:url belong to each page: set here, every child would inherit the home URL.
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_ORIGIN),
   title: "reSystem Investment — Own a share of the products that earn real revenue",
-  description:
-    "Buy fractions in published reSystem projects on BNB Smart Chain, Ethereum and TRON. Review current prices, confirmed revenue funding and allocated holder rewards.",
+  description: SHARE_DESCRIPTION,
+  openGraph: shareOpenGraph,
+  twitter: shareTwitter,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
