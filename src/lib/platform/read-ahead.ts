@@ -71,6 +71,7 @@ export function routeResources(href: string): string[] {
     case "/invest/support": return ["support"];
     case "/invest/notifications": return ["notifications", "notification-preferences", "email-notifications"];
     case "/invest/deposit": return ["multichain/wallet"];
+    case "/invest/referrals": return ["referral", "referral/commissions"];
     default: return [];
   }
 }

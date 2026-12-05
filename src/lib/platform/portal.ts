@@ -1,0 +1,65 @@
+/**
+ * Investment Portal display rules shared by checkout, holdings and referrals.
+ * Purchase checks mirror backend src/portal.ts so the screen never offers a
+ * quantity the backend refuses; the backend stays the authority.
+ */
+import { units } from "./money.ts";
+
+const whole = (value: string | null | undefined): value is string => typeof value === "string" && /^[0-9]+$/.test(value);
+
+/** Token units per whole block: 1 for V4 projects, 100 for V5. Absent or invalid means 1. */
+export function unitsPerBlockOf(source: unknown): number {
+  const value = source && typeof source === "object" ? (source as { unitsPerBlock?: unknown }).unitsPerBlock : undefined;
+  return typeof value === "number" && Number.isSafeInteger(value) && value > 1 && /^10*$/.test(String(value)) ? value : 1;
+}
+
+/** Shares held, from token units. ("120", 100) → "1.2"; ("1200") → "1,200". */
+export function formatShares(quantity: string, unitsPerBlock = 1): string {
+  const places = unitsPerBlock > 1 && /^10*$/.test(String(unitsPerBlock)) ? String(unitsPerBlock).length - 1 : 0;
+  return units(quantity, places);
+}
+
+/** Total shares across holdings that may use different units per block. */
+export function totalShares(items: readonly ({ totalShares: string } & Record<string, unknown>)[]): string {
+  const scale = items.reduce((max, item) => Math.max(max, unitsPerBlockOf(item)), 1);
+  const sum = items.reduce((total, item) => total + (whole(item.totalShares) ? BigInt(item.totalShares) * BigInt(scale / unitsPerBlockOf(item)) : 0n), 0n);
+  return formatShares(sum.toString(), scale);
+}
+
+/** A project's minimum order in blocks (default 1). */
+export function minimumBlocks(project: { minBlocks?: number | null } | null | undefined): number {
+  const value = project?.minBlocks;
+  return typeof value === "number" && Number.isSafeInteger(value) && value > 0 ? value : 1;
+}
+
+/** The smallest quantity the buyer may choose: the minimum, or exactly the rest when fewer remain. */
+export function lowestQuantity(minBlocks: number, remaining: bigint | null): bigint {
+  const min = BigInt(minBlocks);
+  return remaining !== null && remaining > 0n && remaining < min ? remaining : min;
+}
+
+/** Same rule as the backend's minimumViolation: at least the minimum, or exactly the remaining blocks. */
+export function meetsMinimum(quantity: bigint, minBlocks: number, remaining: bigint | null): boolean {
+  const min = BigInt(minBlocks);
+  if (quantity >= min) return true;
+  return remaining !== null && remaining < min && quantity === remaining;
+}
+
+export const KYC_NOTICE = "Complete identity verification in reID before buying.";
+export const HNI_NOTICE = "This sale tier is open to approved HNI investors only.";
+export const COMING_SOON_NOTICE = "This project is coming soon. Purchases open when it launches.";
+
+export type PurchaseNotice = "coming_soon" | "kyc" | "hni" | null;
+
+/** Which eligibility notice the checkout shows, in the backend's refusal order. */
+export function purchaseNotice(input: { listingStatus?: string | null; kycStatus?: string | null; requiresHni?: boolean | null }): PurchaseNotice {
+  if (input.listingStatus === "COMING_SOON") return "coming_soon";
+  if (input.kycStatus !== "approved") return "kyc";
+  if (input.requiresHni) return "hni";
+  return null;
+}
+
+/** USDT micros as a plain amount, e.g. "30000000" → "30". */
+export function usdt(micros: string | null | undefined): string {
+  return whole(micros) ? `${units(micros, 6)} USDT` : "—";
+}

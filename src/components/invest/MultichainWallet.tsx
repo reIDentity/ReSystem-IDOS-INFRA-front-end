@@ -7,6 +7,7 @@ import useSWRInfinite from "swr/infinite";
 import type { MultichainActivityResponse, MultichainPortfolioResponse, MultichainWalletResponse } from "@/lib/platform/api.generated";
 import { api } from "@/lib/platform/client";
 import { units } from "@/lib/platform/money";
+import { formatShares, totalShares, unitsPerBlockOf } from "@/lib/platform/portal";
 import { CopyButton, DataState, InvestorShell, Panel, Tag } from "./InvestorUI";
 import { MultichainReview, type Command } from "./MultichainProduct";
 import { usePlatform, useResource } from "./PlatformProvider";
@@ -152,7 +153,7 @@ export function MultichainWallet() {
                         <Link href={`/invest/products/${h.projectId}`}>{h.title}</Link>
                       </td>
                       <td>{networkName(c.network)}</td>
-                      <td>{units(c.shares, 0)}</td>
+                      <td>{formatShares(c.shares, unitsPerBlockOf(h))}</td>
                     </tr>
                   )),
                 )}
@@ -327,7 +328,7 @@ export function MultichainEarnings() {
         </p>
       ) : null}
       {items.map((h: Holding) => (
-        <Panel key={h.projectId} title={h.title} subtitle={`${units(h.totalShares, 0)} shares across ${h.chains.length} ${h.chains.length === 1 ? "network" : "networks"}`}>
+        <Panel key={h.projectId} title={h.title} subtitle={`${formatShares(h.totalShares, unitsPerBlockOf(h))} shares across ${h.chains.length} ${h.chains.length === 1 ? "network" : "networks"}`}>
           <div className="iv-table-scroll">
             <table className="iv-mcw-table">
               <thead>
@@ -345,7 +346,7 @@ export function MultichainEarnings() {
                   return (
                     <tr key={c.chainId}>
                       <td>{networkName(c.network)}</td>
-                      <td>{units(c.shares, 0)}</td>
+                      <td>{formatShares(c.shares, unitsPerBlockOf(h))}</td>
                       <td>{amount(c.claimableAtomic, c.usdtDecimals, "USDT")}</td>
                       <td>{amount(c.claimedAtomic, c.usdtDecimals, "USDT")}</td>
                       <td>
@@ -387,7 +388,7 @@ function ActivityRow({ item }: { item: Activity }) {
         </span>
       </div>
       <div>
-        {item.quantity ? <span>{units(item.quantity, 0)} {item.quantity === "1" ? "share" : "shares"}</span> : null}
+        {item.quantity ? <span>{formatShares(item.quantity, unitsPerBlockOf(item))} {formatShares(item.quantity, unitsPerBlockOf(item)) === "1" ? "share" : "shares"}</span> : null}
         {value ? <span>{value}</span> : null}
       </div>
       <div>
@@ -485,12 +486,12 @@ export function MultichainHome() {
   const portfolio = useResource<MultichainPortfolioResponse>("multichain/portfolio", 30000);
   const w = wallet.error ? undefined : wallet.data;
   const items = portfolio.error ? undefined : portfolio.data?.items;
-  const shares = items?.reduce((sum, h) => sum + (atomic(h.totalShares) ? BigInt(h.totalShares) : 0n), 0n);
+  const shares = items ? totalShares(items) : undefined;
   const claimable = items?.reduce((sum, h) => sum + h.chains.reduce((s, c) => s + (usdtSix(c.claimableAtomic, c.usdtDecimals) ?? 0n), 0n), 0n);
   const cards = [
     { title: "Wallet balance", value: w ? amount(w.usdtTotalAtomic, w.usdtTotalDecimals, "USDT") : "—", note: w && !w.complete ? "Some networks could not be read" : "USDT across all networks", href: "/invest/wallet" },
     { title: "Available to claim", value: claimable === undefined ? "—" : `${units(claimable.toString(), 6)} USDT`, note: "Claim on each network", href: "/invest/earnings" },
-    { title: "Shares held", value: shares === undefined ? "—" : units(shares.toString(), 0), note: items ? `${items.length} ${items.length === 1 ? "project" : "projects"}` : "Across all projects", href: "/invest/wallet" },
+    { title: "Shares held", value: shares === undefined ? "—" : shares, note: items ? `${items.length} ${items.length === 1 ? "project" : "projects"}` : "Across all projects", href: "/invest/wallet" },
   ];
   return (
     <InvestorShell page="home" title={`Welcome back, ${user.name.split(/\s+/)[0]}`} subtitle="Your reID wallet and shares on BNB Smart Chain, Ethereum and TRON">
