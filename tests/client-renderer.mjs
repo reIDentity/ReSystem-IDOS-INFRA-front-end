@@ -10,7 +10,8 @@ const ts = require('typescript');
 
 // Execute actual client components with real React hooks/DOM. Resource/transport
 // mocks are explicit per test; no server module or live connector may be loaded.
-export function clientRenderer(mocks = {}, expose = {}, clock = {}) {
+// `globals` adds explicit extra sandbox values (e.g. Response for route handlers).
+export function clientRenderer(mocks = {}, expose = {}, clock = {}, globals = {}) {
   const cache = new Map();
   function load(relative) {
     const file = path.resolve(repository, relative);
@@ -33,7 +34,7 @@ export function clientRenderer(mocks = {}, expose = {}, clock = {}) {
     const exposed = (expose[relative] || []).map(name => `module.exports.${name}=${name};`).join('\n');
     // Browser modules share an Error constructor; separate VM modules must too,
     // otherwise `error instanceof Error` incorrectly discards real client errors.
-    vm.runInNewContext(code + '\n' + exposed, { module: localModule, exports: localModule.exports, require: imports, Error, window: clock.window || globalThis.window, document: globalThis.document, Event: globalThis.window?.Event || globalThis.Event, TextDecoder, FormData: globalThis.FormData, File: globalThis.File, AbortController, AbortSignal, fetch: (...args) => globalThis.fetch(...args), crypto: globalThis.crypto, URL, URLSearchParams, console, Date: clock.Date || Date, setTimeout: clock.setTimeout || setTimeout, clearTimeout: clock.clearTimeout || clearTimeout }, { filename: file });
+    vm.runInNewContext(code + '\n' + exposed, { module: localModule, exports: localModule.exports, require: imports, Error, window: clock.window || globalThis.window, document: globalThis.document, Event: globalThis.window?.Event || globalThis.Event, TextDecoder, FormData: globalThis.FormData, File: globalThis.File, AbortController, AbortSignal, fetch: (...args) => globalThis.fetch(...args), crypto: globalThis.crypto, URL, URLSearchParams, console, Date: clock.Date || Date, setTimeout: clock.setTimeout || setTimeout, clearTimeout: clock.clearTimeout || clearTimeout, ...globals }, { filename: file });
     return localModule.exports;
   }
   return { load };

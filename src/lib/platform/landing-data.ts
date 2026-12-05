@@ -108,7 +108,7 @@ function multichainLandingProject(project: Project, supply: unknown, revenue: un
   const shared = supply as ProjectSupplyResponse, state = multichainState(shared), { current, limit } = multichainSaleLimit(shared, now);
   const priced = { ...project, currentPhase: current?.name ?? null, phasePriceAtomic: current?.priceUsdtMicros ?? null, phaseRemaining: current?.available ?? "0", reservedBlocks: shared.reservedBlocks };
   const sold = percentage(state.totalSupply, state.maxFractions);
-  return { ...empty, ...multichainRevenue(project, revenue, BigInt(state.totalSupply), now), project: priced, chain: state, stats: { ...empty.stats, sold, soldTitle: `${state.totalSupply} of ${state.maxFractions} shares issued across all networks`, sale: limit > 0n ? "Open" : "Closed", stage: SALE_STAGE_LABELS[saleStage(shared, now)] } };
+  return { ...empty, ...multichainRevenue(project, revenue, BigInt(state.totalSupply), now), project: priced, chain: state, stats: { ...empty.stats, sold, soldTitle: `${state.totalSupply} of ${state.maxFractions} shares issued across all networks`, sale: limit > 0n ? "Open" : "Closed", stage: project.listingStatus === "COMING_SOON" ? "Coming soon" : SALE_STAGE_LABELS[saleStage(shared, now)] } };
 }
 
 const usdt = (micros: bigint): AssetTotals => ({ REAED: 0n, USDT: micros });

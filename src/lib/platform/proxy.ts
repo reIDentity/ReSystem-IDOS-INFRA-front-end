@@ -22,6 +22,8 @@ const ROUTES: [RegExp, string[]][] = [
   [/^notification-preferences$/, ["GET", "PATCH"]],
   // Confirmation (verification/confirm, verify) is a backend-hosted page reached from the email link, never proxied.
   [/^email-notifications$/, ["GET", "PATCH", "DELETE"]], [/^email-notifications\/verification$/, ["POST"]],
+  // Referral engine: own code/tree, own commission ledger and the one-time shares-or-cash choice.
+  [/^referral$/, ["GET"]], [/^referral\/commissions$/, ["GET"]], [/^referral\/commissions\/[a-zA-Z0-9_-]+\/choice$/, ["POST"]],
 ];
 export function proxyConfig(env: Record<string, string | undefined>): ProxyConfig {
   if (!env.PLATFORM_API_BASE) throw new Error("Platform backend is not configured");

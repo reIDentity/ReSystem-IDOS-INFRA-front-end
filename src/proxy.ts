@@ -1,8 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { openSession, safeInvestorPath, SESSION_COOKIE } from "@/lib/auth/security";
+import { referralCookie, referralFromUrl } from "@/lib/referral-link";
 
-export async function proxy(request: NextRequest) {
-  if (request.nextUrl.pathname === "/invest") return NextResponse.next();
+// A `?ref=CODE` link on any page stores the code for checkout (last link wins).
+function withReferral(request: NextRequest, response: NextResponse) {
+  const code = referralFromUrl(request.nextUrl);
+  if (code) response.cookies.set(referralCookie(code, process.env.NODE_ENV === "production"));
+  return response;
+}
+
+async function investorGate(request: NextRequest) {
+  if (!request.nextUrl.pathname.startsWith("/invest/")) return NextResponse.next();
   // Live sessions belong to the backend. The authenticated server layout checks
   // them on every render; a legacy frontend cookie cannot authorize live access.
   if (process.env.PLATFORM_API_BASE) return NextResponse.next();
@@ -15,4 +23,15 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/invest/:path*"] };
+export async function proxy(request: NextRequest) {
+  return withReferral(request, await investorGate(request));
+}
+
+// The investor gate covers /invest/*. Other pages run the proxy only when a
+// `ref` query is present, so ordinary landing and asset requests skip it.
+export const config = {
+  matcher: [
+    "/invest/:path*",
+    { source: "/((?!invest/|api/|_next/|images/|fonts/|favicon.ico).*)", has: [{ type: "query", key: "ref" }] },
+  ],
+};

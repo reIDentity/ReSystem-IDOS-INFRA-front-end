@@ -64,7 +64,9 @@ test('the share image is a small 1200x630 PNG served as a public file outside th
   assert.equal(image.readUInt32BE(16), share.SHARE_IMAGE.width);
   assert.equal(image.readUInt32BE(20), share.SHARE_IMAGE.height);
   assert.ok(image.length < 300 * 1024);
-  assert.match(read('src/proxy.ts'), /matcher: \["\/invest\/:path\*"\]/);
+  // The sign-in gate covers /invest only; the referral-link matcher never runs for public images.
+  assert.match(read('src/proxy.ts'), /matcher: \[\s*"\/invest\/:path\*",/);
+  assert.match(read('src/proxy.ts'), /\(\?!invest\/\|api\/\|_next\/\|images\//);
 });
 
 test('the sitemap lists live-domain addresses even when the sign-in origin differs', async () => {
