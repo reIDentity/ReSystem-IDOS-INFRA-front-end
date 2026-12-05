@@ -1,5 +1,20 @@
 # reSystem Investment - start here
 
+## 5 December 2026 — multichain investor site; Investment Portal behind a flag
+
+**Multichain (merged to `dev`, PRs #23–#35, 19 November – 2 December).** The investor site now sells and shows multichain projects on BNB Smart Chain testnet, Ethereum Sepolia and TRON Nile. INFRA appears only as "coming soon"; its screens, routes and proxy endpoints were removed (#29). Wallet, Deposit, Earnings, Activity, Home, the landing page and public project pages read the multichain backend endpoints. Later PRs added landing revenue figures, simple buying, sale-stage tags, share previews and the saved project order. Merging `dev` deploys straight to production (`shares.resystem.org`) on Vercel.
+
+**Investment Portal / referral engine (branch `feat/investment-portal-investor`, draft PR #36).** This branch adds the referral page (`/invest/referrals`), a Referrals item in the account menu, the checkout referral-code line, Coming soon, minimum-purchase, KYC and HNI notices, fractional share display, the BFF `/v1/referral*` routes, `?ref=` capture into the `resystem_ref` cookie and the `/business-opportunity` redirect. The screens use existing styles only, under the 5 December exception in `AGENTS.md`. The programme plan is `output/plans/INVESTMENT_PORTAL_REFERRAL_ENGINE_PLAN_20261204.md` in the workspace root, outside this repository.
+
+**Release flag `INVESTMENT_PORTAL_ENABLED`.** This server-only variable is read at request time by `src/lib/platform/features.ts`. It is off unless set to exactly `true`. The authenticated layout passes it to `PlatformProvider` as `portal`, and `proxyConfig` passes it to the BFF. When it is off:
+- `/invest/referrals` renders the normal not-found page;
+- the account menu has no Referrals item;
+- checkout shows no referral line or code entry and sends no `referralCode`;
+- the BFF returns 404 for `/v1/referral*`;
+- the KYC notice appears only when the session supplies `kycRequired: true`.
+
+Coming soon, the minimum and HNI notices, and fractional display show only when the backend sends `listingStatus`, `minBlocks`, `requiresHni` or `unitsPerBlock`. Without those fields, every screen renders exactly as on `dev`. `?ref=` capture and `/business-opportunity` stay active because they change no screen. Turn the flag on in Vercel only after the backend referral routes, the session and project fields, and migration `202612050001` are live in production.
+
 ## 14 November 2026 — ZIP animation reference correction, local only
 
 Publication update: the owner authorized pushing this correction and opening a PR into `dev`, which now contains merged PR21. Keep it unmerged for owner review; the local-only statement below records the implementation checkpoint. All279 tests, lint and production build/TypeScript pass for the correction.

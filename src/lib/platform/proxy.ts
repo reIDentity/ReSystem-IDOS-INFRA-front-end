@@ -1,6 +1,8 @@
 /** Pure BFF boundary, separately tested without Next runtime or server credentials. */
 import { reidLinkOrigin } from "../reid/links.ts";
-export type ProxyConfig = { base: string; origin: string; approvalOrigin: string };
+import { investmentPortalEnabled } from "./features.ts";
+/** `portal` mirrors INVESTMENT_PORTAL_ENABLED; when false the referral routes stay closed. */
+export type ProxyConfig = { base: string; origin: string; approvalOrigin: string; portal?: boolean };
 const COOKIES = new Set(["resystem_session", "resystem_csrf", "resystem_oauth", "resystem_reid_device"]);
 const MAX_BODY = 64 * 1024;
 const MAX_RESPONSE = 2 * 1024 * 1024;
@@ -22,7 +24,9 @@ const ROUTES: [RegExp, string[]][] = [
   [/^notification-preferences$/, ["GET", "PATCH"]],
   // Confirmation (verification/confirm, verify) is a backend-hosted page reached from the email link, never proxied.
   [/^email-notifications$/, ["GET", "PATCH", "DELETE"]], [/^email-notifications\/verification$/, ["POST"]],
-  // Referral engine: own code/tree, own commission ledger and the one-time shares-or-cash choice.
+];
+// Referral engine (Investment Portal flag only): own code/tree, own commission ledger and the one-time shares-or-cash choice.
+const PORTAL_ROUTES: [RegExp, string[]][] = [
   [/^referral$/, ["GET"]], [/^referral\/commissions$/, ["GET"]], [/^referral\/commissions\/[a-zA-Z0-9_-]+\/choice$/, ["POST"]],
 ];
 export function proxyConfig(env: Record<string, string | undefined>): ProxyConfig {
@@ -35,7 +39,7 @@ export function proxyConfig(env: Record<string, string | undefined>): ProxyConfi
     if (value.protocol !== "https:" && !["localhost", "127.0.0.1", "[::1]"].includes(value.hostname)) throw new Error("HTTPS required");
   }
   if (base.search || base.hash || !["", "/", "/v1", "/v1/"].includes(base.pathname)) throw new Error("Invalid API base");
-  return { base: `${base.origin}/v1/`, origin: origin.origin, approvalOrigin: approval.origin };
+  return { base: `${base.origin}/v1/`, origin: origin.origin, approvalOrigin: approval.origin, portal: investmentPortalEnabled(env) };
 }
 export function platformCookies(cookie: string | null): string {
   return (cookie || "").split(";").map(x => x.trim()).filter(x => COOKIES.has(x.split("=", 1)[0] || "")).join("; ");
@@ -54,7 +58,8 @@ export async function proxyPlatform(request: Request, segments: string[], config
   const path = segments.join("/");
   const attachmentUpload = /^support\/[a-zA-Z0-9_-]+\/messages\/[a-zA-Z0-9_-]+\/attachments$/.test(path);
   const attachmentContent = /^support\/[a-zA-Z0-9_-]+\/attachments\/[a-zA-Z0-9_-]+\/content$/.test(path);
-  if (!ROUTES.some(([pattern, methods]) => pattern.test(path) && methods.includes(method))) return failure("Route unavailable.", 404);
+  const allowed = ([pattern, methods]: [RegExp, string[]]) => pattern.test(path) && methods.includes(method);
+  if (!ROUTES.some(allowed) && !(config.portal === true && PORTAL_ROUTES.some(allowed))) return failure("Route unavailable.", 404);
   if ((request.headers.get("cookie") || "").length > 16384) return failure("Request headers too large.", 431);
   const query = new URL(request.url).search; if (query.length > 4096) return failure("Query too large.", 414);
   const headers = new Headers({ Accept: "application/json", Origin: config.origin });

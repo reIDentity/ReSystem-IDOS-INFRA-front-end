@@ -7,9 +7,9 @@ import { api, SESSION_EXPIRED_EVENT } from "@/lib/platform/client";
 import { createReadAhead } from "@/lib/platform/read-ahead";
 import { ActionFeedbackProvider, useActionFeedback, type FeedbackOptions } from "../ActionFeedback";
 type NoticeOptions = FeedbackOptions;
-type PlatformContextValue = { user: InvestorUser; live: boolean; approvalOrigin: string; session: SessionResponse | null; notice: string; notify: (message: string, options?: NoticeOptions) => void; prefetch: (paths: readonly string[]) => void; requestResource: (path: string) => Promise<unknown> };
+type PlatformContextValue = { user: InvestorUser; live: boolean; portal: boolean; approvalOrigin: string; session: SessionResponse | null; notice: string; notify: (message: string, options?: NoticeOptions) => void; prefetch: (paths: readonly string[]) => void; requestResource: (path: string) => Promise<unknown> };
 const Context = createContext<PlatformContextValue | null>(null);
-function SessionScope({ children, user, live, approvalOrigin, initialSession }: { children: ReactNode; user: InvestorUser; live: boolean; approvalOrigin: string; initialSession?: SessionResponse | null }) {
+function SessionScope({ children, user, live, portal = false, approvalOrigin, initialSession }: { children: ReactNode; user: InvestorUser; live: boolean; portal?: boolean; approvalOrigin: string; initialSession?: SessionResponse | null }) {
   const { notice, notify } = useActionFeedback();
   const [invalidated, setInvalidated] = useState(false);
   const { mutate, cache } = useSWRConfig();
@@ -29,10 +29,11 @@ function SessionScope({ children, user, live, approvalOrigin, initialSession }: 
   const sessionEnded = invalidated || Boolean(session && (!session.authenticated || session.kind !== "investor" || session.user?.id !== user.id || session.user?.walletAddress?.toLowerCase() !== user.wallet.toLowerCase()));
   useEffect(() => { const expire = () => { active.current = false; reader.invalidate(); notify(""); setInvalidated(true); }; window.addEventListener(SESSION_EXPIRED_EVENT, expire); return () => window.removeEventListener(SESSION_EXPIRED_EVENT, expire); }, [reader, notify]);
   useEffect(() => { if (sessionEnded) { notify(""); active.current = false; reader.invalidate(); void mutate(key => Array.isArray(key) && key[0] === user.id, undefined, { revalidate: false }); } }, [sessionEnded, mutate, reader, user.id, notify]);
-  const value = useMemo(() => ({ user, live, approvalOrigin, session: session ?? null, notice: notice.message, notify, prefetch, requestResource }), [user, live, approvalOrigin, session, notice.message, notify, prefetch, requestResource]);
+  const value = useMemo(() => ({ user, live, portal, approvalOrigin, session: session ?? null, notice: notice.message, notify, prefetch, requestResource }), [user, live, portal, approvalOrigin, session, notice.message, notify, prefetch, requestResource]);
   return <Context.Provider value={value}>{sessionEnded ? <div className="investor-app iv-auth-loading"><h1>Your session has ended</h1><p>Connect with reID again to continue.</p><a className="iv-button iv-primary" href="/invest">Connect with reID</a></div> : children}</Context.Provider>;
 }
-export function PlatformProvider(props: { children: ReactNode; user: InvestorUser; live: boolean; approvalOrigin: string; initialSession?: SessionResponse | null }) {
+// `portal` is the server-side INVESTMENT_PORTAL_ENABLED flag (default off).
+export function PlatformProvider(props: { children: ReactNode; user: InvestorUser; live: boolean; portal?: boolean; approvalOrigin: string; initialSession?: SessionResponse | null }) {
   return <SWRConfig key={`${props.user.id}:${props.user.wallet.toLowerCase()}`} value={{ provider: () => new Map(), shouldRetryOnError: false, revalidateOnFocus: true }}><ActionFeedbackProvider><SessionScope {...props} /></ActionFeedbackProvider></SWRConfig>;
 }
 export function usePlatform() { const value = useContext(Context); if (!value) throw new Error("Investor session provider is missing"); return value; }

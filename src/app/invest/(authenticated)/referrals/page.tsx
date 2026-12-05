@@ -1,5 +1,12 @@
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { InvestorReferrals } from "@/components/invest/Referrals";
-export default function Page() {
+import { investmentPortalEnabled } from "@/lib/platform/features";
+
+export default async function Page() {
+  // Read the release flag at request time, never from a build-time prerender.
+  await connection();
+  if (!investmentPortalEnabled()) notFound();
   return <InvestorReferrals />;
 }
 

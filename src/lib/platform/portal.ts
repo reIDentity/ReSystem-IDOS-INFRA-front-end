@@ -51,11 +51,18 @@ export const COMING_SOON_NOTICE = "This project is coming soon. Purchases open w
 
 export type PurchaseNotice = "coming_soon" | "kyc" | "hni" | null;
 
-/** Which eligibility notice the checkout shows, in the backend's refusal order. */
-export function purchaseNotice(input: { listingStatus?: string | null; kycStatus?: string | null; requiresHni?: boolean | null }): PurchaseNotice {
+/**
+ * Which eligibility notice the checkout shows, in the backend's refusal order.
+ * With the Investment Portal flag off (`portal` false) each notice needs the
+ * backend field that drives it: KYC only when the session says `kycRequired`,
+ * so an older backend (kycStatus always "not_requested") keeps today's text.
+ * A session that says `kycRequired: false` or `isHni: true` never sees that notice.
+ */
+export function purchaseNotice(input: { listingStatus?: string | null; kycStatus?: string | null; requiresHni?: boolean | null; kycRequired?: unknown; isHni?: unknown }, portal = true): PurchaseNotice {
   if (input.listingStatus === "COMING_SOON") return "coming_soon";
-  if (input.kycStatus !== "approved") return "kyc";
-  if (input.requiresHni) return "hni";
+  const kycApplies = portal ? input.kycRequired !== false : input.kycRequired === true;
+  if (kycApplies && input.kycStatus !== "approved") return "kyc";
+  if (input.requiresHni === true && input.isHni !== true) return "hni";
   return null;
 }
 
