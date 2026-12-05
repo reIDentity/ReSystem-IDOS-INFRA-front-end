@@ -6,7 +6,7 @@ import type { MultichainPortfolioResponse, ProjectPage, ProjectSupplyResponse } 
 import { multichainSaleLimit, multichainState, saleStage, SALE_STAGE_LABELS } from "@/lib/platform/multichain-view";
 import type { Project } from "@/lib/platform/types";
 import { percentage, units } from "@/lib/platform/money";
-import { formatShares, unitsPerBlockOf } from "@/lib/platform/portal";
+import { COMING_SOON_LABEL, formatShares, isComingSoon, unitsPerBlockOf } from "@/lib/platform/portal";
 import { projectArtworkUrl } from "@/lib/platform/media";
 import { useResource } from "./PlatformProvider";
 import { DataState, InvestorShell, Tag } from "./InvestorUI";
@@ -17,7 +17,9 @@ const CATEGORIES = ["All", "Finance", "Real-world assets", "Identity", "Services
 
 export function ProjectCard({ project, ownedQuantity }: { project: Project; ownedQuantity?: string }) {
   const multichain = project.deploymentMode === "MULTICHAIN";
-  const shared = useResource<ProjectSupplyResponse>(multichain ? `projects/${project.id}/supply` : null, 60000);
+  // Coming soon cards use the existing INFRA coming-soon card: a stage tag and no sale figures.
+  const comingSoon = isComingSoon(project);
+  const shared = useResource<ProjectSupplyResponse>(multichain && !comingSoon ? `projects/${project.id}/supply` : null, 60000);
   const [now] = useState(() => Date.now());
   const image = project.media?.find(m => m.mimeType.startsWith("image/") && /^[a-zA-Z0-9]{32,120}$/.test(m.cid));
   const sharedSupply = shared.error ? undefined : shared.data;
@@ -27,13 +29,12 @@ export function ProjectCard({ project, ownedQuantity }: { project: Project; owne
   const price = current?.priceUsdtMicros ?? null;
   const owned = ownedQuantity && /^[0-9]+$/.test(ownedQuantity) && BigInt(ownedQuantity) > 0n;
   const stage = sharedSupply ? saleStage(sharedSupply, now) : null;
-  const comingSoon = project.listingStatus === "COMING_SOON";
-  const stageLabel = !multichain ? "INFRA · coming soon" : comingSoon ? "Coming soon" : stage ? SALE_STAGE_LABELS[stage] : shared.isLoading ? "Checking sales…" : "Sales status unavailable";
+  const stageLabel = !multichain ? "INFRA · coming soon" : comingSoon ? COMING_SOON_LABEL : stage ? SALE_STAGE_LABELS[stage] : shared.isLoading ? "Checking sales…" : "Sales status unavailable";
   const stageTone = !comingSoon && (stage === "presale" || stage === "public") ? "green" : "neutral";
   return <Link className="iv-product-card iv-explore-card" href={`/invest/products/${project.id}`}>
     <div className="iv-product-placeholder iv-explore-image">{image ? <Image src={projectArtworkUrl(project.id, image.cid)} alt={project.title} width={640} height={360} unoptimized /> : <span className="sr-only">Project image not supplied</span>}<span className="iv-explore-tags"><Tag tone={stageTone}>{stageLabel}</Tag>{owned ? <Tag tone="dark">You own {formatShares(ownedQuantity, unitsPerBlockOf(project))}</Tag> : null}</span><span className="iv-explore-project-mark" aria-hidden="true" /></div>
     <h2>{project.title}</h2><small>{project.location || "BNB · Ethereum · TRON"}</small><p>{project.description}</p>
-    {multichain ? <>
+    {multichain && !comingSoon ? <>
       <div className="iv-product-supply"><span>{issued === "—" ? shared.isLoading ? "Loading supply…" : "Supply unavailable" : `${issued} issued`}</span><span>{supply?.remainingSupply != null ? `${units(supply.remainingSupply, 0)} left` : "—"}</span></div>
       <div className="iv-progress" aria-hidden="true">{issued !== "—" ? <span style={{ width: issued }} /> : null}</div>
       {sharedSupply && <p>{current?.name ?? "No active phase"} · {units(sharedSupply.reservedBlocks, 0)} Reserved · {units(current?.available ?? "0", 0)} blocks remaining</p>}

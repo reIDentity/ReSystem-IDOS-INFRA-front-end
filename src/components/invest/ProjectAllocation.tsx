@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { SalePhasesResponse } from "@/lib/platform/api.generated";
 import { units } from "@/lib/platform/money";
+import { COMING_SOON_LABEL, COMING_SOON_NOTICE } from "@/lib/platform/portal";
 import { shareAllocationSegments, supplyAvailabilitySegments, type AllocationSegment } from "@/lib/platform/share-allocation";
 import styles from "./ProjectAllocationDesign.module.css";
 
@@ -49,7 +50,7 @@ function groupedTiles(groups: Group[], maximum: bigint) {
 }
 
 /** Confirmed availability and purpose allocations are separate, exact partitions. */
-export function ProjectAllocation({ total, issued, remaining, phased, view, saleLimit, loading = false, publicView = false, contributionHref }: {
+export function ProjectAllocation({ total, issued, remaining, phased, view, saleLimit, loading = false, publicView = false, contributionHref, comingSoon = false }: {
   total?: string;
   issued?: string;
   remaining?: string;
@@ -59,6 +60,8 @@ export function ProjectAllocation({ total, issued, remaining, phased, view, sale
   loading?: boolean;
   publicView?: boolean;
   contributionHref?: string;
+  /** Coming soon: nothing can be bought, so every phase shows the coming-soon lock. */
+  comingSoon?: boolean;
 }) {
   const availability = supplyAvailabilitySegments({ total, issued, remaining, reserved: phased ? view?.reservedBlocks : "0", saleLimit });
   const allocation = phased ? shareAllocationSegments({ total, issued, remaining, phased, allocation: view, saleLimit }) : null;
@@ -90,6 +93,7 @@ export function ProjectAllocation({ total, issued, remaining, phased, view, sale
   const safeHref = contributionHref && !/[\\\u0000-\u0020]/.test(contributionHref) && (/^\/(?!\/)/.test(contributionHref) || contributionHref.startsWith("#")) ? contributionHref : undefined;
 
   const phaseAccess = (phase: Phase) => {
+    if (comingSoon) return { title: COMING_SOON_LABEL, note: COMING_SOON_NOTICE, canBuy: false };
     const active = phase.id === view?.current?.id && phase.open && phase.status === "Active" && saleLimit! > 0n && BigInt(phase.remaining) > 0n;
     if (!active) return { title: phase.status === "Paused" ? "Phase paused" : phase.status === "Closed" ? "Phase closed" : "Not open for purchases", note: "These blocks cannot currently be purchased.", canBuy: false };
     if (publicView) return { title: "Connect to check your access", note: phase.whitelist ? "Only approved wallets can buy in this early-access phase." : "Connect with reID to review your investment.", canBuy: true };
@@ -99,7 +103,7 @@ export function ProjectAllocation({ total, issued, remaining, phased, view, sale
 
   return <section className={styles.allocation} aria-label="Project block allocation">
     <header className={styles.heading}><div><span className={styles.eyebrow}>Share allocation</span><h2>{count(total!)} total blocks</h2><p>See how blocks are allocated and what is available to buy now.</p></div>
-      <span className={styles.summaryBadge}>{count(saleLimit!.toString())} on sale now</span>
+      <span className={styles.summaryBadge}>{comingSoon ? COMING_SOON_LABEL : <>{count(saleLimit!.toString())} on sale now</>}</span>
     </header>
 
     <div className={styles.purposeBar} role="img" aria-label={(phased ? allocation! : availability).map(part => `${part.label}: ${count(part.count)} blocks, ${part.percentage}`).join("; ")}>

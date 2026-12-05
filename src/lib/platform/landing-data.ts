@@ -6,6 +6,7 @@ import { publishedLandingProject, landingProjectStats } from "./landing-project"
 import { readRevenueSeries, type VerifiedRevenueSeries } from "./revenue-values";
 import { units, percentage } from "./money";
 import { formatUsdEquivalent, type AssetTotals } from "./valuation";
+import { COMING_SOON_LABEL, isComingSoon } from "./portal";
 
 export const LANDING_REFRESH_MS = 60000;
 export const LANDING_MAX_AGE_MS = 120000;
@@ -64,9 +65,14 @@ export async function loadLanding(read: (path: string) => Promise<unknown>, now:
   return { projects: rows, fetchedAt: now() };
 }
 
-/** Never infer totals from a truncated history, an inconsistent ledger or an old canonical anchor. */
+/** A Coming soon project shows that stage and is never open to buy, whatever its supply says. */
 export function verifiedLandingProject(project: Project, chain: unknown, revenue: unknown, now: number): LandingProject {
-  if (project.deploymentMode === "MULTICHAIN") return multichainLandingProject(project, chain, revenue, now);
+  const row = project.deploymentMode === "MULTICHAIN" ? multichainLandingProject(project, chain, revenue, now) : infraLandingProject(project, chain, revenue, now);
+  return isComingSoon(project) ? { ...row, stats: { ...row.stats, stage: COMING_SOON_LABEL, sale: row.stats.sale === null ? null : "Closed" } } : row;
+}
+
+/** Never infer totals from a truncated history, an inconsistent ledger or an old canonical anchor. */
+function infraLandingProject(project: Project, chain: unknown, revenue: unknown, now: number): LandingProject {
   const stats = landingProjectStats(project, chain, revenue, now);
   const state = stats.sale !== null ? chain as ProjectChainResponse : null;
   let series = object(revenue) ? readRevenueSeries(revenue.series) : null;
@@ -108,7 +114,7 @@ function multichainLandingProject(project: Project, supply: unknown, revenue: un
   const shared = supply as ProjectSupplyResponse, state = multichainState(shared), { current, limit } = multichainSaleLimit(shared, now);
   const priced = { ...project, currentPhase: current?.name ?? null, phasePriceAtomic: current?.priceUsdtMicros ?? null, phaseRemaining: current?.available ?? "0", reservedBlocks: shared.reservedBlocks };
   const sold = percentage(state.totalSupply, state.maxFractions);
-  return { ...empty, ...multichainRevenue(project, revenue, BigInt(state.totalSupply), now), project: priced, chain: state, stats: { ...empty.stats, sold, soldTitle: `${state.totalSupply} of ${state.maxFractions} shares issued across all networks`, sale: limit > 0n ? "Open" : "Closed", stage: project.listingStatus === "COMING_SOON" ? "Coming soon" : SALE_STAGE_LABELS[saleStage(shared, now)] } };
+  return { ...empty, ...multichainRevenue(project, revenue, BigInt(state.totalSupply), now), project: priced, chain: state, stats: { ...empty.stats, sold, soldTitle: `${state.totalSupply} of ${state.maxFractions} shares issued across all networks`, sale: limit > 0n ? "Open" : "Closed", stage: SALE_STAGE_LABELS[saleStage(shared, now)] } };
 }
 
 const usdt = (micros: bigint): AssetTotals => ({ REAED: 0n, USDT: micros });
