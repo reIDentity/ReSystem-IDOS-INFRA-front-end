@@ -8,6 +8,7 @@ import { clientRenderer } from './client-renderer.mjs';
 import { proxyConfig, proxyPlatform } from '../src/lib/platform/proxy.ts';
 import { businessOpportunityTarget, parseReferralCode, readReferralCookie, referralCookie, referralFromUrl, REF_COOKIE, REF_MAX_AGE } from '../src/lib/referral-link.ts';
 import { formatShares, lowestQuantity, meetsMinimum, minimumBlocks, purchaseNotice, totalShares, unitsPerBlockOf, KYC_NOTICE, HNI_NOTICE, COMING_SOON_NOTICE } from '../src/lib/platform/portal.ts';
+import { investmentPortalEnabled } from '../src/lib/platform/features.ts';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https://investor.example.invalid' });
 for (const [key, value] of Object.entries({ window: dom.window, self: dom.window, document: dom.window.document, navigator: dom.window.navigator, HTMLElement: dom.window.HTMLElement })) Object.defineProperty(globalThis, key, { value, configurable: true });
@@ -85,7 +86,7 @@ test('the proxy stores a ?ref= code on any page (last link wins) and keeps the i
 });
 
 // ---------- BFF allowlist ----------
-const config = proxyConfig({ PLATFORM_API_BASE: 'http://127.0.0.1:3005/v1', PLATFORM_APP_ORIGIN: 'https://localhost:3002' });
+const config = proxyConfig({ PLATFORM_API_BASE: 'http://127.0.0.1:3005/v1', PLATFORM_APP_ORIGIN: 'https://localhost:3002', INVESTMENT_PORTAL_ENABLED: 'true' });
 const bff = (path, options = {}) => new Request(`https://localhost:3002/api/platform/${path}`, options);
 test('the BFF allows only the investor referral routes, with Origin and CSRF on the choice', async () => {
   const seen = [];
@@ -165,12 +166,14 @@ const ui = {
 };
 const resource = data => ({ data, error: undefined, isLoading: false, mutate: async () => {} });
 const wallet = `0x${'1'.repeat(40)}`;
-function checkout({ project = {}, phase = {}, kycStatus = 'approved', api } = {}) {
+// `portal` is the INVESTMENT_PORTAL_ENABLED flag; `legacy` drops every portal field, as the current production backend does.
+function checkout({ project = {}, phase = {}, kycStatus = 'approved', api, portal = true, session = null, legacy = false } = {}) {
+  const strip = (value, keys) => legacy ? Object.fromEntries(Object.entries(value).filter(([key]) => !keys.includes(key))) : value;
   const resources = {
-    'projects/p1': { id: 'p1', title: 'Portal Project', deploymentMode: 'MULTICHAIN', maxFractions: '1000', minBlocks: 4, listingStatus: 'LIVE', media: [], ...project },
+    'projects/p1': strip({ id: 'p1', title: 'Portal Project', deploymentMode: 'MULTICHAIN', maxFractions: '1000', minBlocks: 4, listingStatus: 'LIVE', media: [], ...project }, ['minBlocks', 'listingStatus']),
     'projects/p1/supply': { projectId: 'p1', maxFractions: '1000', reservedBlocks: '0', saleable: '1000', sold: '0', pendingReservations: '0', available: '1000', issuedOnChains: '0',
       chains: [{ chainId: 97, network: 'bsc-testnet', name: 'BNB Smart Chain Testnet', status: 'DEPLOYED', contract: '0xc', explorerUrl: null, issued: '0', chainCap: null, saleOpen: true }],
-      phases: [{ number: 1, name: 'Seed', status: 'ACTIVE', whitelist: false, blocks: '1000', sold: '0', reserved: '0', available: '100', priceUsdtMicros: '25000000', startsAt: null, endsAt: null, tier: 'SEED', requiresHni: false, ...phase }] },
+      phases: [strip({ number: 1, name: 'Seed', status: 'ACTIVE', whitelist: false, blocks: '1000', sold: '0', reserved: '0', available: '100', priceUsdtMicros: '25000000', startsAt: null, endsAt: null, tier: 'SEED', requiresHni: false, ...phase }, ['requiresHni'])] },
     chains: { chains: [{ chainId: 97, network: 'bsc-testnet', name: 'BNB Smart Chain Testnet', kind: 'evm', nativeSymbol: 'BNB', nativeDecimals: 18 }] },
     'multichain/wallet': { wallet, tronWallet: null, readAt: '2026-12-05T00:00:00Z', usdtTotalAtomic: '1000000000', usdtTotalDecimals: 6, complete: true, networks: [{ chainId: 97, network: 'bsc-testnet', status: 'ok', usdt: { balanceAtomic: '1000000000', decimals: 6 }, native: { balanceAtomic: '1000000000000000000', decimals: 18 } }] },
     'multichain/portfolio': { wallet, tronWallet: null, items: [] },
@@ -178,7 +181,7 @@ function checkout({ project = {}, phase = {}, kycStatus = 'approved', api } = {}
   const calls = [];
   const { MultichainProduct } = clientRenderer({
     './PlatformProvider': {
-      usePlatform: () => ({ user: { id: 'u1', name: 'QA', wallet, kycStatus }, live: true, approvalOrigin: 'https://app.reidentity.example', session: null }),
+      usePlatform: () => ({ user: { id: 'u1', name: 'QA', wallet, kycStatus }, live: true, portal, approvalOrigin: 'https://app.reidentity.example', session }),
       useResource: path => {
         if (path?.startsWith('projects/p1/multichain-quote')) { const q = new URL(path, 'https://x').searchParams.get('quantity'); return resource({ quantity: q, asset: 'USDT', chainId: 97, symbol: 'USDT', costDisplay: String(25 * Number(q)), costAtomic: String(25000000 * Number(q)), usdMicros: String(25000000 * Number(q)) }); }
         return resource(path ? resources[path] : undefined);
@@ -325,9 +328,9 @@ test('a refused choice stays open with the backend message and can be retried', 
 });
 
 // ---------- Account menu entry ----------
-test('Referrals is an account-menu item; the six navigation tabs are unchanged', () => {
+function shell(portal) {
   const { InvestorShell } = clientRenderer({
-    './PlatformProvider': { usePlatform: () => ({ user: { id: 'u1', name: 'Synthetic QA', wallet, kycStatus: 'approved' }, live: true, prefetch() {} }), useResource: () => resource({ items: [], nextCursor: null }) },
+    './PlatformProvider': { usePlatform: () => ({ user: { id: 'u1', name: 'Synthetic QA', wallet, kycStatus: 'not_requested' }, live: true, portal, prefetch() {} }), useResource: () => resource({ items: [], nextCursor: null }) },
     '../ActionFeedback': { useActionFeedback: () => ({ notify() {}, registerDialog: () => () => {}, available: true }), useFeedbackMessage() {} },
     'next/image': props => React.createElement('img', { alt: props.alt }),
     'next/navigation': { usePathname: () => '/invest/home', useRouter: () => ({ replace() {}, refresh() {} }) },
@@ -335,10 +338,136 @@ test('Referrals is an account-menu item; the six navigation tabs are unchanged',
     '@/components/Logo': { Logo: () => null },
     '@/lib/platform/client': { api: async () => ({}) },
   }).load('src/components/invest/InvestorUI.tsx');
-  const view = render(React.createElement(InvestorShell, { title: 'Home', subtitle: 'x', page: 'home' }, null));
+  return render(React.createElement(InvestorShell, { title: 'Home', subtitle: 'x', page: 'home' }, null));
+}
+
+test('Referrals is an account-menu item; the six navigation tabs are unchanged', () => {
+  const view = shell(true);
   const nav = view.getByRole('navigation', { name: 'Investor navigation' });
   assert.deepEqual([...nav.querySelectorAll('a')].map(a => a.textContent), ['Home', 'Explore', 'My earnings', 'Wallet', 'Activity', 'Support']);
   assert.equal(view.queryByRole('link', { name: 'Referrals' }), null);
   fireEvent.click(view.getByRole('button', { name: /Synthetic QA/ }));
   assert.equal(view.getByRole('link', { name: 'Referrals' }).getAttribute('href'), '/invest/referrals');
+});
+
+// ---------- INVESTMENT_PORTAL_ENABLED off (production until the portal backend ships) ----------
+test('the Investment Portal flag is server-side, off by default and on only for exactly "true"', () => {
+  assert.equal(investmentPortalEnabled({}), false);
+  for (const value of ['', 'false', '1', 'TRUE', 'yes', ' true']) assert.equal(investmentPortalEnabled({ INVESTMENT_PORTAL_ENABLED: value }), false, value);
+  assert.equal(investmentPortalEnabled({ INVESTMENT_PORTAL_ENABLED: 'true' }), true);
+  assert.equal(proxyConfig({ PLATFORM_API_BASE: 'http://127.0.0.1:3005/v1', PLATFORM_APP_ORIGIN: 'https://localhost:3002' }).portal, false);
+  assert.equal(config.portal, true);
+  const example = readFileSync(new URL('../.env.example', import.meta.url), 'utf8');
+  assert.match(example, /^INVESTMENT_PORTAL_ENABLED=$/m);
+  assert.doesNotMatch(example, /NEXT_PUBLIC_INVESTMENT_PORTAL/);
+  for (const file of ['src/components/invest/MultichainProduct.tsx', 'src/components/invest/InvestorUI.tsx', 'src/components/invest/PlatformProvider.tsx']) assert.doesNotMatch(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'), /process\.env|lib\/platform\/features/, file);
+  assert.match(readFileSync(new URL('../src/app/invest/(authenticated)/layout.tsx', import.meta.url), 'utf8'), /portal=\{investmentPortalEnabled\(\)\}/);
+});
+
+test('with the flag off the BFF returns 404 for every referral route and never calls the backend', async () => {
+  const off = proxyConfig({ PLATFORM_API_BASE: 'http://127.0.0.1:3005/v1', PLATFORM_APP_ORIGIN: 'https://localhost:3002', INVESTMENT_PORTAL_ENABLED: 'false' });
+  const seen = [];
+  const fetcher = async url => { seen.push(url); return Response.json({ ok: true }); };
+  const write = { method: 'POST', headers: { Origin: off.origin, 'X-CSRF-Token': 'csrf', 'Content-Type': 'application/json' }, body: '{"choice":"CASH"}' };
+  for (const [path, init] of [['referral', {}], ['referral/commissions', {}], ['referral/commissions?cursor=abc', {}], ['referral/commissions/c_1/choice', write]]) {
+    const response = await proxyPlatform(bff(path, init), path.split('?')[0].split('/'), off, fetcher);
+    assert.equal(response.status, 404, path);
+  }
+  assert.deepEqual(seen, []);
+  assert.equal((await proxyPlatform(bff('notifications'), ['notifications'], off, fetcher)).status, 200);
+  assert.deepEqual(seen, ['http://127.0.0.1:3005/v1/notifications']);
+  // A hand-built config without the flag also stays closed.
+  const { portal, ...bare } = config;
+  assert.equal(portal, true);
+  assert.equal((await proxyPlatform(bff('referral'), ['referral'], bare, fetcher)).status, 404);
+});
+
+function referralPage(env) {
+  const notFound = () => { throw new Error('NEXT_HTTP_ERROR_FALLBACK;404'); };
+  let connected = 0;
+  const { default: Page } = clientRenderer({
+    'next/navigation': { notFound },
+    'next/server': { connection: async () => { connected += 1; } },
+    '@/components/invest/Referrals': { InvestorReferrals: () => null },
+  }, {}, {}, { process: { env } }).load('src/app/invest/(authenticated)/referrals/page.tsx');
+  return { Page, connected: () => connected };
+}
+
+test('/invest/referrals is the normal not-found page with the flag off and renders with it on', async () => {
+  for (const env of [{}, { INVESTMENT_PORTAL_ENABLED: 'false' }]) {
+    const page = referralPage(env);
+    await assert.rejects(page.Page(), /NEXT_HTTP_ERROR_FALLBACK;404/);
+    assert.equal(page.connected(), 1, 'the flag is read at request time');
+  }
+  const on = referralPage({ INVESTMENT_PORTAL_ENABLED: 'true' });
+  const element = await on.Page();
+  assert.equal(element.type.name, 'InvestorReferrals');
+  assert.equal(on.connected(), 1);
+});
+
+test('with the flag off the account menu has no Referrals item and keeps its original links', () => {
+  const view = shell(false);
+  fireEvent.click(view.getByRole('button', { name: /Synthetic QA/ }));
+  assert.equal(view.queryByRole('link', { name: 'Referrals' }), null);
+  const menu = view.getByText('Verification: Not requested').parentElement;
+  assert.deepEqual([...menu.querySelectorAll('a')].map(a => a.textContent), ['Resale marketplace', 'Back to website']);
+  assert.equal(view.container.querySelector('a[href="/invest/referrals"]'), null);
+});
+
+test('PlatformProvider exposes the flag to client components and defaults it to off', () => {
+  const { PlatformProvider, usePlatform } = clientRenderer().load('src/components/invest/PlatformProvider.tsx');
+  const user = { id: 'u1', name: 'QA', wallet, kycStatus: 'not_requested' };
+  const seen = [];
+  function Probe() { seen.push(usePlatform().portal); return null; }
+  for (const props of [{}, { portal: true }]) { render(React.createElement(PlatformProvider, { user, live: false, approvalOrigin: 'https://app.reidentity.net', ...props }, React.createElement(Probe))); cleanup(); }
+  assert.deepEqual([seen[0], seen.at(-1)], [false, true]);
+});
+
+test('with the flag off and today\'s backend, checkout is unchanged: no referral line, code or KYC notice', async () => {
+  document.cookie = 'resystem_ref=abc123; Path=/';
+  const { view, calls } = checkout({ portal: false, legacy: true, kycStatus: 'not_requested', session: { user: { kycStatus: 'not_requested' } } });
+  assert.equal(view.getByLabelText('Share quantity').value, '1');
+  for (const value of ['1', '10', '50']) assert.equal(view.getByRole('button', { name: value }).disabled, false, value);
+  assert.equal(view.getByLabelText('Decrease share quantity').disabled, true);
+  assert.equal(view.queryByText(/Referral code/), null);
+  assert.equal(view.queryByText(/ABC123/), null);
+  assert.equal(view.queryByRole('button', { name: 'Change' }), null);
+  assert.equal(view.queryByRole('button', { name: 'Add a referral code' }), null);
+  assert.equal(view.queryByText(KYC_NOTICE), null);
+  assert.equal(view.queryByText(/HNI/), null);
+  assert.equal(view.queryByText('Coming soon'), null);
+  assert.ok(view.getByText(/You'll approve the payment in your reID app/));
+  assert.deepEqual([...view.container.querySelectorAll('.iv-order-summary dt')].map(node => node.textContent), ['Shares', 'Price per share']);
+  fireEvent.click(buyButton(view));
+  await waitFor(() => assert.equal(calls.length > 0, true));
+  assert.deepEqual(plain(calls[0][1]), { type: 'BUY', projectId: 'p1', chainId: 97, asset: 'USDT', quantity: '1', amountAtomic: '25000000' });
+});
+
+test('with the flag off, portal notices and the minimum appear only when the backend supplies their fields', () => {
+  const kyc = checkout({ portal: false, legacy: true, kycStatus: 'pending', session: { user: { kycStatus: 'pending', kycRequired: true } } });
+  assert.ok(kyc.view.getByText(KYC_NOTICE));
+  cleanup();
+  const soon = checkout({ portal: false, project: { listingStatus: 'COMING_SOON' } });
+  assert.ok(soon.view.getByText(COMING_SOON_NOTICE));
+  assert.equal(soon.view.queryByRole('button', { name: /^Buy / }), null);
+  cleanup();
+  const minimum = checkout({ portal: false });
+  assert.equal(minimum.view.getByLabelText('Share quantity').value, '4');
+  assert.equal(minimum.view.queryByRole('button', { name: 'Add a referral code' }), null);
+  cleanup();
+  const hni = checkout({ portal: false, phase: { requiresHni: true } });
+  assert.ok(hni.view.getByText(new RegExp(HNI_NOTICE.replace(/\./g, '\\.'))));
+});
+
+test('flag-off notices need their backend field; a session saying KYC is not required or the investor is HNI hides that notice', () => {
+  for (const kycStatus of ['not_requested', 'pending', 'incomplete', undefined]) assert.equal(purchaseNotice({ kycStatus, requiresHni: undefined }, false), null, String(kycStatus));
+  assert.equal(purchaseNotice({ kycStatus: 'pending', kycRequired: true }, false), 'kyc');
+  assert.equal(purchaseNotice({ kycStatus: 'approved', kycRequired: true }, false), null);
+  assert.equal(purchaseNotice({ listingStatus: 'COMING_SOON' }, false), 'coming_soon');
+  assert.equal(purchaseNotice({ kycStatus: 'not_requested', requiresHni: true }, false), 'hni');
+  assert.equal(purchaseNotice({ kycStatus: 'not_requested', requiresHni: true, isHni: true }, false), null);
+  // Flag on: unchanged unless the backend says otherwise.
+  assert.equal(purchaseNotice({ kycStatus: 'not_requested' }), 'kyc');
+  assert.equal(purchaseNotice({ kycStatus: 'not_requested', kycRequired: false }), null);
+  assert.equal(purchaseNotice({ kycStatus: 'approved', requiresHni: true, isHni: true }), null);
 });

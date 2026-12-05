@@ -73,9 +73,11 @@ export function MultichainProduct({ id }: { id: string }) {
   const live = (chains.data?.chains ?? []).filter((c) => deployments.some((d) => d.chainId === c.chainId));
   const wallet = useResource<MultichainWalletResponse>("multichain/wallet", 30000);
   const [payKey, setPayKey] = useState<string | null>(null);
-  const { user, session } = usePlatform();
+  const { user, session, portal } = usePlatform();
   // The referral link code (cookie) is read after hydration; typing replaces it for this order.
-  const cookieCode = useSyncExternalStore(noSubscribe, storedReferral, () => null);
+  // With the Investment Portal flag off the checkout ignores it entirely.
+  const storedCode = useSyncExternalStore(noSubscribe, storedReferral, () => null);
+  const cookieCode = portal ? storedCode : null;
   const [typedCode, setTypedCode] = useState<string | null>(null);
   const [typedQuantity, setQuantity] = useState<string | null>(null);
   const current0 = supply.data?.phases.find((ph) => ph.status === "ACTIVE");
@@ -111,10 +113,11 @@ export function MultichainProduct({ id }: { id: string }) {
   const valid = validWhole(quantity);
   const minimumOk = valid && meetsMinimum(BigInt(quantity), minBlocks, phaseRemaining);
   const allowed = minimumOk && saleLimit !== null && BigInt(quantity) <= saleLimit;
-  const editingCode = typedCode !== null;
+  const editingCode = portal && typedCode !== null;
   const referralCode = parseReferralCode(editingCode ? typedCode : cookieCode);
   const codeInvalid = editingCode && typedCode !== "" && !referralCode;
-  const notice = purchaseNotice({ listingStatus: p?.listingStatus, kycStatus: session?.user?.kycStatus ?? user.kycStatus, requiresHni: current?.requiresHni });
+  const sessionUser = session?.user as ({ kycRequired?: unknown; isHni?: unknown } & NonNullable<typeof session>["user"]) | null | undefined;
+  const notice = purchaseNotice({ listingStatus: p?.listingStatus, kycStatus: sessionUser?.kycStatus ?? user.kycStatus, requiresHni: current?.requiresHni, kycRequired: sessionUser?.kycRequired, isHni: sessionUser?.isHni }, portal);
   const quote = useResource<MultichainQuoteResponse>(
     chain && allowed ? `projects/${id}/multichain-quote?chainId=${chain.chainId}&asset=${asset}&quantity=${quantity}` : null,
     15000,
@@ -213,7 +216,7 @@ export function MultichainProduct({ id }: { id: string }) {
                     </div>
                   ) : null}
                 </dl>
-                {!cookieCode && !editingCode && saleLimit !== null && saleLimit > 0n ? <button type="button" className="iv-text-link" onClick={() => setTypedCode("")}>Add a referral code</button> : null}
+                {portal && !cookieCode && !editingCode && saleLimit !== null && saleLimit > 0n ? <button type="button" className="iv-text-link" onClick={() => setTypedCode("")}>Add a referral code</button> : null}
                 {codeInvalid ? <p className="iv-form-error" role="alert">Enter a referral code of 6 to 16 letters or numbers, or leave it empty.</p> : null}
                 <div className="iv-order-total">
                   <span>TOTAL</span>
