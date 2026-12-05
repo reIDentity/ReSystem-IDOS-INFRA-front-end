@@ -48,6 +48,21 @@ export function meetsMinimum(quantity: bigint, minBlocks: number, remaining: big
 export const KYC_NOTICE = "Complete identity verification in reID before buying.";
 export const HNI_NOTICE = "This sale tier is open to approved HNI investors only.";
 export const COMING_SOON_NOTICE = "This project is coming soon. Purchases open when it launches.";
+export const COMING_SOON_LABEL = "Coming soon";
+
+/**
+ * The backend's listing state. Only an explicit `COMING_SOON` closes a project to
+ * buying; `LIVE` or an absent field (older backends) keeps today's screens.
+ * This is not gated by the Investment Portal flag.
+ */
+export function isComingSoon(project: { listingStatus?: string | null } | null | undefined): boolean {
+  return project?.listingStatus === "COMING_SOON";
+}
+
+/** Live projects before Coming soon ones, otherwise keeping the given order. */
+export function liveFirst<T>(items: readonly T[], project: (item: T) => { listingStatus?: string | null } | null | undefined): T[] {
+  return [...items.filter(item => !isComingSoon(project(item))), ...items.filter(item => isComingSoon(project(item)))];
+}
 
 export type PurchaseNotice = "coming_soon" | "kyc" | "hni" | null;
 
@@ -59,7 +74,7 @@ export type PurchaseNotice = "coming_soon" | "kyc" | "hni" | null;
  * A session that says `kycRequired: false` or `isHni: true` never sees that notice.
  */
 export function purchaseNotice(input: { listingStatus?: string | null; kycStatus?: string | null; requiresHni?: boolean | null; kycRequired?: unknown; isHni?: unknown }, portal = true): PurchaseNotice {
-  if (input.listingStatus === "COMING_SOON") return "coming_soon";
+  if (isComingSoon(input)) return "coming_soon";
   const kycApplies = portal ? input.kycRequired !== false : input.kycRequired === true;
   if (kycApplies && input.kycStatus !== "approved") return "kyc";
   if (input.requiresHni === true && input.isHni !== true) return "hni";

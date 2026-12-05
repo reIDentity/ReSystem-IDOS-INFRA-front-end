@@ -8,6 +8,7 @@ import { assetLabel, contractAsset, decimals, units } from "@/lib/platform/money
 import { formatUsdEquivalent, type AssetTotals } from "@/lib/platform/valuation";
 import { projectArtworkUrl } from "@/lib/platform/media";
 import { projectContributionPath } from "@/lib/platform/public-project";
+import { COMING_SOON_LABEL, isComingSoon } from "@/lib/platform/portal";
 import { readRevenueSeries, revenueChart, revenueMoney } from "@/lib/platform/revenue-values";
 import { CopyButton, DataState } from "./InvestorUI";
 import { ProjectAllocation } from "./ProjectAllocation";
@@ -72,7 +73,10 @@ export function ProjectOverview({ project, state, revenue, saleLimit, supplyTota
   const funded = revenueAmounts(funding, "fundedAtomic"), paid = revenueAmounts(funding, "claimedTotalAtomic");
   const images = p?.media?.filter(media => media.mimeType.startsWith("image/") && /^[a-zA-Z0-9]{32,120}$/.test(media.cid)) || [];
   const deposits = funding?.history.status === "available" ? funding.history.items || [] : null;
-  const saleAvailable = saleLimit !== null && saleLimit > 0n;
+  // A Coming soon project has no shares on sale and no buy path, whatever its supply says.
+  const comingSoon = isComingSoon(p);
+  const onSale = comingSoon ? undefined : saleLimit?.toString();
+  const saleAvailable = !comingSoon && saleLimit !== null && saleLimit > 0n;
   const total = supplyTotal || p?.maxFractions;
   const indicativeYield = p?.indicativeYieldBps != null && Number.isSafeInteger(p.indicativeYieldBps) && p.indicativeYieldBps >= 0 ? `${units(String(p.indicativeYieldBps), 2)}%` : "—";
   const signInHref = p ? projectContributionPath(p.id) : "/invest";
@@ -86,12 +90,12 @@ export function ProjectOverview({ project, state, revenue, saleLimit, supplyTota
     <section className={styles.hero} aria-label="Project introduction">
       <div className={styles.heroCopy}>
         <Link className={styles.back} href={publicView ? "/#where" : "/invest/explore"}><ChevronLeft size={14} aria-hidden="true" />All products</Link>
-        <div className={styles.badges}><span className={styles.availability}><i className={saleAvailable ? styles.liveDot : ""} />{p ? saleAvailable ? "Open for investment" : saleLimit === null ? "Availability unverified" : "Purchases closed" : "Project unavailable"}</span>{!publicView && ownsShares ? <span className={styles.availability}>You own {yourShares} shares</span> : null}</div>
+        <div className={styles.badges}><span className={styles.availability}><i className={saleAvailable ? styles.liveDot : ""} />{p ? comingSoon ? COMING_SOON_LABEL : saleAvailable ? "Open for investment" : saleLimit === null ? "Availability unverified" : "Purchases closed" : "Project unavailable"}</span>{!publicView && ownsShares ? <span className={styles.availability}>You own {yourShares} shares</span> : null}</div>
         <h2>{p?.title || "Project details"}</h2>
         <p>{p?.description || "Project information is temporarily unavailable. Please try again shortly."}</p>
         <div className={styles.chips}><span>FRACTIONAL OWNERSHIP</span><span>{networks ? `${networks.length} ${networks.length === 1 ? "NETWORK" : "NETWORKS"}` : "INFRA NETWORK"}</span><span>WALLET APPROVAL</span></div>
       </div>
-      <div className={styles.stage}><figure className={styles.shot}>{images[0] ? <Image src={projectArtworkUrl(p!.id, images[0].cid)} alt={p?.title || "Project image"} width={600} height={650} unoptimized loading="eager" /> : <div className={styles.imageEmpty}><Grid2X2 size={42} aria-hidden="true" /><span>Project image not supplied</span></div>}<figcaption><i />{saleLimit !== null ? `${amount(saleLimit.toString(), 0)} SHARES ON SALE` : "AVAILABILITY UNAVAILABLE"}</figcaption></figure></div>
+      <div className={styles.stage}><figure className={styles.shot}>{images[0] ? <Image src={projectArtworkUrl(p!.id, images[0].cid)} alt={p?.title || "Project image"} width={600} height={650} unoptimized loading="eager" /> : <div className={styles.imageEmpty}><Grid2X2 size={42} aria-hidden="true" /><span>Project image not supplied</span></div>}<figcaption><i />{comingSoon ? COMING_SOON_LABEL.toUpperCase() : saleLimit !== null ? `${amount(saleLimit.toString(), 0)} SHARES ON SALE` : "AVAILABILITY UNAVAILABLE"}</figcaption></figure></div>
     </section>
 
     <section className={`${styles.card} ${styles.moneyFlow}`} aria-label="Project money flow">
@@ -111,8 +115,8 @@ export function ProjectOverview({ project, state, revenue, saleLimit, supplyTota
       <div className={styles.pricingCopy}><span className={styles.label}>Share pricing</span><h2><em>{amount(usdtPrice, 6)}</em> USDT per share</h2><div className={styles.factList}>{pricingFacts.map(({ Icon, title, text }) => <div key={title}><IconBox><Icon size={18} aria-hidden="true" /></IconBox><p><strong>{title}</strong><span>{text}</span></p></div>)}</div></div>
       <div className={styles.pricingStage}>
         <div className={styles.pricingGlow} aria-hidden="true" />
-        <div className={styles.availableFloat}><span className={styles.miniRing} aria-hidden="true" /><div><strong>{amount(saleLimit?.toString(), 0)}</strong><small>On sale now</small></div></div>
-        <div className={styles.priceCard}><span className={styles.label}>Price per share</span><p className={styles.personal}>Your shares · <b>{yourShares}</b></p><div className={styles.prices}>{networks ? <><div><small>Pay with USDT</small><strong>{amount(usdtPrice, 6)}</strong><small>USDT</small></div><div><small>Or the network coin</small><strong>{coins || "—"}</strong><small>At the live rate</small></div></> : <><div><small>Pay with reAED</small><strong>{amount(nativePrice, 18)}</strong><small>reAED</small></div><div><small>Or pay with USDT</small><strong>{amount(usdtPrice, 6)}</strong><small>USDT</small></div></>}</div><div className={styles.chartBars}>{[[total, "Maximum shares"], [supply?.totalSupply, "Issued shares"], [saleLimit?.toString(), "On sale now"]].map(([value, label]) => <div key={label}><div className={styles.barTrack}><i style={{ height: barHeight(value, total) }} /></div><small>{label}</small><strong>{amount(value, 0)}</strong></div>)}</div></div>
+        <div className={styles.availableFloat}><span className={styles.miniRing} aria-hidden="true" /><div><strong>{amount(onSale, 0)}</strong><small>On sale now</small></div></div>
+        <div className={styles.priceCard}><span className={styles.label}>Price per share</span><p className={styles.personal}>Your shares · <b>{yourShares}</b></p><div className={styles.prices}>{networks ? <><div><small>Pay with USDT</small><strong>{amount(usdtPrice, 6)}</strong><small>USDT</small></div><div><small>Or the network coin</small><strong>{coins || "—"}</strong><small>At the live rate</small></div></> : <><div><small>Pay with reAED</small><strong>{amount(nativePrice, 18)}</strong><small>reAED</small></div><div><small>Or pay with USDT</small><strong>{amount(usdtPrice, 6)}</strong><small>USDT</small></div></>}</div><div className={styles.chartBars}>{[[total, "Maximum shares"], [supply?.totalSupply, "Issued shares"], [onSale, "On sale now"]].map(([value, label]) => <div key={label}><div className={styles.barTrack}><i style={{ height: barHeight(value, total) }} /></div><small>{label}</small><strong>{amount(value, 0)}</strong></div>)}</div></div>
         <div className={styles.rateCard}><strong>{networks ? "Live exchange rate" : "Fixed exchange rate"}</strong><svg viewBox="0 0 160 50" aria-hidden="true"><path d="M0 25 H160 V50 H0Z" fill="#eaf2ff" /><path d="M0 25 H160" stroke="#a6b8ff" strokeWidth="2" /><circle cx="110" cy="25" r="4" fill="white" stroke="#7b91ff" strokeWidth="2" /></svg><span>{networks ? "Coins are priced when you buy" : "1 USDT = 3.6 reAED"}</span></div>
         <div className={styles.issuedFloat}><span aria-hidden="true"><Check size={18} /></span><div><small>Issued shares</small><strong>{amount(supply?.totalSupply, 0)} issued</strong></div></div>
       </div>
@@ -129,7 +133,7 @@ export function ProjectOverview({ project, state, revenue, saleLimit, supplyTota
       ].map(({ Icon, title, text }) => <div key={title}><IconBox><Icon size={20} aria-hidden="true" /></IconBox><p><strong>{title}</strong><span>{text}</span></p></div>)}</div>
     </section>
 
-    <section className={`${styles.card} ${styles.allocation}`} aria-label="Project share allocation"><ProjectAllocation total={supplyTotal} issued={supply?.totalSupply} remaining={supply?.remainingSupply} phased={!!p?.businessOpportunity || !!networks} view={view} saleLimit={saleLimit} loading={state.isLoading || allocationLoading} publicView={publicView} contributionHref={contributeHref} /><DataState publicView={publicView} error={state.error} onRetry={() => void state.mutate()} /></section>
+    <section className={`${styles.card} ${styles.allocation}`} aria-label="Project share allocation"><ProjectAllocation total={supplyTotal} issued={supply?.totalSupply} remaining={supply?.remainingSupply} phased={!!p?.businessOpportunity || !!networks} view={view} saleLimit={comingSoon && saleLimit !== null ? 0n : saleLimit} comingSoon={comingSoon} loading={state.isLoading || allocationLoading} publicView={publicView} contributionHref={contributeHref} /><DataState publicView={publicView} error={state.error} onRetry={() => void state.mutate()} /></section>
 
     <div className={styles.revenueGrid}>
       <section className={`${styles.card} ${styles.revenue}`} aria-label="Revenue so far"><div className={styles.sectionHeading}><span className={styles.label}>Revenue so far</span><Confirmed available={!!funding} /></div><div className={styles.revenueMetrics}>{[

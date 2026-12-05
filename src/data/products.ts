@@ -1,4 +1,5 @@
 import type { LandingProject } from "@/lib/platform/landing-data";
+import { liveFirst } from "@/lib/platform/portal";
 
 export type Category = "Finance" | "Real-world assets" | "Identity" | "Services" | "Infrastructure";
 
@@ -93,7 +94,8 @@ export function orderedCatalogue(rows: readonly LandingProject[]) {
   const visible = [...featured, ...rows.filter(row => row.project.status === "PUBLISHED" && !productForProject(row.project.id))];
   // The API already returns the order staff saved. Keep which projects show, and
   // keep featured products first only until a published project has been placed.
-  if (!rows.some(row => row.project.status === "PUBLISHED" && typeof row.project.displayOrder === "number")) return visible;
+  // That fallback order is our own, so Live projects come before Coming soon ones.
+  if (!rows.some(row => row.project.status === "PUBLISHED" && typeof row.project.displayOrder === "number")) return liveFirst(visible, row => row.project);
   const shown = new Set(visible);
   return rows.filter(row => shown.has(row));
 }

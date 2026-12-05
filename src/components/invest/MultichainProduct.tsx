@@ -20,7 +20,7 @@ import { ReidApprovalQr } from "./platform/ReidMobile";
 import { ProjectOverview, SupplyTiles, type ProjectNetwork } from "./ProjectOverview";
 import { isOpen, phasedView } from "@/lib/platform/multichain-view";
 import { ShareAllocation } from "./ShareAllocation";
-import { COMING_SOON_NOTICE, formatShares, HNI_NOTICE, KYC_NOTICE, lowestQuantity, meetsMinimum, minimumBlocks, purchaseNotice, unitsPerBlockOf } from "@/lib/platform/portal";
+import { COMING_SOON_LABEL, COMING_SOON_NOTICE, formatShares, HNI_NOTICE, isComingSoon, KYC_NOTICE, lowestQuantity, meetsMinimum, minimumBlocks, purchaseNotice, unitsPerBlockOf } from "@/lib/platform/portal";
 import { parseReferralCode, readReferralCookie } from "@/lib/referral-link";
 import "./MultichainProduct.css";
 import styles from "./ProjectPageDesign.module.css";
@@ -108,7 +108,8 @@ export function MultichainProduct({ id }: { id: string }) {
   const current = s?.phases.find((ph) => ph.status === "ACTIVE");
   const view = s ? phasedView(s, now) : undefined;
   const anyOpen = deployments.some((d) => d.saleOpen);
-  const comingSoon = p?.listingStatus === "COMING_SOON";
+  // Coming soon (with or without the Investment Portal flag): no quantity, payment or buy controls.
+  const comingSoon = isComingSoon(p);
   const saleLimit = !s ? null : comingSoon || !current || !isOpen(current, now) || !deployment?.saleOpen ? 0n : BigInt(current.available);
   const valid = validWhole(quantity);
   const minimumOk = valid && meetsMinimum(BigInt(quantity), minBlocks, phaseRemaining);
@@ -172,13 +173,14 @@ export function MultichainProduct({ id }: { id: string }) {
                   {documents.length ? documents.map((document) => <a className="iv-button iv-document" href={publicIpfsUrl(document.cid)} target="_blank" rel="noopener noreferrer" key={document.cid}><AssetIcon name="92135" width={16} />{document.filename} ↗</a>) : <span className="iv-pd-document-empty"><AssetIcon name="92135" width={16} />No documents published</span>}
                 </div>
               </div>
-              <ShareAllocation total={s?.maxFractions} issued={s?.sold} remaining={s?.available} phased view={view} saleLimit={saleLimit} walletLimit={null} asset="USDT" saleOpen={anyOpen} paused={false} noGas={false} phasedLoading={supply.isLoading} selected={allowed ? quantity : undefined} />
+              <ShareAllocation total={s?.maxFractions} issued={s?.sold} remaining={s?.available} phased view={view} saleLimit={saleLimit} walletLimit={null} asset="USDT" saleOpen={anyOpen} paused={false} noGas={false} phasedLoading={supply.isLoading} selected={allowed ? quantity : undefined} comingSoon={comingSoon} />
             </div>
             <div className={styles.chooseActions}>
               <div className={styles.supplyPanel}>
                 <div className="iv-block-legend"><span><i className="iv-pd-issued-key" />ISSUED</span><span><i className="iv-legend-available" />ON SALE</span><span><i className="iv-pd-later-key" />NOT ON SALE</span><span><i className="iv-pd-reserved-key" />RESERVED</span><span><i className="iv-legend-selected" />SELECTED</span><span>SUPPLY OVERVIEW · 2% PER TILE</span></div>
                 <div className="iv-block-progress" aria-hidden="true">{issuedPercent !== "—" ? <span style={{ width: issuedPercent }} /> : null}</div>
                 <div className="iv-block-grid-wrap"><SupplyTiles issued={s?.sold} maximum={s?.maxFractions} selected={allowed ? quantity : "0"} reserved={s?.reservedBlocks} onSale={saleLimit?.toString()} /></div>
+                {comingSoon ? null : <>
                 <div className="iv-block-controls">
                   <div>
                     <button type="button" aria-label="Decrease share quantity" disabled={!valid || BigInt(quantity) <= lowest} onClick={() => adjust(-1n)}>−</button>
@@ -189,8 +191,10 @@ export function MultichainProduct({ id }: { id: string }) {
                   {["1", "10", "50"].map((value) => <button type="button" aria-pressed={quantity === value} disabled={saleLimit === null || BigInt(value) > saleLimit || !meetsMinimum(BigInt(value), minBlocks, phaseRemaining)} key={value} onClick={() => setQuantity(value)}>{value}</button>)}
                 </div>
                 {!valid ? <p className="iv-form-error" role="alert">Enter a whole share quantity greater than zero.</p> : !minimumOk ? <p className="iv-form-error" role="alert">{phaseRemaining !== null && phaseRemaining < BigInt(minBlocks) ? `Only ${units(String(phaseRemaining), 0)} shares remain in this phase, so this purchase must be exactly ${units(String(phaseRemaining), 0)}.` : `The minimum purchase for this project is ${minBlocks} ${minBlocks === 1 ? "share" : "shares"}.`}</p> : saleLimit !== null && saleLimit > 0n && !allowed ? <p className="iv-form-error">Choose up to {units(String(saleLimit), 0)} shares.</p> : null}
+                </>}
               </div>
               <div className={`iv-order-summary ${styles.orderSummary}`}>
+                {comingSoon ? null : <>
                 <p className="iv-eyebrow">PAY WITH</p>
                 {options.length ? (
                   <div className="iv-pay-options" role="radiogroup" aria-label="Pay with">
@@ -226,7 +230,8 @@ export function MultichainProduct({ id }: { id: string }) {
                   </div>
                 </div>
                 <DataState error={quote.error} onRetry={() => void quote.mutate()} />
-                {comingSoon ? <Tag tone="neutral">Coming soon</Tag> : <button className="iv-button iv-primary iv-full" disabled={!canBuy} onClick={() => chain && q && setCommand({ type: "BUY", projectId: id, chainId: chain.chainId, asset, quantity, amountAtomic: q.costAtomic, ...(referralCode ? { referralCode } : {}) })}>{q && valid ? `Buy ${count(quantity)} ${quantity === "1" ? "share" : "shares"} · ${q.costDisplay} ${q.symbol}` : "Buy shares"}</button>}
+                </>}
+                {comingSoon ? <Tag tone="neutral">{COMING_SOON_LABEL}</Tag> : <button className="iv-button iv-primary iv-full" disabled={!canBuy} onClick={() => chain && q && setCommand({ type: "BUY", projectId: id, chainId: chain.chainId, asset, quantity, amountAtomic: q.costAtomic, ...(referralCode ? { referralCode } : {}) })}>{q && valid ? `Buy ${count(quantity)} ${quantity === "1" ? "share" : "shares"} · ${q.costDisplay} ${q.symbol}` : "Buy shares"}</button>}
                 <p className="iv-muted">{notice === "coming_soon" ? COMING_SOON_NOTICE : saleLimit === 0n ? (current && !anyOpen ? "Sales haven't opened yet." : "There are no shares on sale now.") : notice === "kyc" ? KYC_NOTICE : notice === "hni" ? <>{HNI_NOTICE} <Link className="iv-text-link" href="/invest/support">Contact support</Link> to join the waitlist.</> : "You'll approve the payment in your reID app. The first USDT payment on a network asks you to approve twice."}</p>
                 <small>Returns depend on future revenue. Review the exact transaction before signing.</small>
               </div>

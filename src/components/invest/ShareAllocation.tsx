@@ -6,6 +6,7 @@ import {
   type PaymentAsset,
 } from "@/lib/platform/money";
 import { allocationPercentage, shareAllocationSegments } from "@/lib/platform/share-allocation";
+import { COMING_SOON_LABEL, COMING_SOON_NOTICE } from "@/lib/platform/portal";
 
 export type PhasedSale = Extract<SalePhasesResponse, { mode: "phased" }>;
 const count = (value: string | undefined) =>
@@ -25,6 +26,7 @@ export function ShareAllocation({
   phasedLoading,
   selected,
   publicView = false,
+  comingSoon = false,
 }: {
   total?: string;
   issued?: string;
@@ -40,6 +42,8 @@ export function ShareAllocation({
   phasedLoading: boolean;
   selected?: string;
   publicView?: boolean;
+  /** Coming soon: no shares on sale and no buying guidance, only the coming-soon notice. */
+  comingSoon?: boolean;
 }) {
   const allocation = shareAllocationSegments({ total, issued, remaining, phased, allocation: view, saleLimit });
   const phase = view?.current;
@@ -66,7 +70,9 @@ export function ShareAllocation({
       </div>
       <dl className="iv-share-availability" aria-label="Purchase availability">
         <div><dt>On sale now</dt><dd><strong>
-          {saleLimit === null
+          {comingSoon
+            ? COMING_SOON_LABEL
+            : saleLimit === null
             ? phasedLoading
               ? "Checking…"
               : "Unavailable"
@@ -75,7 +81,9 @@ export function ShareAllocation({
         <div><dt>{publicView ? "Your eligibility" : "Available to you"}</dt><dd><strong>{publicView ? "Sign in to check" : walletLimit === null ? "Unavailable" : `${count(String(walletLimit))} shares`}</strong></dd></div>
       </dl>
       <div className="iv-share-sale-details">
-      {paused ? (
+      {comingSoon ? (
+        <p>{COMING_SOON_NOTICE}</p>
+      ) : paused ? (
         <p>Purchases are paused.</p>
       ) : saleOpen === false ? (
         <p>The primary sale is closed.</p>
@@ -110,7 +118,7 @@ export function ShareAllocation({
       {noGas && saleLimit !== null && saleLimit > 0n && (
         <p>Your wallet needs the network coin (tBNB, ETH or TRX) to pay the network fee.</p>
       )}
-      {publicView ? <p>Connect with reID to check your balance and review an investment. No funds move until you approve.</p> : walletLimit !== null ? walletLimit > 0n && (
+      {comingSoon ? null : publicView ? <p>Connect with reID to check your balance and review an investment. No funds move until you approve.</p> : walletLimit !== null ? walletLimit > 0n && (
         <p>Your limit uses your {assetLabel(asset)} balance before network fees. Final costs are checked at review.</p>
       ) : (
         saleLimit !== null &&
