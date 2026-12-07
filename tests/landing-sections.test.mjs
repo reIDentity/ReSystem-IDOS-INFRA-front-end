@@ -22,3 +22,11 @@ test('header link width rules match the number of header links', () => {
   assert.equal(links, 4);
   assert.deepEqual([...new Set(slots)].sort(), [1, 2, 3, 4]);
 });
+
+test('footer has no reSystem or re-branded items and links only to this page and the policies', () => {
+  const footer = read('src/components/Footer.tsx');
+  assert.doesNotMatch(footer, /ReSuit|RePatner|ReProduct|reEcosystem|reECOSYSTEM|Resystem\.org|>Resystem<|Members|News & Press/);
+  const hrefs = [...footer.matchAll(/href: "([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(hrefs.filter(href => href.startsWith('#')), ['#where', '#advantages', '#how-it-works', '#faq']);
+  assert.ok(hrefs.filter(href => !href.startsWith('#')).every(href => /\/(privacy-policy|terms-condition|cookie-policy)$/.test(href)));
+});
