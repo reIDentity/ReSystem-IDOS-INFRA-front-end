@@ -4,10 +4,10 @@ import type { Metadata } from "next";
  * Public address used for canonical links, the sitemap and share previews only.
  * It is separate from PLATFORM_APP_ORIGIN, which guards sign-in and API requests.
  */
-const DEFAULT_SITE_ORIGIN = "https://resystem-idos-infra-front-end.vercel.app";
-/** `PUBLIC_SITE_ORIGIN` (an https origin) moves canonical links when a custom domain is attached. */
+const DEFAULT_SITE_ORIGIN = "https://investments-portal.vercel.app";
+/** `CANONICAL_SITE_ORIGIN` (an https origin) moves canonical links when a custom domain is attached. */
 function siteOrigin() {
-  const value = typeof process === "undefined" ? undefined : process.env.PUBLIC_SITE_ORIGIN;
+  const value = typeof process === "undefined" ? undefined : process.env.CANONICAL_SITE_ORIGIN;
   if (!value) return DEFAULT_SITE_ORIGIN;
   try { const url = new URL(value); return url.protocol === "https:" && url.origin === value.replace(/\/$/, "") ? url.origin : DEFAULT_SITE_ORIGIN; } catch { return DEFAULT_SITE_ORIGIN; }
 }

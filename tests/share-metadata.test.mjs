@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { clientRenderer } from './client-renderer.mjs';
 
-const origin = 'https://resystem-idos-infra-front-end.vercel.app';
+const origin = 'https://investments-portal.vercel.app';
 const read = path => fs.readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const share = clientRenderer().load('src/lib/share-metadata.ts');
 const plain = value => JSON.parse(JSON.stringify(value));
