@@ -20,7 +20,7 @@
 .hero-showcase-category{position:absolute;left:12px;top:12px;max-width:calc(100% - 24px);padding:7px 12px;border-radius:18px;background:#fff;color:#172b40;font-size:17px;font-weight:600;line-height:1.4}
 .hero-showcase-copy{flex:none;padding:13px 3px 0;min-width:0}
 .hero-showcase-copy h3{margin:0 0 8px;font-size:30px;font-weight:800;line-height:1.12;letter-spacing:-.6px;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.hero-showcase-copy p{margin:0;min-height:44px;font-size:16px;line-height:1.4;color:#26374c;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.hero-showcase-copy p{margin:0;min-height:2.8em;font-size:16px;line-height:1.4;color:#26374c}
 .hero-showcase-stage[data-lifted="true"] .hero-showcase-slide[data-active="true"] .hero-showcase-card{box-shadow:0 40px 100px #0091ff55,0 0 0 4px #0091ff55;animation:showcase-wobble .5s}
 @keyframes showcase-wobble{0%,100%{rotate:0deg}25%{rotate:-4deg}50%{rotate:4deg}75%{rotate:-2deg}}
 .hero-showcase-veil{position:absolute;inset:0;background:#dcecffb3;opacity:0;transition:opacity .4s;z-index:20;pointer-events:none}

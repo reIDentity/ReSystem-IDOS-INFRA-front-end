@@ -1,7 +1,7 @@
 const validAtomic = (value: string | null | undefined): value is string => typeof value === "string" && /^[0-9]+$/.test(value);
 
 /** A proportional overview, never a map of individually reserved token IDs. */
-export function SupplyTiles({ issued, maximum, selected = "0", reserved = "0", onSale, cells = 50, className = "", emphasizeAvailable = false }: { issued?: string; maximum?: string; selected?: string; reserved?: string; onSale?: string; cells?: 50 | 100; className?: string; emphasizeAvailable?: boolean }) {
+export function SupplyTiles({ issued, maximum, selected = "0", reserved = "0", onSale, cells = 20, className = "", emphasizeAvailable = false }: { issued?: string; maximum?: string; selected?: string; reserved?: string; onSale?: string; cells?: 20 | 50 | 100; className?: string; emphasizeAvailable?: boolean }) {
   const known = validAtomic(issued) && validAtomic(maximum) && BigInt(maximum) > 0n && BigInt(issued) <= BigInt(maximum);
   const total = known ? BigInt(maximum) : 1n, minted = known ? BigInt(issued) : 0n;
   const locked = known && validAtomic(reserved) ? BigInt(reserved) : 0n;

@@ -9,6 +9,7 @@ import { Container } from "./Container";
 import { Reveal } from "./Reveal";
 import { useInView } from "@/hooks/motion";
 import { categories, orderedCatalogue, productForProject, projectCategory } from "@/data/products";
+import { cardDescription } from "@/data/project-copy";
 import { projectArtworkUrl } from "@/lib/platform/media";
 import { catalogueProjectPath, publicProjectPath } from "@/lib/platform/public-project";
 
@@ -57,7 +58,7 @@ function ProductCard({ row, publicPath }: { row: LandingProject; publicPath?: st
       <div className="product-content flex flex-1 flex-col px-2 pt-3 pb-2">
         <h3 className="font-display text-[20px] leading-tight font-extrabold text-ink">{project.title}</h3>
         <p className="product-category mt-0.5 text-[14px] text-muted">{projectCategory(row) ?? "Project"}</p>
-        <p title={project.description} className="product-description line-clamp-2 mt-3 min-h-[68px] text-[17px] leading-snug text-ink-soft">{project.description}</p>
+        <p className="product-description mt-3 min-h-[2.75em] text-[17px] leading-snug text-ink-soft">{cardDescription(project)}</p>
         <dl className="product-stats mt-3 grid grid-cols-3 gap-1.5 rounded-xl bg-[#f1f4f9] px-3 py-3">
           <div>
             <dt className="text-[11px] whitespace-nowrap text-muted">Revenue/mo</dt>

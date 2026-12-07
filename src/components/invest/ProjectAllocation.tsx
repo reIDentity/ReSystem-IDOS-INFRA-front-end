@@ -19,7 +19,9 @@ function Lock() {
   return <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="2" fill="currentColor" /><path d="M5.3 7V5.2a2.7 2.7 0 0 1 5.4 0V7" stroke="currentColor" strokeWidth="1.8" /></svg>;
 }
 
-/** 100 proportional cells, including mixed-colour boundary cells for uneven supplies. */
+/** TILE_COUNT proportional cells, including mixed-colour boundary cells for uneven supplies. */
+export const TILE_COUNT = 20;
+const TILES = BigInt(TILE_COUNT);
 function groupedTiles(groups: Group[], maximum: bigint) {
   let cumulative = 0n;
   const bands = groups.flatMap(group => {
@@ -32,13 +34,13 @@ function groupedTiles(groups: Group[], maximum: bigint) {
     ].filter(band => band.end > band.start);
   });
   const tiles = new Map<string, { index: number; fill: string; label: string }[]>();
-  for (let index = 0; index < 100; index++) {
+  for (let index = 0; index < TILE_COUNT; index++) {
     const left = BigInt(index) * maximum, right = left + maximum;
-    const overlaps = bands.filter(band => band.start * 100n < right && band.end * 100n > left);
+    const overlaps = bands.filter(band => band.start * TILES < right && band.end * TILES > left);
     const key = overlaps[0].key;
     const stops = overlaps.map(band => {
-      const start = band.start * 100n > left ? band.start * 100n - left : 0n;
-      const end = band.end * 100n < right ? band.end * 100n - left : maximum;
+      const start = band.start * TILES > left ? band.start * TILES - left : 0n;
+      const end = band.end * TILES < right ? band.end * TILES - left : maximum;
       return `${band.color} ${Number(start * 10000n / maximum) / 100}% ${Number(end * 10000n / maximum) / 100}%`;
     });
     const labels = [...new Set(overlaps.map(band => groups.find(group => group.part.key === band.key)!.part.label))];
@@ -121,7 +123,7 @@ export function ProjectAllocation({ total, issued, remaining, phased, view, sale
           <div className={styles.groupHeading}><i style={{ backgroundColor: colors[group.part.key] }} /><b>{group.part.label}</b><span>{count(group.part.count)}</span>{group.locked && <small><Lock />{group.checkAccess ? "Sign in to check" : group.mixed ? "Includes locked phases" : "Locked"}</small>}</div>
           {(tiles.get(group.part.key)?.length ?? 0) > 0 ? <div className={styles.tiles}>{tiles.get(group.part.key)!.map(tile => <i key={tile.index} data-allocation-tile title={`1% of total supply · ${tile.label}`} className={`${styles.tile} ${group.locked ? styles.hatched : ""}`} style={{ backgroundImage: `${group.locked ? "repeating-linear-gradient(135deg,rgba(255,255,255,.16) 0 3px,transparent 3px 7px)," : ""}${tile.fill}` }} />)}</div> : <p className={styles.tinyAllocation}>Less than one tile. See the exact allocation count above.</p>}
         </div>)}</div>
-        <p className={styles.tileCaption}>100 tiles · 1% of the total per tile. Boundary tiles may contain multiple colours.</p>
+        <p className={styles.tileCaption}>{TILE_COUNT} tiles · {100 / TILE_COUNT}% of the total per tile. Boundary tiles may contain multiple colours.</p>
         <div className={styles.colorKey}><span><i style={{ backgroundColor: "#fdb022" }} />Issued / known sold</span><span><Lock />Locked allocation</span></div>
         <p className={styles.tileCaption}>A proportional overview, not a map of individual token IDs. Sold colours appear only where the phase breakdown is known. A group may include locked phases; check the phase cards for what is open.</p>
       </div>

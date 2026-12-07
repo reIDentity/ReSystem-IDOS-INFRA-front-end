@@ -2,6 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { cardDescription } from "@/data/project-copy";
 import type { MultichainPortfolioResponse, ProjectPage, ProjectSupplyResponse } from "@/lib/platform/api.generated";
 import { multichainSaleLimit, multichainState, saleStage, SALE_STAGE_LABELS } from "@/lib/platform/multichain-view";
 import type { Project } from "@/lib/platform/types";
@@ -33,7 +34,7 @@ export function ProjectCard({ project, ownedQuantity }: { project: Project; owne
   const stageTone = !comingSoon && (stage === "presale" || stage === "public") ? "green" : "neutral";
   return <Link className="iv-product-card iv-explore-card" href={`/invest/products/${project.id}`}>
     <div className="iv-product-placeholder iv-explore-image">{image ? <Image src={projectArtworkUrl(project.id, image.cid)} alt={project.title} width={640} height={360} unoptimized /> : <span className="sr-only">Project image not supplied</span>}<span className="iv-explore-tags"><Tag tone={stageTone}>{stageLabel}</Tag>{owned ? <Tag tone="dark">You own {formatShares(ownedQuantity, unitsPerBlockOf(project))}</Tag> : null}</span><span className="iv-explore-project-mark" aria-hidden="true" /></div>
-    <h2>{project.title}</h2><small>{project.location || "BNB · Ethereum · TRON"}</small><p>{project.description}</p>
+    <h2>{project.title}</h2><small>{project.location || "BNB · Ethereum · TRON"}</small><p>{cardDescription(project)}</p>
     {multichain && !comingSoon ? <>
       <div className="iv-product-supply"><span>{issued === "—" ? shared.isLoading ? "Loading supply…" : "Supply unavailable" : `${issued} issued`}</span><span>{supply?.remainingSupply != null ? `${units(supply.remainingSupply, 0)} left` : "—"}</span></div>
       <div className="iv-progress" aria-hidden="true">{issued !== "—" ? <span style={{ width: issued }} /> : null}</div>

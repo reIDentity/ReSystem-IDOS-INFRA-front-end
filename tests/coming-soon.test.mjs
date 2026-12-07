@@ -129,8 +129,8 @@ test('a public Coming soon project page has no buy path; sign-in and project det
   assert.equal([...page.querySelectorAll('a')].find(a => a.textContent === 'Contribute'), undefined);
   assert.match(body, /Coming soon/); assert.match(body, /COMING SOON/);
   assert.ok(body.includes(COMING_SOON_NOTICE));
-  assert.deepEqual([...page.querySelectorAll('a.iv-button.iv-primary')].map(a => a.textContent), ['Connect with reID']);
-  assert.ok(page.querySelector('header a.iv-button.iv-primary').textContent === 'Connect with reID');
+  assert.deepEqual([...page.querySelectorAll('a.iv-button.iv-primary')].map(a => a.textContent), ['Invest with reID']);
+  assert.ok(page.querySelector('header a.iv-button.iv-primary').textContent === 'Invest with reID');
   assert.match(body, /Soon description/); assert.match(body, /25 USDT per share/); assert.match(body, /0x7{40}/);
 });
 

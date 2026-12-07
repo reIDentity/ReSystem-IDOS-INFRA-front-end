@@ -9,6 +9,7 @@ import { projectArtworkUrl } from "@/lib/platform/media";
 import { COMING_SOON_LABEL, isComingSoon } from "@/lib/platform/portal";
 import type { LandingProject } from "@/lib/platform/landing-data";
 import { orderedCatalogue, productForProject } from "@/data/products";
+import { cardDescription } from "@/data/project-copy";
 import { SHOWCASE_LAYOUTS, showcaseFrame, showcasePose, type ShowcaseMode } from "./hero/showcase-motion";
 import { useLanding } from "./LandingData";
 import "./HeroVisual.css";
@@ -202,7 +203,7 @@ export function HeroVisual() {
           const current = index === currentIndex && !overlay;
           return <div key={row.project.id} ref={el => { cards.current[index] = el; }} className="hero-showcase-slide" data-active={current} role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${items.length}: ${row.project.title}`} aria-hidden={!current} inert={!current}>
             <a className="hero-showcase-card" href={catalogueProjectPath(row.project, catalogue)} tabIndex={current ? 0 : -1} aria-label={`View ${row.project.title} project details`} draggable={false}>
-              <ProjectArtwork row={row} /><div className="hero-showcase-copy"><h3>{row.project.title}</h3><p>{row.project.description}</p></div>
+              <ProjectArtwork row={row} /><div className="hero-showcase-copy"><h3>{row.project.title}</h3><p>{cardDescription(row.project)}</p></div>
             </a>
           </div>;
         })}

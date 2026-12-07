@@ -92,17 +92,17 @@ function renderPublic({ p = project(), state = chain(), phases, projectError, st
   return { html: renderToStaticMarkup(React.createElement(PublicProject, { id })), requested };
 }
 
-test('actual public page shares project details and all 50 blocks, with login-only financial actions', () => {
+test('actual public page shares project details and all 20 supply tiles, with login-only financial actions', () => {
   const { html, requested } = renderPublic();
   assert.match(html, /Published description/); assert.match(html, /0\.0036/); assert.match(html, /9,946/);
   assert.match(html, /No documents published/); assert.match(html, /Project contract on INFRA/i);
   assert.doesNotMatch(html, /Money flow|Revenue so far|How you earn|Core features/); assert.match(html, /Sign in to view/);
   assert.match(html, /Share allocation/); assert.match(html, /Sign in to check/);
   const grid = html.match(/iv-block-grid-wrap[\s\S]*?<\/div>/)?.[0];
-  assert.equal((grid?.match(/<i /g) ?? []).length, 50);
+  assert.equal((grid?.match(/<i /g) ?? []).length, 20);
   assert.ok(!/>Review purchase<\/button>/.test(html)); assert.ok(!html.includes('payment-asset')); assert.ok(!html.includes('Your wallet is not'));
   assert.ok(!html.includes('>Contribute</a>'));
-  const connect = html.match(/href="([^"]*)"[^>]*>Connect with reID<\/a>/)?.[1];
+  const connect = html.match(/href="([^"]*)"[^>]*>Invest with reID<\/a>/)?.[1];
   assert.equal(connect?.replaceAll('&amp;', '&'), projectContributionPath(id));
   const nav = html.match(/<nav aria-label="Project navigation">([\s\S]*?)<\/nav>/)?.[1] ?? '';
   assert.deepEqual([...nav.matchAll(/href="([^"]+)"[^>]*>([^<]+)</g)].map(m => [m[2], m[1]]), [['Products', '/#where'], ['Why buy', '#why-buy'], ['Invest', '#invest']]);

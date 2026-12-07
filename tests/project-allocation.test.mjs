@@ -98,7 +98,7 @@ test('the overview exposes every block state with counts and percentages instead
   assert.match(availability.textContent, /99\.78%/);
   assert.match(availability.textContent, /Not on sale/);
   assert.match(availability.textContent, /Sold out/);
-  assert.equal(document.querySelectorAll('[data-allocation-tile]').length, 100, 'the overview retains the requested 1%-per-tile block graphic');
+  assert.equal(document.querySelectorAll('[data-allocation-tile]').length, 20, 'the overview keeps the 5%-per-tile block graphic');
   assert.equal(named(document, 'Allocation by purpose'), null, 'legacy projects must not receive fictional phases');
   assert.doesNotMatch(text, /30\.00%|40\.00%|Pre-launch/);
 });
@@ -196,19 +196,19 @@ test('a purpose containing both open and future phases is not presented as fully
   assert.match(result.document.querySelector('[data-allocation-group="whitelist"] small').textContent, /Includes locked phases/);
   assert.equal(result.document.querySelectorAll('a').length, 1, 'only the active eligible phase links to the purchase flow');
   assert.match(result.text, /Later early access/);
-  assert.equal(result.document.querySelectorAll('[data-allocation-tile]').length, 100);
+  assert.equal(result.document.querySelectorAll('[data-allocation-tile]').length, 20);
 });
 
-test('unknown hidden-phase sold counts stay unknown while known allocations still color all 100 tiles', () => {
+test('unknown hidden-phase sold counts stay unknown while known allocations still color all 20 tiles', () => {
   const { document, text } = render({ ...phased, phased: true, view: phaseView });
-  assert.equal(document.querySelectorAll('[data-allocation-tile]').length, 100);
+  assert.equal(document.querySelectorAll('[data-allocation-tile]').length, 20);
   assert.match(text, /complete sold, remaining and pricing breakdown.*not published/);
   assert.doesNotMatch(text, /4,000 of 4,000 left|Public.*0 sold/);
   assert.match(text, /Sold out/);
   assert.doesNotMatch(text, /Held by the holding company|Never for sale/);
 });
 
-test('expanded, huge and uneven live supplies keep exactly 100 proportional tiles and exact totals', () => {
+test('expanded, huge and uneven live supplies keep exactly 20 proportional tiles and exact totals', () => {
   for (const total of [7n, 20001n, 1000000000000000000n]) {
     const reserved = total / 5n, whitelist = total / 3n, publicBlocks = total / 3n;
     const unallocated = total - reserved - whitelist - publicBlocks;
@@ -218,7 +218,7 @@ test('expanded, huge and uneven live supplies keep exactly 100 proportional tile
       view: { ...phaseView, totalBlocks: String(total), reservedBlocks: String(reserved), whitelistBlocks: String(whitelist), publicBlocks: String(publicBlocks), unallocatedBlocks: String(unallocated), current: phase, phases: [phase] },
     };
     const { document } = render(observed);
-    assert.equal(document.querySelectorAll('[data-allocation-tile]').length, 100);
+    assert.equal(document.querySelectorAll('[data-allocation-tile]').length, 20);
     assert.match(named(document, 'Allocation by purpose').textContent, /Unallocated/);
     assert.equal([...named(document, 'Block availability').querySelectorAll('strong')].map(el => BigInt(el.textContent.replaceAll(',', ''))).reduce((sum, value) => sum + value, 0n), total);
   }
