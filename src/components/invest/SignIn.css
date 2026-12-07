@@ -9,3 +9,33 @@
 .iv-auth-screen .iv-signin-steps li { min-height:42px; }
 .iv-auth-screen .iv-signin-protected { margin-top:26px!important; font-size:12px; }
 @media (max-width:767px) { .iv-auth-screen .iv-signin-card { min-height:0; } .iv-auth-screen .iv-signin-story { min-height:0; } .iv-auth-screen .iv-signin-story-copy { padding-top:40px; } .iv-auth-screen .iv-signin-stats > div { min-height:65px; } .iv-auth-screen .iv-signin-protected { font-size:10px; } }
+
+/* Create reID: same card, inputs and buttons as sign-in. */
+.iv-signin-form .iv-create-secondary { margin-top:10px; border:1px solid #d6dde6; background:#fff; color:#061b2e; box-shadow:none; font-weight:700; }
+.iv-signin-form .iv-create-secondary:hover { border-color:#0091ff; color:#0070c9; filter:none; }
+.iv-create h2 { outline:none; }
+.iv-create form { margin-top:6px; }
+.iv-create .iv-form-label { margin:14px 0 0; font-size:14px; font-weight:600; color:#0f172a; }
+.iv-create .iv-input { margin-top:6px; min-height:48px; border-radius:10px; background:#fff; font-size:15px; }
+.iv-create .iv-input[aria-invalid="true"] { border-color:#f04438; }
+.iv-create-hint, .iv-create-field-error { margin:6px 0 0; font-size:12.5px; line-height:1.4; color:#64748b; }
+.iv-create-field-error { color:#b42318; }
+.iv-create-password { position:relative; display:block; }
+.iv-create-password .iv-input { padding-right:68px; }
+.iv-create-password button { position:absolute; top:50%; right:8px; translate:0 calc(-50% + 3px); min-height:34px; padding:0 10px; border:0; border-radius:8px; background:#eef4fb; color:#0070c9; font-size:12.5px; font-weight:600; cursor:pointer; }
+.iv-create-terms { display:flex; gap:10px; align-items:flex-start; margin-top:16px; font-size:13px; line-height:1.45; color:#334155; cursor:pointer; }
+.iv-create-terms input { flex:none; width:18px; height:18px; margin-top:1px; accent-color:#0091ff; }
+.iv-create-terms a { color:#0070c9; text-decoration:underline; text-underline-offset:2px; }
+.iv-create-code { letter-spacing:.4em; font-size:20px!important; font-weight:600; text-align:center; }
+.iv-create-row { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 16px; margin-top:14px; }
+.iv-create-link { padding:4px 0; border:0; background:none; color:#0070c9; font-size:13px; font-weight:600; cursor:pointer; }
+.iv-create-link:disabled { color:#94a3b8; cursor:default; }
+.iv-create-back { display:block; margin:16px auto 0; }
+.iv-create-downloads { display:grid; gap:10px; margin-top:20px; }
+.iv-create-download { min-height:52px; width:100%; border-radius:10px; font-size:15px; }
+.iv-create-soon { margin:0; padding:14px; border:1px dashed #cbd5e1; border-radius:10px; text-align:center; color:#64748b; font-size:13px; }
+.iv-create-note { margin:10px 0 0; text-align:center; color:#64748b; font-size:12.5px; line-height:1.45; }
+@media (max-width:767px) {
+  .iv-create .iv-input { font-size:16px; }
+  .iv-create-row { flex-direction:column; align-items:flex-start; }
+}

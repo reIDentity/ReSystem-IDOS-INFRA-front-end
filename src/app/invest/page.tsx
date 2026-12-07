@@ -4,13 +4,14 @@ import { redirect } from "next/navigation";
 import { getInvestorUser } from "@/lib/auth/session";
 import { safeInvestorPath } from "@/lib/auth/security";
 import { approvalOrigin, platformEnabled } from "@/lib/platform/server";
+import { appDownloads } from "@/lib/reid/signup";
 
 export const instant = false;
 
 async function SignIn({ searchParams }: { searchParams: Promise<{ reidError?: string; next?: string }> }) {
   const [user, params] = await Promise.all([getInvestorUser(), searchParams]);
   if (user && !params.reidError) redirect(safeInvestorPath(params.next));
-  return <InvestorSignIn error={params.reidError} next={safeInvestorPath(params.next)} mobileConnect={platformEnabled()} linkOrigin={approvalOrigin()} />;
+  return <InvestorSignIn error={params.reidError} next={safeInvestorPath(params.next)} mobileConnect={platformEnabled()} linkOrigin={approvalOrigin()} downloads={appDownloads()} />;
 }
 
 export default function Page({ searchParams }: { searchParams: Promise<{ reidError?: string; next?: string }> }) {
