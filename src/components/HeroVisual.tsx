@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Check, Pause, Play } from "lucide-react";
 import { useInView, usePrefersReducedMotion } from "@/hooks/motion";
 import { catalogueProjectPath } from "@/lib/platform/public-project";
 import { projectArtworkUrl } from "@/lib/platform/media";
+import { COMING_SOON_LABEL, isComingSoon } from "@/lib/platform/portal";
 import type { LandingProject } from "@/lib/platform/landing-data";
 import { orderedCatalogue, productForProject } from "@/data/products";
 import { SHOWCASE_LAYOUTS, showcaseFrame, showcasePose, type ShowcaseMode } from "./hero/showcase-motion";
@@ -20,9 +21,12 @@ function ProjectArtwork({ row }: { row: LandingProject }) {
   const artwork = publicArtwork && publicArtwork !== failed ? publicArtwork : brand?.image;
   return <div className="hero-showcase-cover" style={{ background: brand?.art || "#dceafa" }}>
     {artwork ? <Image src={artwork} alt="" fill sizes="(max-width: 600px) 65vw, 320px" unoptimized={artwork === publicArtwork} draggable={false} onError={publicArtwork ? () => setFailed(publicArtwork) : undefined} /> : <span className="hero-showcase-art-empty" aria-hidden="true">↗</span>}
-    <span className="hero-showcase-category">{brand?.category || "Published project"}</span>
+    <span className="hero-showcase-category">{statusLabel(row)}</span>
   </div>;
 }
+
+/** Card badge: the project's listing state, never a sale claim the record does not support. */
+const statusLabel = (row: LandingProject) => (isComingSoon(row.project) ? COMING_SOON_LABEL : "Project live");
 
 const wrap = (value: number, length: number) => ((value % length) + length) % length;
 
@@ -210,7 +214,7 @@ export function HeroVisual() {
         const button = previewLink.current.getBoundingClientRect(), canvas = stage.current.getBoundingClientRect();
         previewTarget.current = [(button.left + button.width * .55 - canvas.left) / layout.scale, (button.top + button.height * .55 - canvas.top) / layout.scale];
       }}>
-        {view.phase !== "ready" ? <div className="hero-showcase-detail"><div className="hero-showcase-thumb"><ProjectArtwork row={picked} /></div><div><span className="hero-showcase-tag">{productForProject(picked.project.id)?.category || "Published project"}</span><h3>{picked.project.title}</h3><p>Explore its allocation and prices. Connect with reID when you’re ready to invest.</p><a ref={previewLink} className="hero-showcase-preview-link" href={catalogueProjectPath(picked.project, catalogue)} tabIndex={overlay ? 0 : -1}>View this project <ArrowRight size={24} aria-hidden="true" /></a></div></div>
+        {view.phase !== "ready" ? <div className="hero-showcase-detail"><div className="hero-showcase-thumb"><ProjectArtwork row={picked} /></div><div><span className="hero-showcase-tag">{statusLabel(picked)}</span><h3>{picked.project.title}</h3><p>Explore its allocation and prices. Connect with reID when you’re ready to invest.</p><a ref={previewLink} className="hero-showcase-preview-link" href={catalogueProjectPath(picked.project, catalogue)} tabIndex={overlay ? 0 : -1}>View this project <ArrowRight size={24} aria-hidden="true" /></a></div></div>
           : <div className="hero-showcase-ready"><div className="hero-showcase-trophy" aria-hidden="true">✦</div><h3>Your next step:<br /><span>Review and approve</span></h3><p>You choose the amount and approve in reID. An investment is complete only after confirmation on the network.</p><div className="hero-showcase-perks">{["Exact quote", "reID approval", "Chain confirmation"].map(text => <div key={text}><Check size={28} aria-hidden="true" />{text}</div>)}</div><a href={catalogueProjectPath(picked.project, catalogue)} className="hero-showcase-next">Explore {picked.project.title} →</a></div>}
         <small>Illustration only · no investment has been made.</small>
       </section>}

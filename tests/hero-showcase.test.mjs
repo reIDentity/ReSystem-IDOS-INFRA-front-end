@@ -438,3 +438,12 @@ test('the synthetic click following a successful swipe is blocked while a later 
   assert.equal(click.defaultPrevented, true); assert.equal(followed, 0);
   f.advance(501); fireEvent.click(link); assert.equal(followed, 1);
 });
+
+test('card badges say Project live, or Coming soon for a coming-soon listing', () => {
+  const soon = make(5, 'Soon project', { listingStatus: 'COMING_SOON' });
+  const f = showcase({ projects: [alpha, soon] });
+  const badges = [...f.view.container.querySelectorAll('.hero-showcase-category')].map(node => node.textContent);
+  assert.ok(badges.includes('Project live'));
+  assert.ok(badges.includes('Coming soon'));
+  assert.doesNotMatch(f.view.container.textContent, /Published project(?!s)/);
+});
