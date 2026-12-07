@@ -19,9 +19,9 @@ test('root metadata supplies complete share tags on the live domain, without a c
   const root = routeMetadata('src/app/layout.tsx');
   assert.equal(root.metadataBase.toString(), `${origin}/`);
   assert.equal(root.description, share.SHARE_DESCRIPTION);
-  assert.equal(root.openGraph.title, 'reSystem Investment — Own project fractions');
+  assert.equal(root.openGraph.title, 'Investment — Own project fractions');
   assert.equal(root.openGraph.description, share.SHARE_DESCRIPTION);
-  assert.equal(root.openGraph.siteName, 'reSystem Investment');
+  assert.equal(root.openGraph.siteName, 'Investment');
   assert.equal(root.openGraph.type, 'website');
   assert.equal(root.openGraph.locale, 'en_US');
   assert.equal(root.twitter.card, 'summary_large_image');
@@ -29,7 +29,7 @@ test('root metadata supplies complete share tags on the live domain, without a c
     assert.equal(image.url, `${origin}/images/social-share.png`);
     assert.equal(image.width, 1200); assert.equal(image.height, 630);
     assert.equal(image.type, 'image/png');
-    assert.match(image.alt, /reSystem Investment logo/);
+    assert.match(image.alt, /^Investment logo/);
   }
   assert.equal(root.alternates, undefined);
   assert.equal(root.openGraph.url, undefined);

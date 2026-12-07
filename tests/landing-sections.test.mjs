@@ -30,3 +30,9 @@ test('footer has no reSystem or re-branded items and links only to this page and
   assert.deepEqual(hrefs.filter(href => href.startsWith('#')), ['#where', '#advantages', '#how-it-works', '#faq']);
   assert.ok(hrefs.filter(href => !href.startsWith('#')).every(href => /\/(privacy-policy|terms-condition|cookie-policy)$/.test(href)));
 });
+
+test('titles, share text and landing copy do not mention reSystem', () => {
+  for (const file of ['src/app/layout.tsx', 'src/app/invest/layout.tsx', 'src/app/projects/[slug]/page.tsx', 'src/lib/share-metadata.ts', 'src/components/Hero.tsx', 'src/components/Compare.tsx', 'src/components/Footer.tsx', 'docs/design/social-share-image.html']) {
+    assert.doesNotMatch(read(file), /reSystem|System Investment/, file);
+  }
+});

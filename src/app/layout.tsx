@@ -47,7 +47,7 @@ const montserrat = localFont({
 // Canonical and og:url belong to each page: set here, every child would inherit the home URL.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
-  title: "reSystem Investment — Own a share of the products that earn real revenue",
+  title: "Investment — Own a share of the products that earn real revenue",
   description: SHARE_DESCRIPTION,
   openGraph: shareOpenGraph,
   twitter: shareTwitter,

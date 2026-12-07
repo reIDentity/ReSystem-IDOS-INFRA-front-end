@@ -12,10 +12,10 @@ function siteOrigin() {
   try { const url = new URL(value); return url.protocol === "https:" && url.origin === value.replace(/\/$/, "") ? url.origin : DEFAULT_SITE_ORIGIN; } catch { return DEFAULT_SITE_ORIGIN; }
 }
 export const SITE_ORIGIN = siteOrigin();
-export const SITE_NAME = "reSystem Investment";
-export const SHARE_TITLE = "reSystem Investment — Own project fractions";
+export const SITE_NAME = "Investment";
+export const SHARE_TITLE = "Investment — Own project fractions";
 export const SHARE_DESCRIPTION =
-  "Explore published reSystem projects and buy fractions on BNB Smart Chain, Ethereum and TRON. Sign in with reID and pick the products you believe in.";
+  "Explore published projects and buy fractions on BNB Smart Chain, Ethereum and TRON. Sign in with reID and pick the products you believe in.";
 
 /** Source: docs/design/social-share-image.html. */
 export const SHARE_IMAGE = {
@@ -23,7 +23,7 @@ export const SHARE_IMAGE = {
   width: 1200,
   height: 630,
   type: "image/png",
-  alt: "reSystem Investment logo on blue with the words: Own project fractions. Explore published projects",
+  alt: "Investment logo on blue with the words: Own project fractions. Explore published projects",
 };
 
 /** Next replaces a parent's whole openGraph object, so every page that sets its own must spread this. */

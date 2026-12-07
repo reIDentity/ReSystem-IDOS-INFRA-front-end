@@ -29,7 +29,7 @@ const mono = localFont({
   fallback: ["JetBrains Mono Fallback"],
 });
 
-export const metadata: Metadata = { title: "Investor app — reSystem Investment", description: "Connect with reID to access reSystem Investment." };
+export const metadata: Metadata = { title: "Investor app — Investment", description: "Connect with reID to access your investor dashboard." };
 
 export default function InvestorLayout({ children }: { children: React.ReactNode }) {
   return <div className={`${display.variable} ${mono.variable}`}>{children}</div>;

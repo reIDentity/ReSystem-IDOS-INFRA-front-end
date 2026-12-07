@@ -95,7 +95,7 @@ export function WhyInvest() {
           <Reveal>
             <div className="why-panel">
               <div className="why-intro">
-                <h2 id="why-heading">Why invest in reSystem products</h2>
+                <h2 id="why-heading">Why invest in these products</h2>
                 <p>
                   You&apos;re not buying a token that hopes to go up. You&apos;re buying a share of what a working
                   product earns from its customers.

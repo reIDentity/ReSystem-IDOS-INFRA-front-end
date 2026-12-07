@@ -294,18 +294,18 @@ test('project metadata has exact canonical, descriptions and public artwork; mis
   const p = project(originalId, { title: 'INFRA Global', description: '  Real project\n details.  ', media: [{ cid, mimeType: 'image/png', filename: 'Public image.png' }] });
   const page = pageModule(async () => ({ project: p, canonical: '/projects/infra-global' }));
   const metadata = await page.generateMetadata({ params: Promise.resolve({ slug: 'infra-global' }) });
-  assert.equal(metadata.title, 'INFRA Global — reSystem Investment');
+  assert.equal(metadata.title, 'INFRA Global — Investment');
   assert.equal(metadata.description, 'Real project details.');
   assert.equal(metadata.alternates.canonical, 'https://investments-portal.vercel.app/projects/infra-global');
   assert.equal(metadata.openGraph.url, metadata.alternates.canonical);
   assert.equal(metadata.openGraph.images[0].url, `https://investments-portal.vercel.app/api/artwork/${originalId}/${cid}?size=card`);
   assert.equal(metadata.openGraph.images[0].alt, 'INFRA Global');
   assert.equal(metadata.twitter.images[0].url, metadata.openGraph.images[0].url);
-  assert.equal(metadata.openGraph.siteName, 'reSystem Investment');
+  assert.equal(metadata.openGraph.siteName, 'Investment');
   const plainPage = pageModule(async () => ({ project: project(originalId, { title: 'INFRA Global' }), canonical: '/projects/infra-global' }));
   const fallback = await plainPage.generateMetadata({ params: Promise.resolve({ slug: 'infra-global' }) });
   for (const tags of [fallback.openGraph, fallback.twitter]) {
-    assert.equal(tags.title, 'INFRA Global — reSystem Investment');
+    assert.equal(tags.title, 'INFRA Global — Investment');
     assert.equal(tags.images[0].url, 'https://investments-portal.vercel.app/images/social-share.png');
     assert.equal(tags.images[0].width, 1200); assert.equal(tags.images[0].height, 630);
   }

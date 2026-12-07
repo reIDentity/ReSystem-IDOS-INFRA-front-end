@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   Source for public/images/social-share.png (1200x630). Not served by the app.
-  Uses the shared homepage logo in its white header pill, brand blue #0091ff and
+  Uses the Investment logo (public/images/brand/investment-logo.svg) in its white header pill, brand blue #0091ff and
   landing page copy. To regenerate, screenshot this file at 1200x630, scale 1:
     chrome with the headless, allow-file-access-from-files and
     force-device-scale-factor=1 flags, window size 1200,630.
@@ -18,22 +18,13 @@
   html, body { width: 1200px; height: 630px; overflow: hidden; }
   body { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #0091ff; color: #fff; font-family: "Jakarta"; text-align: center; -webkit-font-smoothing: antialiased; }
   .pill { display: flex; align-items: center; justify-content: center; height: 100px; padding: 0 34px; border-radius: 30px; background: #fff; }
-  /* Same geometry as .brand-logo in src/app/design.css, scaled as one lockup. */
-  .brand-logo { display: inline-flex; align-items: center; gap: 6px; zoom: 1.85; }
-  .symbol { display: flex; width: 19.733px; height: 19.733px; align-items: center; justify-content: center; }
-  .symbol img { width: 14.657px; height: 14.654px; translate: .86px .53px; }
-  .wordmark { display: flex; gap: 2.537px; align-items: center; }
-  .wordmark img { width: 24.653px; height: 16.436px; }
-  .wordmark span { font: 500 25.372px/1 "Plex"; letter-spacing: -.04em; white-space: nowrap; color: #454545; }
+  .pill img { display: block; height: 46px; width: auto; }
   h1 { margin-top: 52px; font-size: 98px; line-height: 1.08; font-weight: 800; letter-spacing: -.025em; word-spacing: .06em; }
   p { margin-top: 36px; font-size: 42px; line-height: 1.2; font-weight: 700; }
 </style>
 </head>
 <body>
-  <div class="pill"><span class="brand-logo">
-    <span class="symbol"><img src="../../public/images/figma/55-13201-fae4b.svg" alt=""></span>
-    <span class="wordmark"><img src="../../public/images/figma/55-13201-475c2.svg" alt=""><span>System Investment</span></span>
-  </span></div>
+  <div class="pill"><img src="../../public/images/brand/investment-logo.svg" alt=""></div>
   <h1>Own project<br>fractions.</h1>
   <p>Explore published projects</p>
 </body>

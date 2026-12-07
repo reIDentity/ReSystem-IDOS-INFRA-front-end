@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!found) notFound();
   const { project, canonical } = found;
   const url = new URL(canonical, SITE_ORIGIN).toString();
-  const title = `${project.title} — reSystem Investment`;
+  const title = `${project.title} — Investment`;
   const description = project.description.replace(/\s+/g, " ").trim().slice(0, 160);
   const image = project.media?.find(m => m.mimeType.startsWith("image/") && /^[a-zA-Z0-9]{32,120}$/.test(m.cid));
   const images = [image ? { url: new URL(projectArtworkUrl(project.id, image.cid), SITE_ORIGIN).toString(), alt: project.title } : SHARE_IMAGE];
