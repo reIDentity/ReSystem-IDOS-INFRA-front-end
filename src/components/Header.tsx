@@ -53,7 +53,7 @@ export function Header() {
       />
       <Container>
         <div className="header-row flex items-center justify-between gap-4">
-          <a href="#" aria-label="reSystem Investment home" className="header-brand flex h-[47px] min-w-0 items-center rounded-2xl bg-white px-[13.8px]">
+          <a href="#" aria-label="Investment home" className="header-brand flex h-[47px] min-w-0 items-center rounded-2xl bg-white px-[13.8px]">
             <Logo className="text-[17px] min-[420px]:text-[20px] sm:text-[23.25px]" />
           </a>
 

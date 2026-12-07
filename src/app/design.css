@@ -12,16 +12,9 @@
 [data-header-progress] { display: none; }
 .header-row { min-height: 56px; }
 .header-brand { height: 46.609px; padding: 0 12.598px; border: .634px solid #f6f6f6; border-radius: 10.919px; }
-.brand-logo-shell { display: inline-flex; width: 262.923px; height: 25px; align-items: center; }
-.brand-logo { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-.brand-logo-symbol { display: flex; width: 19.733px; height: 19.733px; align-items: center; justify-content: center; border-radius: 4px; }
-.brand-wordmark { display: flex; gap: 2.537px; align-items: center; }
-.brand-wordmark > span { font-family: var(--font-plex), sans-serif; font-size: 25.372px; font-weight: 500; line-height: 1; letter-spacing: -.04em; white-space: nowrap; color: #454545; }
-.brand-logo-light { width: 224.36px; }
-.brand-logo-light .brand-logo { gap: 5.702px; }
-.brand-logo-light .brand-logo-symbol { width: 17.174px; height: 17.171px; }
-.brand-logo-light .brand-wordmark { gap: 2.153px; }
-.brand-logo-light .brand-wordmark > span { font-size: 21.532px; color: white; }
+/* Investment logo: one cropped SVG (mark + wordmark). */
+.brand-logo-shell { display: inline-flex; align-items: center; flex-shrink: 0; }
+.brand-logo-image { display: block; flex-shrink: 0; }
 .header-links { height: 56px; gap: 22px; padding: 10px 10px 10px 16px; border: 1px solid #f6f6f6; border-radius: 8px; }
 .header-nav { gap: 22px; padding: 0; }
 .header-nav a { font-family: var(--font-plex), sans-serif; font-size: 16px; font-weight: 600; line-height: 1; letter-spacing: -.64px; color: #5d5d5d; }
@@ -83,9 +76,6 @@
   .product-link { font-size: 14px; }
 }
 @media (max-width: 767px) {
-  .brand-logo-shell:not(.brand-logo-light) { width: 220px; }
-  .brand-logo-shell:not(.brand-logo-light) .brand-logo { transform: scale(.84); transform-origin: left center; }
-  .header-brand { padding: 0 10px; }
   .hero-heading { font-size: 40px; line-height: 1.15; }
   .hero-description { font-size: 20px; }
   .hero-perks { font-size: 15px; gap: 12px 20px; }
@@ -276,7 +266,7 @@ footer { margin-top: 37px; padding-bottom: 30px; }
 .calculator-amount > div:nth-of-type(2) { margin-top: 22px; line-height: 16px; }
 .calculator-inputs { padding-bottom: 2px; }
 .how-panel li { display: flex; flex-direction: column; align-items: flex-start; }
-.header-brand { width: 288.12px; padding: 0 12px; }
+.header-brand { width: 172.45px; padding: 0 0 0 13.12px; }
 .header-links { width: auto; padding-left: 15px; padding-right: 9px; flex-shrink: 0; }
 .header-nav a { flex-shrink: 0; }
 /* Four links: Where to invest, Advantages, How it works, FAQ (original per-link widths). */
@@ -292,7 +282,6 @@ footer { margin-top: 37px; padding-bottom: 30px; }
   .how-panel ol { grid-template-columns: 240fr 256fr 280.416fr 253fr; column-gap: 79.5px; }
 }
 @media (max-width: 767px) {
-  .header-brand { width: 242px; padding: 0 10px; }
   .calculator-inputs { padding-bottom: 4px; }
 }
 .hero-perks { line-height: 22.309px; }
@@ -312,9 +301,6 @@ footer { margin-top: 37px; padding-bottom: 30px; }
 }
 @media (max-width: 374px) {
   .header-row { gap: 8px; }
-  .header-brand { width: 210px; }
-  .brand-logo-shell:not(.brand-logo-light) { width: 188px; }
-  .brand-logo-shell:not(.brand-logo-light) .brand-logo { transform: scale(.72); }
   .calculator-results > div:first-child { grid-template-columns: minmax(0,1fr); }
   .product-stats dt { font-size: 10px; }
   .product-stats dd { font-size: 13px; }
@@ -324,8 +310,6 @@ footer { margin-top: 37px; padding-bottom: 30px; }
   .site-header [data-open] { position: absolute; top: 100%; left: 16px; right: 16px; }
 }
 input[type="range"].range-lime { background: linear-gradient(to right,#0091ff var(--fill,0%),#d9dee6 var(--fill,0%)); }
-.brand-logo-light { height: 17.171px; }
 .footer-columns > div:first-child p { margin-top: 34px; min-height: 75px; }
 
 /* Original Figma icon offsets and the ecosystem wordmark’s native SVG canvas. */
-.brand-logo-shell:not(.brand-logo-light) .brand-logo-symbol > img { translate: .86px .53px; }

@@ -5,20 +5,19 @@ interface LogoProps {
   tone?: "dark" | "light";
 }
 
-/** Original Figma marks, with the lockup's native geometry. */
+/**
+ * Investment lockup (public/images/brand/investment-logo-badge.svg), cropped to the mark and
+ * wordmark. Dark is drawn at the badge's scale inside the 46.6px header chip; light keeps the
+ * previous light/dark size ratio.
+ */
+const DARK = { src: "/images/brand/investment-logo.svg", width: 142.55, height: 17.548 };
+const LIGHT = { src: "/images/brand/investment-logo-light.svg", width: 121.66, height: 14.976 };
+
 export function Logo({ className = "", tone = "dark" }: LogoProps) {
-  const light = tone === "light";
+  const logo = tone === "light" ? LIGHT : DARK;
   return (
-    <span className={`brand-logo-shell ${light ? "brand-logo-light" : ""} ${className}`}>
-      <span className="brand-logo">
-        <span className="brand-logo-symbol">
-          <Image src={light ? "/images/figma/25-10762-2dccc.svg" : "/images/figma/55-13201-fae4b.svg"} alt="" width={light ? 17.174 : 14.657} height={light ? 17.171 : 14.654} />
-        </span>
-        <span className="brand-wordmark">
-          <Image src={light ? "/images/figma/25-10762-4561c.svg" : "/images/figma/55-13201-475c2.svg"} alt="" width={light ? 20.922 : 24.653} height={light ? 13.949 : 16.436} />
-          <span>System Investment</span>
-        </span>
-      </span>
+    <span className={`brand-logo-shell ${tone === "light" ? "brand-logo-light" : ""} ${className}`}>
+      <Image className="brand-logo-image" src={logo.src} alt="Investment" width={logo.width} height={logo.height} />
     </span>
   );
 }
