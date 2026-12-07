@@ -25,7 +25,6 @@
 .header-links { height: 56px; gap: 22px; padding: 10px 10px 10px 16px; border: 1px solid #f6f6f6; border-radius: 8px; }
 .header-nav { gap: 22px; padding: 0; }
 .header-nav a { font-family: var(--font-plex), sans-serif; font-size: 16px; font-weight: 600; line-height: 1; letter-spacing: -.64px; color: #5d5d5d; }
-.header-nav a:nth-child(3) { width: 88.309px; text-align: center; }
 .header-invest { display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 10px 16px; font-family: var(--font-plex),sans-serif; font-size: 16px; font-weight: 600; line-height: 1; letter-spacing: -.64px; }
 .header-invest { width: 134px; color: white; background: #0091ff; border: .5px solid #e6e6e6; border-radius: 8px; }
 .hero-section { padding-top: 65px; }
@@ -280,12 +279,11 @@ footer { margin-top: 37px; padding-bottom: 30px; }
 .header-brand { width: 288.12px; padding: 0 12px; }
 .header-links { width: auto; padding-left: 15px; padding-right: 9px; flex-shrink: 0; }
 .header-nav a { flex-shrink: 0; }
+/* Four links: Where to invest, Advantages, How it works, FAQ (original per-link widths). */
 .header-nav a:nth-child(1) { width: 107px; }
-.header-nav a:nth-child(2) { width: 32px; }
-.header-nav a:nth-child(4) { width: 82px; }
-.header-nav a:nth-child(5) { width: 80px; }
-.header-nav a:nth-child(6) { width: 90px; }
-.header-nav a:nth-child(7) { width: 29px; }
+.header-nav a:nth-child(2) { width: 82px; }
+.header-nav a:nth-child(3) { width: 90px; }
+.header-nav a:nth-child(4) { width: 29px; }
 .header-nav a > span { background: #0091ff; }
 .site-header [data-open] nav a { font-family: var(--font-plex),sans-serif; }
 .hero-primary:hover, .hero-secondary:hover, .cta-invest:hover, .calculator-invest:hover { box-shadow: none; }

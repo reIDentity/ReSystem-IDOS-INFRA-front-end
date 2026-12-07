@@ -15,3 +15,10 @@ test('no navigation points at a removed section', () => {
     assert.doesNotMatch(read(file), /href="#(?:why|how-much|money-flow)"/, file);
   }
 });
+
+test('header link width rules match the number of header links', () => {
+  const links = [...read('src/components/Header.tsx').matchAll(/\{ label: "[^"]+", href: "#[^"]+" \}/g)].length;
+  const slots = [...read('src/app/design.css').matchAll(/\.header-nav a:nth-child\((\d+)\)/g)].map(match => Number(match[1]));
+  assert.equal(links, 4);
+  assert.deepEqual([...new Set(slots)].sort(), [1, 2, 3, 4]);
+});
