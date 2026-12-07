@@ -7,10 +7,7 @@ import { Logo } from "./Logo";
 
 const links = [
   { label: "Where to invest", href: "#where" },
-  { label: "Why", href: "#why" },
-  { label: "How much", href: "#how-much" },
   { label: "Advantages", href: "#advantages" },
-  { label: "Money flow", href: "#money-flow" },
   { label: "How it works", href: "#how-it-works" },
   { label: "FAQ", href: "#faq" },
 ];

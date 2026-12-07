@@ -48,13 +48,6 @@ export function Hero() {
           >
             Explore products
           </a>
-          <a
-            href="#how-much"
-            data-magnetic
-            className="hero-secondary btn rounded-full border-[1.5px] border-ink bg-white px-7 py-3.5 font-display text-[17px] font-semibold text-ink hover:bg-ink hover:text-white"
-          >
-            Calculate your investment
-          </a>
         </div>
       </Container>
     </section>
