@@ -36,3 +36,10 @@ test('titles, share text and landing copy do not mention reSystem', () => {
     assert.doesNotMatch(read(file), /reSystem|System Investment/, file);
   }
 });
+
+test('wipe reveals clip an inner curtain, never the observed element', () => {
+  const css = read('src/app/globals.css');
+  assert.match(read('src/components/Reveal.tsx'), /variant === "wipe" \? <div className="reveal-wipe-curtain">/);
+  assert.doesNotMatch(css, /\[data-reveal="wipe"\]\s*\{[^}]*clip-path/);
+  assert.match(css, /\[data-reveal="wipe"\]\[data-in="true"\] > \.reveal-wipe-curtain \{[^}]*clip-path: inset\(0 0 0 0[^}]*transform: none/);
+});

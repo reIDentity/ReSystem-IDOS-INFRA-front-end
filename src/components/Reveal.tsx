@@ -27,7 +27,8 @@ export function Reveal({ children, variant = "up", delay = 0, as: Tag = "div", c
       className={className}
       style={{ "--d": `${delay}ms` } as CSSProperties}
     >
-      {children}
+      {/* The observed element stays unclipped: a fully clipped target never reports as in view. */}
+      {variant === "wipe" ? <div className="reveal-wipe-curtain">{children}</div> : children}
     </Tag>
   );
 }

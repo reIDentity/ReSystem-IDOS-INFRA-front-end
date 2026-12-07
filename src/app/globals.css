@@ -539,16 +539,19 @@ input[type="range"].range-lime:focus-visible::-webkit-slider-thumb {
 
 /* Wipe reveal: a curtain opens from one edge. Set --wipe to the inset that hides the element
    (default: from the top edge down) and --wipe-r to the element's corner radius. */
-[data-reveal="wipe"] {
-  opacity: 1;
+[data-reveal="wipe"] { opacity: 1; }
+/* The curtain is an inner wrapper so the observed element is never fully clipped. */
+[data-reveal="wipe"] > .reveal-wipe-curtain {
+  height: 100%;
   clip-path: inset(var(--wipe, 0 0 100% 0) round var(--wipe-r, 16px));
   transform: scale(1.015);
   transition:
     clip-path 1.15s var(--ease-smooth) var(--d, 0ms),
     transform 1.4s var(--ease-smooth) var(--d, 0ms);
 }
-[data-reveal="wipe"][data-in="true"] {
+[data-reveal="wipe"][data-in="true"] > .reveal-wipe-curtain {
   clip-path: inset(0 0 0 0 round var(--wipe-r, 16px));
+  transform: none;
 }
 
 /* Cascade: rows inside a revealed block arrive one after another (index from --i). */
@@ -813,7 +816,7 @@ input[type="range"].range-lime:focus-visible::-webkit-slider-thumb {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-reveal="wipe"],
+  [data-reveal="wipe"] > .reveal-wipe-curtain,
   [data-cascade] {
     clip-path: none !important;
     opacity: 1 !important;
