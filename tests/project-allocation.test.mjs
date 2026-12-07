@@ -97,7 +97,7 @@ test('the overview exposes every block state with counts and percentages instead
   assert.match(availability.textContent, /0\.22%/);
   assert.match(availability.textContent, /99\.78%/);
   assert.match(availability.textContent, /Not on sale/);
-  assert.match(availability.textContent, /Reserved/);
+  assert.match(availability.textContent, /Sold out/);
   assert.equal(document.querySelectorAll('[data-allocation-tile]').length, 100, 'the overview retains the requested 1%-per-tile block graphic');
   assert.equal(named(document, 'Allocation by purpose'), null, 'legacy projects must not receive fictional phases');
   assert.doesNotMatch(text, /30\.00%|40\.00%|Pre-launch/);
@@ -204,7 +204,7 @@ test('unknown hidden-phase sold counts stay unknown while known allocations stil
   assert.equal(document.querySelectorAll('[data-allocation-tile]').length, 100);
   assert.match(text, /complete sold, remaining and pricing breakdown.*not published/);
   assert.doesNotMatch(text, /4,000 of 4,000 left|Public.*0 sold/);
-  assert.match(text, /Reserved and unissued/);
+  assert.match(text, /Sold out/);
   assert.doesNotMatch(text, /Held by the holding company|Never for sale/);
 });
 

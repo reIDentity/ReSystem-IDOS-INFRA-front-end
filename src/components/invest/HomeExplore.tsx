@@ -37,7 +37,7 @@ export function ProjectCard({ project, ownedQuantity }: { project: Project; owne
     {multichain && !comingSoon ? <>
       <div className="iv-product-supply"><span>{issued === "—" ? shared.isLoading ? "Loading supply…" : "Supply unavailable" : `${issued} issued`}</span><span>{supply?.remainingSupply != null ? `${units(supply.remainingSupply, 0)} left` : "—"}</span></div>
       <div className="iv-progress" aria-hidden="true">{issued !== "—" ? <span style={{ width: issued }} /> : null}</div>
-      {sharedSupply && <p>{current?.name ?? "No active phase"} · {units(sharedSupply.reservedBlocks, 0)} Reserved · {units(current?.available ?? "0", 0)} blocks remaining</p>}
+      {sharedSupply && <p>{current?.name ?? "No active phase"} · {units(sharedSupply.reservedBlocks, 0)} Sold out · {units(current?.available ?? "0", 0)} blocks remaining</p>}
       <div className="iv-product-revenue"><span>Price per share</span><strong>{price != null ? `${units(price, 6)} USDT` : "—"}</strong></div>
     </> : null}
   </Link>;

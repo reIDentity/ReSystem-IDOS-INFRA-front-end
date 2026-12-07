@@ -45,7 +45,7 @@ export function supplyAvailabilitySegments({ total, issued, remaining, reserved,
     ["issued", "Issued blocks", minted],
     ["sale", "Available now", saleLimit],
     ["future", "Not on sale", unsold - saleLimit],
-    ["reserved", "Reserved · locked", locked],
+    ["reserved", "Sold out", locked],
   ];
   let cumulative = 0n;
   return parts.map(([key, label, count]) => {
@@ -89,7 +89,7 @@ export function shareAllocationSegments({
       reserved + whitelist + publicSale + unallocated !== maximum ||
       (minted !== null && minted > whitelist + publicSale)) return null;
     parts = [
-      ["reserved", "Reserved · locked", reserved],
+      ["reserved", "Sold out", reserved],
       ["whitelist", "Early-access phases", whitelist],
       ["public", "Public phases", publicSale],
       ["future", "Unallocated · future phases", unallocated],

@@ -130,7 +130,7 @@ export function ProjectAllocation({ total, issued, remaining, phased, view, sale
         {groups.map(group => <article key={group.part.key} className={`${styles.card} ${group.part.key === "reserved" ? styles.reserveCard : group.part.key === "whitelist" ? styles.whitelistCard : group.part.key === "public" ? styles.publicCard : ""}`} style={{ borderColor: group.part.key === "whitelist" ? "#b3e4ff" : undefined }}>
           <div className={styles.cardHeading}><i style={{ backgroundColor: colors[group.part.key] }} /><h3>{group.part.label}</h3><span>{group.part.percentage}</span></div>
           <p className={styles.cardCount}><strong>{count(group.part.count)}</strong><span>blocks allocated</span></p>
-          {group.part.key === "reserved" ? <div className={styles.lockCallout}><Lock /><div><b>Reserved and unissued</b><p>Locked outside the sale allocation. These blocks are not available to purchase.</p></div></div>
+          {group.part.key === "reserved" ? <div className={styles.lockCallout}><Lock /><div><b>Sold out</b><p>These blocks are not available to purchase.</p></div></div>
             : phased && ["whitelist", "public"].includes(group.part.key) ? <>
               {group.phases.map(phase => {
                 const access = phaseAccess(phase);
