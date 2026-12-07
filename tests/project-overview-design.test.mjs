@@ -74,3 +74,22 @@ test('money flow, core features, why invest, revenue so far and how you earn are
   for (const label of ['Project money flow','Core features and reasons to invest','Revenue so far','How you earn']) assert.equal(section(document,label),null, label);
   assert.doesNotMatch(text,/Money flow|Core features|Why invest|Revenue so far|How you earn|No revenue trend|Revenue funded/);
 });
+
+test('IDOS and INFRA Global show their product details and why-buy points after share pricing', () => {
+  for (const [projectId, title, first, reason] of [
+    ['d940abd9-257c-4776-9bd3-38cf07208476', 'IDOS', 'Shared operating layer', 'Limited supply'],
+    ['ec716296-1b87-4df7-aa87-8e645ceffbee', 'INFRA Global', 'Fully collateralized settlement', 'Predictable operating costs'],
+  ]) {
+    const { document } = render({ project: resource({ ...p, id: projectId, title }) });
+    const why = document.getElementById('why-buy');
+    assert.equal(why.getAttribute('aria-label'), `Why buy ${title}`);
+    const lists = why.querySelectorAll('ol');
+    assert.equal(lists.length, 2);
+    assert.deepEqual([...lists].map(list => list.querySelectorAll('li').length), [4, 4]);
+    assert.match(lists[0].textContent, new RegExp(first));
+    assert.match(lists[1].textContent, new RegExp(reason));
+    const labels = [...document.querySelectorAll(':scope > body > div > section')].map(s => s.getAttribute('aria-label'));
+    assert.equal(labels.indexOf(`Why buy ${title}`), labels.indexOf('Share pricing') + 1);
+  }
+  assert.equal(render().document.getElementById('why-buy'), null);
+});

@@ -11,6 +11,8 @@ import { projectContributionPath } from "@/lib/platform/public-project";
 import { COMING_SOON_LABEL, isComingSoon } from "@/lib/platform/portal";
 import { CopyButton, DataState } from "./InvestorUI";
 import { ProjectAllocation } from "./ProjectAllocation";
+import { ProjectWhyBuy } from "./ProjectWhyBuy";
+import { whyBuyFor } from "@/data/project-why-buy";
 import styles from "./ProjectOverviewDesign.module.css";
 export { SupplyTiles } from "./SupplyTiles";
 
@@ -86,6 +88,8 @@ export function ProjectOverview({ project, state, saleLimit, supplyTotal, native
         <div className={styles.issuedFloat}><span aria-hidden="true"><Check size={18} /></span><div><small>Issued shares</small><strong>{amount(supply?.totalSupply, 0)} issued</strong></div></div>
       </div>
     </section>
+
+    {p && whyBuyFor(p.id) ? <ProjectWhyBuy title={p.title} content={whyBuyFor(p.id)!} /> : null}
 
     <section className={`${styles.card} ${styles.allocation}`} aria-label="Project share allocation"><ProjectAllocation total={supplyTotal} issued={supply?.totalSupply} remaining={supply?.remainingSupply} phased={!!p?.businessOpportunity || !!networks} view={view} saleLimit={comingSoon && saleLimit !== null ? 0n : saleLimit} comingSoon={comingSoon} loading={state.isLoading || allocationLoading} publicView={publicView} contributionHref={contributeHref} /><DataState publicView={publicView} error={state.error} onRetry={() => void state.mutate()} /></section>
 
