@@ -96,7 +96,7 @@ test('actual public page shares project details and all 50 blocks, with login-on
   const { html, requested } = renderPublic();
   assert.match(html, /Published description/); assert.match(html, /0\.0036/); assert.match(html, /9,946/);
   assert.match(html, /No documents published/); assert.match(html, /Project contract on INFRA/i);
-  assert.match(html, /No revenue deposits yet/); assert.match(html, /Sign in to view/);
+  assert.doesNotMatch(html, /Money flow|Revenue so far|How you earn|Core features/); assert.match(html, /Sign in to view/);
   assert.match(html, /Share allocation/); assert.match(html, /Sign in to check/);
   const grid = html.match(/iv-block-grid-wrap[\s\S]*?<\/div>/)?.[0];
   assert.equal((grid?.match(/<i /g) ?? []).length, 50);

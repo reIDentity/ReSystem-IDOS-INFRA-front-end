@@ -45,7 +45,7 @@ const section = (doc, label) => doc.querySelector(`[aria-label="${label}"]`);
 test('the supplied inner-page hierarchy uses live prices, contract identity and safe contribution paths', () => {
   const { document, text } = render({ publicView:true, yourShares:'999', claimTotals:{REAED:999n,USDT:999n} });
   assert.deepEqual([...document.querySelectorAll(':scope > body > div > section, :scope > body > div > div > section')].map(s => s.getAttribute('aria-label')), [
-    'Project introduction','Project money flow','Share pricing','Core features and reasons to invest','Project share allocation','Revenue so far','How you earn','Project contract on INFRA',
+    'Project introduction','Share pricing','Project share allocation','Project contract on INFRA',
   ]);
   assert.match(section(document,'Share pricing').textContent,/25 USDT per share/);
   assert.match(section(document,'Share pricing').textContent,/90/);
@@ -60,43 +60,17 @@ test('the supplied inner-page hierarchy uses live prices, contract identity and 
 test('the shared overview exposes personal values only on the authenticated path', () => {
   const { document } = render({ yourShares:'42', ownsShares:true, claimTotals:{REAED:3600000000000000000n,USDT:1000000n} });
   assert.match(section(document,'Project introduction').textContent,/You own 42 shares/);
-  assert.match(section(document,'How you earn').textContent, /\$2\.00/);
-  assert.equal(section(document,'How you earn').querySelector('a').getAttribute('href'),'/invest/earnings');
-  assert.equal(section(document,'Core features and reasons to invest').querySelector('a').getAttribute('href'),'#invest');
 });
 
 test('unavailable resources cannot display cached funding, prices, supply or a positive chart', () => {
   const { document, text } = render({ project:resource(p), state:{...resource({totalSupply:'11'}),error:new Error('unavailable')}, revenue:{...resource({assets:assets('999000000000000000000','999000000')}),error:new Error('unavailable')}, saleLimit:null,nativePrice:null,usdtPrice:undefined });
   assert.match(section(document,'Project introduction').textContent,/Availability unverified/);
-  assert.doesNotMatch(section(document,'Project money flow').textContent,/\$999|Confirmed on INFRA/);
-  assert.match(section(document,'Revenue so far').textContent,/No revenue trend/);
-  assert.equal(section(document,'Revenue so far').querySelector('table'),null);
+  assert.doesNotMatch(text,/\$999|Confirmed on INFRA/);
   assert.doesNotMatch(text,/6,989|25 USDT per share/);
 });
 
-test('canonical daily revenue renders exact accessible records instead of an illustrative trend', () => {
-  const { document } = render({ revenue:resource({ assets:assets('0','2000000'),history:{status:'available',items:[]},series:series() }) });
-  const revenue = section(document,'Revenue so far');
-  assert.doesNotMatch(revenue.textContent,/No revenue trend/);
-  assert.match(revenue.textContent,/Confirmed through block 500/);
-  assert.equal(revenue.querySelectorAll('tbody tr').length,14);
-  assert.equal(revenue.querySelectorAll('tbody tr').item(13).textContent,'2026-11-14$2.00');
-  const chart = revenue.querySelector('[role="img"]');
-  assert.equal(chart.children.length,14);
-  assert.equal(chart.children[0].querySelector('i').style.height,'0%');
-  assert.ok(parseFloat(chart.children[13].querySelector('i').style.height)>0);
-});
-
-test('an invalid canonical series never becomes a decorative or zero-valued revenue chart', () => {
-  const bad = series(); bad.days[13].assets[1].revenueAtomic='999';
-  const { document } = render({ revenue:resource({ assets:assets('0','0'),history:{status:'available',items:[]},series:bad }) });
-  assert.match(section(document,'Revenue so far').textContent,/No revenue trend/);
-  assert.equal(section(document,'Revenue so far').querySelector('[role="img"]'),null);
-});
-
-test('duplicate reward assets cannot silently populate the funded display', () => {
-  const rows = assets('3600000000000000000','1000000');
-  const { document } = render({ revenue:resource({assets:[...rows,rows[0]],history:{status:'available',items:[]}}) });
-  assert.doesNotMatch(section(document,'Project money flow').textContent,/\$2\.00/);
-  assert.match(section(document,'Project money flow').textContent,/Revenue funded—/);
+test('money flow, core features, why invest, revenue so far and how you earn are not shown', () => {
+  const { document, text } = render({ revenue:resource({ assets:assets('3600000000000000000','1000000'),history:{status:'available',items:[]},series:series() }) });
+  for (const label of ['Project money flow','Core features and reasons to invest','Revenue so far','How you earn']) assert.equal(section(document,label),null, label);
+  assert.doesNotMatch(text,/Money flow|Core features|Why invest|Revenue so far|How you earn|No revenue trend|Revenue funded/);
 });
