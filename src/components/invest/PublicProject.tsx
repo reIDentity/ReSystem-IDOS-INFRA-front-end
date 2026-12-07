@@ -47,8 +47,8 @@ function ProjectPage({ id, initialProject }: { id: string; initialProject?: Proj
   const documents = p?.media?.filter(m => m.mimeType === "application/pdf" && /^[a-zA-Z0-9]{32,120}$/.test(m.cid)) ?? [];
   const unavailable = project.error instanceof PublicProjectError && project.error.status === 404;
   return <div className={`investor-app iv-product iv-public-project ${styles.publicPage}`}><div className={`iv-frame ${styles.publicFrame}`}>
-    <header className={`iv-header iv-public-header ${styles.publicHeader}`}><Link href="/" aria-label="Investment website"><InvestorLogo /></Link><nav aria-label="Project navigation"><Link href="/#where">All projects</Link></nav><Link className="iv-button iv-primary" href={signIn} prefetch={false}>Connect with reID</Link></header>
-    <div className={`iv-page-heading iv-public-heading ${styles.publicHeading}`}><div><h1>{p?.title ?? (unavailable ? "Project unavailable" : "Project details")}</h1><p>Explore the project. Connect with reID when you’re ready to invest.</p></div>{p && !comingSoon && <div className="iv-heading-actions"><Link className="iv-button iv-primary" href={signIn} prefetch={false}>Contribute</Link></div>}</div>
+    <header className={`iv-header iv-public-header ${styles.publicHeader}`}><Link href="/" aria-label="Investment website"><InvestorLogo /></Link><nav aria-label="Project navigation"><Link href="/#where">Products</Link><Link href="/#advantages">Why buy</Link><a href="#invest">Invest</a></nav><Link className="iv-button iv-primary" href={signIn} prefetch={false}>Connect with reID</Link></header>
+    <div className={`iv-page-heading iv-public-heading ${styles.publicHeading}`}><div><h1>{p?.title ?? (unavailable ? "Project unavailable" : "Project details")}</h1><p>Explore the project. Connect with reID when you’re ready to invest.</p></div></div>
     <main className={`iv-content ${styles.publicMain}`}>
       <DataState publicView loading={project.isLoading} error={project.error} onRetry={() => void project.mutate()} />
       {p && <div className={`iv-product-detail iv-pd-page ${styles.content}`}>

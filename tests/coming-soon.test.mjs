@@ -138,7 +138,8 @@ test('a public Live project page keeps its invest actions', () => {
   for (const p of [project(live, 'Live', 'LIVE'), project(old, 'Old')]) {
     const html = publicPage(p), body = text(html);
     assert.match(body, /Open for investment/); assert.match(body, /3,963 SHARES ON SALE/); assert.match(body, /Connect with reID to invest/);
-    assert.ok([...doc(html).querySelectorAll('a')].some(a => a.textContent === 'Contribute'));
+    assert.ok([...doc(html).querySelectorAll('a')].some(a => a.textContent.startsWith('Connect with reID to invest')));
+    assert.equal([...doc(html).querySelectorAll('a')].find(a => a.textContent === 'Contribute'), undefined);
     assert.doesNotMatch(body, /Coming soon|COMING SOON/);
   }
 });

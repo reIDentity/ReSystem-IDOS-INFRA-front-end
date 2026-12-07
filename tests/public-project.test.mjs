@@ -101,8 +101,11 @@ test('actual public page shares project details and all 50 blocks, with login-on
   const grid = html.match(/iv-block-grid-wrap[\s\S]*?<\/div>/)?.[0];
   assert.equal((grid?.match(/<i /g) ?? []).length, 50);
   assert.ok(!/>Review purchase<\/button>/.test(html)); assert.ok(!html.includes('payment-asset')); assert.ok(!html.includes('Your wallet is not'));
-  const contribute = html.match(/href="([^"]*)"[^>]*>Contribute<\/a>/)?.[1];
-  assert.equal(contribute, projectContributionPath(id));
+  assert.ok(!html.includes('>Contribute</a>'));
+  const connect = html.match(/href="([^"]*)"[^>]*>Connect with reID<\/a>/)?.[1];
+  assert.equal(connect?.replaceAll('&amp;', '&'), projectContributionPath(id));
+  const nav = html.match(/<nav aria-label="Project navigation">([\s\S]*?)<\/nav>/)?.[1] ?? '';
+  assert.deepEqual([...nav.matchAll(/href="([^"]+)"[^>]*>([^<]+)</g)].map(m => [m[2], m[1]]), [['Products', '/#where'], ['Why buy', '/#advantages'], ['Invest', '#invest']]);
   assert.deepEqual(requested, ['public-project', 'public-project-chain', 'public-project-revenue']);
 });
 
