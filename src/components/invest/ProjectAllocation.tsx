@@ -119,10 +119,13 @@ export function ProjectAllocation({ total, issued, remaining, phased, view, sale
 
     <div className={styles.body}>
       <div className={styles.gridWrap}>
-        <div className={styles.groupedGrid} aria-hidden="true">{groups.map(group => <div className={styles.tileGroup} key={group.part.key} data-allocation-group={group.part.key}>
-          <div className={styles.groupHeading}><i style={{ backgroundColor: colors[group.part.key] }} /><b>{group.part.label}</b><span>{count(group.part.count)}</span>{group.locked && <small><Lock />{group.checkAccess ? "Sign in to check" : group.mixed ? "Includes locked phases" : "Locked"}</small>}</div>
-          {(tiles.get(group.part.key)?.length ?? 0) > 0 ? <div className={styles.tiles}>{tiles.get(group.part.key)!.map(tile => <i key={tile.index} data-allocation-tile title={`1% of total supply · ${tile.label}`} className={`${styles.tile} ${group.locked ? styles.hatched : ""}`} style={{ backgroundImage: `${group.locked ? "repeating-linear-gradient(135deg,rgba(255,255,255,.16) 0 3px,transparent 3px 7px)," : ""}${tile.fill}` }} />)}</div> : <p className={styles.tinyAllocation}>Less than one tile. See the exact allocation count above.</p>}
-        </div>)}</div>
+        <div className={styles.groupedGrid} aria-hidden="true">
+          <div className={styles.groupLegend}>{groups.map(group => <div className={styles.tileGroup} key={group.part.key} data-allocation-group={group.part.key}>
+            <div className={styles.groupHeading}><i style={{ backgroundColor: colors[group.part.key] }} /><b>{group.part.label}</b><span>{count(group.part.count)}</span>{group.locked && <small><Lock />{group.checkAccess ? "Sign in to check" : group.mixed ? "Includes locked phases" : "Locked"}</small>}</div>
+          </div>)}</div>
+          {/* One continuous grid in supply order, so groups never leave ragged rows or gaps. */}
+          <div className={styles.tiles}>{groups.flatMap(group => (tiles.get(group.part.key) ?? []).map(tile => ({ tile, group }))).sort((x, y) => x.tile.index - y.tile.index).map(({ tile, group }) => <i key={tile.index} data-allocation-tile data-allocation-tile-group={group.part.key} title={`${100 / TILE_COUNT}% of total supply · ${tile.label}`} className={`${styles.tile} ${group.locked ? styles.hatched : ""}`} style={{ backgroundImage: `${group.locked ? "repeating-linear-gradient(135deg,rgba(255,255,255,.16) 0 3px,transparent 3px 7px)," : ""}${tile.fill}` }} />)}</div>
+        </div>
         <p className={styles.tileCaption}>{TILE_COUNT} tiles · {100 / TILE_COUNT}% of the total per tile. Boundary tiles may contain multiple colours.</p>
         <div className={styles.colorKey}><span><i style={{ backgroundColor: "#fdb022" }} />Issued / known sold</span><span><Lock />Locked allocation</span></div>
         <p className={styles.tileCaption}>A proportional overview, not a map of individual token IDs. Sold colours appear only where the phase breakdown is known. A group may include locked phases; check the phase cards for what is open.</p>
