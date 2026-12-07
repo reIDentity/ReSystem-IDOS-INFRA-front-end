@@ -1,4 +1,7 @@
-# reSystem Investment
+# reSystem Investment — IDOS & INFRA Global front-end
+
+Separate copy of the reSystem investor front-end (from `ReSystem-Investment-front-end` `dev` at `65ecd5b`). It uses the **same reSystem backend** but shows only **IDOS** and **INFRA Global**. The UI is unchanged. The project scope is applied at the two backend boundaries, the server public reader and the `/api/platform` BFF, in [`src/lib/platform/project-scope.ts`](src/lib/platform/project-scope.ts). Other projects never appear in the landing page, hero, calculator, explore, detail pages or sitemap, and their detail/quote routes return 404. `VISIBLE_PROJECT_IDS` can override the two default project UUIDs.
+
 
 Independent Next.js investor frontend and Figma landing page. The admin, backend, indexer and smart contracts have separate repositories under the shared workspace. Start with [START_HERE.md](START_HERE.md), the [approved plan](docs/planning/RE_SYSTEM_IMPLEMENTATION_PLAN.md) and [implementation status](docs/planning/IMPLEMENTATION_STATUS.md).
 

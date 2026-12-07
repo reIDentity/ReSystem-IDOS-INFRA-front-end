@@ -1,8 +1,10 @@
 /** Pure BFF boundary, separately tested without Next runtime or server credentials. */
 import { reidLinkOrigin } from "../reid/links.ts";
 import { investmentPortalEnabled } from "./features.ts";
+import { projectPathScope, visibleProjectIds } from "./project-scope.ts";
 /** `portal` mirrors INVESTMENT_PORTAL_ENABLED; when false the referral routes stay closed. */
-export type ProxyConfig = { base: string; origin: string; approvalOrigin: string; portal?: boolean };
+/** `visibleProjects` limits this front-end to its own projects on the shared backend (see project-scope.ts). */
+export type ProxyConfig = { base: string; origin: string; approvalOrigin: string; portal?: boolean; visibleProjects?: ReadonlySet<string> };
 const COOKIES = new Set(["resystem_session", "resystem_csrf", "resystem_oauth", "resystem_reid_device"]);
 const MAX_BODY = 64 * 1024;
 const MAX_RESPONSE = 2 * 1024 * 1024;
@@ -39,7 +41,7 @@ export function proxyConfig(env: Record<string, string | undefined>): ProxyConfi
     if (value.protocol !== "https:" && !["localhost", "127.0.0.1", "[::1]"].includes(value.hostname)) throw new Error("HTTPS required");
   }
   if (base.search || base.hash || !["", "/", "/v1", "/v1/"].includes(base.pathname)) throw new Error("Invalid API base");
-  return { base: `${base.origin}/v1/`, origin: origin.origin, approvalOrigin: approval.origin, portal: investmentPortalEnabled(env) };
+  return { base: `${base.origin}/v1/`, origin: origin.origin, approvalOrigin: approval.origin, portal: investmentPortalEnabled(env), visibleProjects: visibleProjectIds(env) };
 }
 export function platformCookies(cookie: string | null): string {
   return (cookie || "").split(";").map(x => x.trim()).filter(x => COOKIES.has(x.split("=", 1)[0] || "")).join("; ");
@@ -76,6 +78,9 @@ export async function proxyPlatform(request: Request, segments: string[], config
     try { body = await boundedBody(request.body, limit); } catch { return failure("Request body too large.", 413); }
     if (body.length) headers.set("Content-Type", attachmentUpload ? contentType : "application/json");
   }
+  const scope = config.visibleProjects ? projectPathScope(path) : null;
+  if (scope?.kind === "project" && !config.visibleProjects!.has(scope.id.toLowerCase())) return failure("Project unavailable.", 404);
+  if (scope?.kind === "list") return scopedProjectList(query, headers, config, config.visibleProjects!, fetcher);
   const started = Date.now();
   let upstream: Response;
   try { upstream = await fetcher(`${config.base}${path}${query}`, { method, headers, ...(body?.length ? { body: body as BodyInit } : {}), cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(attachmentUpload ? 45000 : 20000) }); }
@@ -109,4 +114,27 @@ export async function proxyPlatform(request: Request, segments: string[], config
   outgoing.set("Content-Type", "application/json; charset=utf-8");
   try { const bytes = await boundedBody(upstream.body, MAX_RESPONSE); return new Response([204, 304].includes(upstream.status) ? null : bytes as BodyInit, { status: upstream.status, headers: outgoing }); }
   catch { return failure("The platform response could not be read.", 502); }
+}
+
+/** Reads every backend page and returns only this front-end's projects as one complete page. */
+async function scopedProjectList(query: string, headers: Headers, config: ProxyConfig, visible: ReadonlySet<string>, fetcher: typeof fetch): Promise<Response> {
+  const outgoing = { "Cache-Control": "private, no-store, max-age=0", Vary: "Cookie", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff" };
+  // The scoped catalogue is always a single page, so no follow-up cursor is ever issued.
+  if (new URLSearchParams(query).has("cursor")) return Response.json({ items: [], nextCursor: null }, { headers: outgoing });
+  const items: unknown[] = [];
+  let cursor: string | null = null;
+  for (let page = 0; page < 10; page++) {
+    let upstream: Response;
+    try { upstream = await fetcher(`${config.base}projects${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`, { method: "GET", headers, cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(20000) }); }
+    catch { return failure("The platform service is unavailable. Please retry shortly.", 503); }
+    if (!upstream.ok) { await upstream.body?.cancel(); return failure("The platform service is unavailable. Please retry shortly.", upstream.status >= 500 ? 503 : upstream.status); }
+    let body: { items?: unknown; nextCursor?: unknown };
+    try { body = JSON.parse(new TextDecoder().decode(await boundedBody(upstream.body, MAX_RESPONSE))); } catch { return failure("The platform response could not be read.", 502); }
+    if (!body || !Array.isArray(body.items)) return failure("The platform response could not be read.", 502);
+    for (const item of body.items) if (item && typeof item === "object" && typeof (item as { id?: unknown }).id === "string" && visible.has((item as { id: string }).id.toLowerCase())) items.push(item);
+    if (body.nextCursor === null || body.nextCursor === undefined) return Response.json({ items, nextCursor: null }, { headers: outgoing });
+    if (typeof body.nextCursor !== "string" || body.nextCursor === cursor) return failure("The platform response could not be read.", 502);
+    cursor = body.nextCursor;
+  }
+  return failure("The platform response could not be read.", 502);
 }

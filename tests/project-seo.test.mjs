@@ -20,7 +20,7 @@ const project = (id = genericId, changes = {}) => ({ id, title: 'Café Renewable
 
 // Execute the actual server module with a synthetic environment and explicit
 // public-only transport. No Next request context, account cookie or live API is used.
-function serverModule() {
+function serverModule({ scoped = false } = {}) {
   const file = new URL('../src/lib/platform/public-project-server.ts', import.meta.url);
   const source = ts.transpileModule(fs.readFileSync(file, 'utf8'), { fileName: file.pathname, compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true } }).outputText;
   const localModule = { exports: {} };
@@ -32,6 +32,8 @@ function serverModule() {
     './proxy': { proxyConfig: () => ({ base: 'https://api.example.invalid/v1/', origin: 'https://investor.example.invalid' }) },
     './landing-project': pure.load('src/lib/platform/landing-project.ts'),
     './public-project': pure.load('src/lib/platform/public-project.ts'),
+    // Generic reader behaviour uses synthetic IDs; the real IDOS/INFRA Global scope is tested separately.
+    './project-scope': scoped ? pure.load('src/lib/platform/project-scope.ts') : { ...pure.load('src/lib/platform/project-scope.ts'), projectVisible: () => true },
   };
   vm.runInNewContext(source, {
     module: localModule, exports: localModule.exports,
@@ -379,4 +381,14 @@ test('legacy redirect handler preserves service outage semantics without caching
   assert.equal(response.headers.get('Location'), null);
   const body = await response.text();
   assert.match(body, /temporarily unavailable/); assert.ok(!body.includes('credential'));
+});
+
+test('server reader shows only IDOS and INFRA Global from the shared backend', async () => {
+  const IDOS = 'd940abd9-257c-4776-9bd3-38cf07208476', INFRA_GLOBAL = 'ec716296-1b87-4df7-aa87-8e645ceffbee';
+  const urls = [];
+  globalThis.fetch = async url => { urls.push(String(url)); return new Response(JSON.stringify({ items: [project(genericId), project(IDOS), project(INFRA_GLOBAL)], nextCursor: null })); };
+  const server = serverModule({ scoped: true });
+  assert.deepEqual([...(await server.getPublicCatalogue()).map(row => row.id)], [IDOS, INFRA_GLOBAL]);
+  await assert.rejects(server.readPublicApi(`projects/${genericId}`), error => error.status === 404);
+  assert.equal(urls.length, 1);
 });

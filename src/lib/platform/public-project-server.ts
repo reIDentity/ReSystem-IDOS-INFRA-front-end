@@ -3,6 +3,7 @@ import { cache } from "react";
 import { cacheLife } from "next/cache";
 import { proxyConfig } from "./proxy";
 import { publishedLandingProject } from "./landing-project";
+import { projectPathScope, projectVisible } from "./project-scope";
 import { catalogueProjectPath, projectIdFromSlug, publicProjectAliasId, publicProjectReplacementId, publicProjectPath, PublicProjectError, validProjectId, validPublicResponse } from "./public-project";
 import type { Project } from "./types";
 
@@ -10,6 +11,8 @@ import type { Project } from "./types";
 export async function readPublicApi(path: string, signal?: AbortSignal): Promise<unknown> {
   const uuid = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
   if (!new RegExp(`^projects(?:\\?cursor=${uuid}|/${uuid}(?:/(?:chain|revenue|supply|multichain/revenue))?)?$`, "i").test(path)) throw new PublicProjectError(404);
+  const scope = projectPathScope(path);
+  if (scope?.kind === "project" && !projectVisible(scope.id)) throw new PublicProjectError(404);
   const config = proxyConfig(process.env);
   try {
     const response = await fetch(`${config.base}${path}`, { headers: { Accept: "application/json", Origin: config.origin }, credentials: "omit", cache: "no-store", redirect: "error", signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000) });
@@ -39,7 +42,8 @@ export async function getPublicCatalogue(): Promise<Project[]> {
       if (!project || !validPublicResponse("details", item) || seen.has(id)) throw new PublicProjectError(502);
       seen.add(id); projects.push(project as Project);
     }
-    if (body.nextCursor === null) return projects;
+    // Validate every backend page, then keep only the projects this front-end shows.
+    if (body.nextCursor === null) return projects.filter(project => projectVisible(project.id));
     if (body.items.length !== 50 || body.nextCursor !== projects.at(-1)?.id || body.nextCursor === cursor) throw new PublicProjectError(502);
     cursor = String(body.nextCursor);
   }
