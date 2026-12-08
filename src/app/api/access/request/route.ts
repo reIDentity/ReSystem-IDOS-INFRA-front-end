@@ -55,7 +55,7 @@ export async function POST(request: NextRequest) {
   recent.set(`${ip}|${email}`, Date.now());
   await send({
     to: [email], subject: "We received your access request",
-    text: `Hi ${name},\n\nThanks for your interest. Our team will review your request and email your access code.\n\nExclusive Seed · Dubai, UAE`,
+    text: `Hi ${name},\n\nThanks for your interest. Our team will review your request and email your access code.\n\nExclusive Seed`,
   });
   return NextResponse.json({ ok: true });
 }
