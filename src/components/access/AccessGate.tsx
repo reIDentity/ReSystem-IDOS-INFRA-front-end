@@ -53,7 +53,7 @@ export function AccessGate({ next }: { next: string }) {
 
       <section className="access-card">
         <div className="access-visual">
-          <Image src="/images/access/re-invite.jpg" alt="" fill priority sizes="(max-width: 640px) 90vw, 400px" />
+          <Image src="/images/access/invite-campus.jpg" alt="" fill priority sizes="(max-width: 640px) 90vw, 400px" />
         </div>
 
         {mode === "password" && <>

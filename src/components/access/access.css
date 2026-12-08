@@ -2,7 +2,7 @@
 .access-header { width: 100%; max-width: 1200px; display: flex; justify-content: center; }
 .access-brand { display: inline-flex; height: 47px; align-items: center; padding: 0 13.8px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px #ececec; gap: 8px; font-family: var(--font-plex); font-weight: 500; font-size: 22px; letter-spacing: -0.01em; color: #454545; white-space: nowrap; }
 .access-card { width: 100%; max-width: 400px; margin: auto 0; padding-top: 28px; display: flex; flex-direction: column; align-items: stretch; text-align: center; }
-.access-visual { position: relative; width: 100%; aspect-ratio: 529 / 511; border-radius: 28px; overflow: hidden; background: #2f2f2f; }
+.access-visual { position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 28px; overflow: hidden; background: #2f2f2f; }
 .access-visual img { object-fit: cover; }
 .access-card h1 { margin: 22px 0 18px; font-family: var(--font-plex); font-weight: 700; font-size: clamp(28px, 7.5vw, 34px); line-height: 1.15; color: #3d3d3d; }
 .access-sub { margin: -8px 0 18px; font-size: 15px; color: #64748b; }
