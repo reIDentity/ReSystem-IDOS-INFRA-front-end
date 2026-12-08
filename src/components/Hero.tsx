@@ -18,10 +18,10 @@ export function Hero() {
           Invest in the ecosystem, not a single business.
         </p>
         <h1 className="hero-heading mt-3 max-w-[1100px] leading-[1.1] font-semibold tracking-[-0.02em] text-ink min-[420px]:text-[40px] text-[32px] sm:text-[64px]">
-          <span className="sr-only">Invest in tech infrastructure: AI, Web3, wallet, blockchain, privacy and identity.</span>
+          <span className="sr-only">Invest in infrastructure: AI, Web3, wallet, blockchain, privacy and identity.</span>
           <span aria-hidden>
             <SplitWords text="Invest in" />{" "}
-            <RotatingWord words={["Tech", "AI", "Web3", "Wallet", "Blockchain", "Privacy", "Identity"]} className="text-brand" />
+            <RotatingWord words={["AI", "Web3", "Wallet", "Blockchain", "Privacy", "Identity"]} className="hero-rotating" />
             <span className="hero-infra block leading-[1.02] font-bold tracking-[-0.035em] text-brand">
               <SplitWords text="INFRASTRUCTURE." start={3} />
             </span>

@@ -351,3 +351,4 @@ input[type="range"].range-lime { background: linear-gradient(to right,#0091ff va
   .rotating-word-item { transition: opacity 200ms ease; transform: none !important; filter: none !important; }
 }
 .hero-infra { font-size: min(120px, calc((100vw - 48px) / 8.9)); }
+.hero-rotating .rotating-word-item { background: linear-gradient(90deg, #7c3aed, #c026d3 60%, #db2777); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: 0.04em; }
