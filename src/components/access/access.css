@@ -23,3 +23,8 @@
 .access-cta-primary { background: #0091ff; color: #fff; }
 .access-cta:hover { box-shadow: 0 8px 18px -8px rgba(0, 145, 255, .8); }
 @media (max-width: 380px) { .access-ctas { grid-template-columns: 1fr; } }
+/* 8 Dec: more side padding; buttons share the image's corner radius. */
+.access-page { padding-left: 28px; padding-right: 28px; }
+.access-visual, .access-submit, .access-cta { border-radius: 24px; }
+.access-input { border-radius: 18px; }
+@media (max-width: 420px) { .access-page { padding-left: 32px; padding-right: 32px; } .access-card { margin: 0; padding-top: 24px; } }
