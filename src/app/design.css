@@ -15,6 +15,7 @@
 /* Investment logo: one cropped SVG (mark + wordmark). */
 .brand-logo-shell { display: inline-flex; align-items: center; flex-shrink: 0; }
 .brand-logo-image { display: block; flex-shrink: 0; }
+.brand-logo-text { gap: 0.36em; font-family: var(--font-plex); font-weight: 500; font-size: 1em; line-height: 1; letter-spacing: -0.01em; color: #454545; white-space: nowrap; }
 .header-links { height: 56px; gap: 22px; padding: 10px 10px 10px 16px; border: 1px solid #f6f6f6; border-radius: 8px; }
 .header-nav { gap: 22px; padding: 0; }
 .header-nav a { font-family: var(--font-plex), sans-serif; font-size: 16px; font-weight: 600; line-height: 1; letter-spacing: -.64px; color: #5d5d5d; }
