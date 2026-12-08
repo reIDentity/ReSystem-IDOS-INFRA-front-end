@@ -26,10 +26,10 @@ export function totalShares(items: readonly ({ totalShares: string } & Record<st
   return formatShares(sum.toString(), scale);
 }
 
-/** Business minimums per project (8 Dec 2026): IDOS 4 blocks, INFRA Global 10 blocks. The higher of this and the platform value applies. */
+/** Business minimums per project (8 Dec 2026): IDOS 4 blocks, INFRA Global 1 block. The higher of this and the platform value applies. */
 const MINIMUM_BLOCKS_FLOOR: Record<string, number> = {
   "d940abd9-257c-4776-9bd3-38cf07208476": 4,
-  "ec716296-1b87-4df7-aa87-8e645ceffbee": 10,
+  "ec716296-1b87-4df7-aa87-8e645ceffbee": 1,
 };
 
 /** A project's minimum order in blocks (default 1). */

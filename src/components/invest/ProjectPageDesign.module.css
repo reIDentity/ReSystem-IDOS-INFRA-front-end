@@ -305,6 +305,6 @@
 .chooseSummary :global(.iv-share-ring-whitelist) { stroke:#087f8c; }
 .chooseSummary :global(.iv-share-key-whitelist) { background:#087f8c; }
 
-/* Header CTA matches the landing page's "Invest with reID" button. */
+/* Header CTA matches the landing page's "Invest now" button. */
 .publicFrame .publicHeader > :global(.iv-button) { min-height:36px; height:36px; padding:10px 16px; border:.5px solid #e6e6e6; border-radius:8px; background:#0091ff; box-shadow:none; color:#fff; font-family:var(--font-plex),sans-serif; font-size:16px; font-weight:600; line-height:1; }
 @media(max-width:860px) { .publicFrame .publicHeader > :global(.iv-button) { font-size:14px; padding:10px 14px; } }

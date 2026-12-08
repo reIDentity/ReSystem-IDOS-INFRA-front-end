@@ -97,13 +97,13 @@ test('actual public page shares project details and a 20-tile supply map and blo
   assert.match(html, /Published description/); assert.match(html, /0\.0036/); assert.match(html, /9,946/);
   assert.match(html, /0x3{40}/); assert.match(html, /Contracts and documents/);
   assert.doesNotMatch(html, /Money flow|Revenue so far|How you earn|Core features/);
-  assert.match(html, /Share allocation/); assert.match(html, /Choose your blocks/); assert.match(html, /Connect with reID to invest/);
+  assert.match(html, /Share allocation/); assert.match(html, /Choose your blocks/); assert.match(html, /Invest now/);
   const map = html.match(/role="img" aria-label="[^"]*on sale now">([\s\S]*?)<\/div>/)?.[1] ?? '';
   assert.equal(map.match(/<i[ >]/g)?.length, 20);
   assert.match(html, /aria-label="Choose number of blocks"/); assert.match(html, /Seed/);
   assert.ok(!/>Review purchase<\/button>/.test(html)); assert.ok(!html.includes('payment-asset')); assert.ok(!html.includes('Your wallet is not'));
   assert.ok(!html.includes('>Contribute</a>'));
-  const connect = html.match(/href="([^"]*)"[^>]*>Invest with reID<\/a>/)?.[1];
+  const connect = html.match(/href="([^"]*)"[^>]*>Invest now<\/a>/)?.[1];
   assert.equal(connect?.replaceAll('&amp;', '&'), projectContributionPath(id));
   const nav = html.match(/<nav aria-label="Project navigation">([\s\S]*?)<\/nav>/)?.[1] ?? '';
   assert.deepEqual([...nav.matchAll(/href="([^"]+)"[^>]*>([^<]+)</g)].map(m => [m[2], m[1]]), [['Products', '/#where'], ['Why buy', '#why-buy'], ['Buy shares', '#invest']]);

@@ -139,7 +139,7 @@ test('formatShares shows 1/100-block units for V5 and leaves V4 whole shares unc
 
 test('the minimum mirrors the backend: at least minBlocks, or exactly the rest when fewer remain', () => {
   assert.equal(minimumBlocks({ minBlocks: 4 }), 4);
-  assert.equal(minimumBlocks({ id: 'ec716296-1b87-4df7-aa87-8e645ceffbee', minBlocks: 1 }), 10);
+  assert.equal(minimumBlocks({ id: 'ec716296-1b87-4df7-aa87-8e645ceffbee', minBlocks: 1 }), 1);
   assert.equal(minimumBlocks({ id: 'd940abd9-257c-4776-9bd3-38cf07208476' }), 4);
   for (const value of [undefined, null, { minBlocks: 0 }, { minBlocks: -2 }, { minBlocks: 1.5 }]) assert.equal(minimumBlocks(value), 1);
   const cases = [[4n, 4, 100n, true], [3n, 4, 100n, false], [10n, 4, 100n, true], [2n, 4, 2n, true], [1n, 4, 2n, false], [3n, 4, 2n, false], [1n, 1, 0n, true], [3n, 4, null, false]];

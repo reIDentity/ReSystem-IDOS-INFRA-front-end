@@ -27,7 +27,7 @@ export function CtaBanner() {
               data-magnetic
               className="cta-invest btn btn-shine w-fit rounded-full bg-lime px-5 py-3 font-display text-[13px] font-bold text-ink hover:shadow-[0_10px_24px_-10px_rgba(0,145,255,0.7)]"
             >
-              Invest with reID
+              Invest now
             </a>
           </div>
           <div className="cta-art relative min-h-[300px] overflow-hidden rounded-2xl">

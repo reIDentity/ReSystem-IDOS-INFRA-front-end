@@ -125,20 +125,20 @@ function publicPage(p) {
 
 test('a public Coming soon project page has no buy path; sign-in and project details stay available', () => {
   const html = publicPage(project(soon, 'Soon', 'COMING_SOON')), page = doc(html), body = text(html);
-  for (const absent of [/Open to whitelisted investors/, /SHARES ON SALE/, /Connect with reID to invest/, /Connect to check your access/, /3,963 shares/, /on sale now/]) assert.doesNotMatch(body, absent);
+  for (const absent of [/Open to whitelisted investors/, /SHARES ON SALE/, /Choose your blocks/, /Connect to check your access/, /3,963 shares/, /on sale now/]) assert.doesNotMatch(body, absent);
   assert.equal([...page.querySelectorAll('a')].find(a => a.textContent === 'Contribute'), undefined);
   assert.match(body, /Coming soon/); assert.match(body, /COMING SOON/);
   assert.ok(body.includes(COMING_SOON_NOTICE));
-  assert.deepEqual([...page.querySelectorAll('a.iv-button.iv-primary')].map(a => a.textContent), ['Invest with reID']);
-  assert.ok(page.querySelector('header a.iv-button.iv-primary').textContent === 'Invest with reID');
+  assert.deepEqual([...page.querySelectorAll('a.iv-button.iv-primary')].map(a => a.textContent), ['Invest now']);
+  assert.ok(page.querySelector('header a.iv-button.iv-primary').textContent === 'Invest now');
   assert.match(body, /Soon description/); assert.match(body, /25 USDT per share/); assert.match(body, /0x7{40}/);
 });
 
 test('a public Live project page keeps its invest actions', () => {
   for (const p of [project(live, 'Live', 'LIVE'), project(old, 'Old')]) {
     const html = publicPage(p), body = text(html);
-    assert.match(body, /Open to whitelisted investors/); assert.match(body, /3,963 SHARES ON SALE/); assert.match(body, /Connect with reID to invest/);
-    assert.ok([...doc(html).querySelectorAll('a')].some(a => a.textContent.startsWith('Connect with reID to invest')));
+    assert.match(body, /Open to whitelisted investors/); assert.match(body, /3,963 SHARES ON SALE/); assert.match(body, /Invest now/);
+    assert.ok([...doc(html).querySelectorAll('a')].some(a => a.textContent.startsWith('Invest now')));
     assert.equal([...doc(html).querySelectorAll('a')].find(a => a.textContent === 'Contribute'), undefined);
     assert.doesNotMatch(body, /Coming soon|COMING SOON/);
   }

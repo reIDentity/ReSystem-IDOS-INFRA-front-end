@@ -329,7 +329,7 @@ test('actual public component server-renders initial project details before hydr
   assert.match(html, /Published project description/);
   assert.match(html, /0\.0036/);
   assert.match(html, /0x3333333333333333333333333333333333333333/);
-  assert.match(html, /Connect with reID to invest/);
+  assert.match(html, /Invest now/);
   assert.ok(!/>Review purchase<\/button>/.test(html));
 });
 
