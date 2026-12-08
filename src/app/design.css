@@ -370,3 +370,25 @@ input[type="range"].range-lime { background: linear-gradient(to right,#0091ff va
   .product-stats dd { font-size: 12px; line-height: 15px; }
   .product-link { margin-top: 8px; font-size: 11.5px; line-height: 15px; white-space: normal; gap: 4px; }
 }
+
+/* Compact home (8 Dec 2026): shorter CTA, tighter steps, phone-fit table and 2x2 steps. */
+.cta-panel { min-height: 0; }
+.cta-art { min-height: 340px; }
+.cta-copy p { font-size: 24px; }
+.how-panel { min-height: 0; }
+.how-panel ol { margin-top: 36px; }
+@media (max-width: 639px) {
+  .comparison-panel table { min-width: 0; table-layout: fixed; }
+  .comparison-panel th, .comparison-panel td { padding: 8px 6px !important; font-size: 11.5px !important; line-height: 1.35; }
+  .comparison-panel thead th:first-child { width: 28% !important; }
+  .comparison-panel thead th:nth-child(2) { width: 36% !important; }
+  .how-panel { padding: 22px 16px; }
+  .how-panel h2 { font-size: 28px; line-height: 32px; }
+  .how-panel ol { margin-top: 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
+  .how-panel h3 { margin-top: 10px; font-size: 14px; line-height: 18px; }
+  .how-panel li p { margin-top: 6px; font-size: 11.5px; line-height: 15px; }
+  .cta-copy { gap: 18px; padding: 8px; }
+  .cta-copy h2 { font-size: 26px; }
+  .cta-copy p { font-size: 17px; margin-top: 12px; }
+  .cta-art { min-height: 200px; }
+}

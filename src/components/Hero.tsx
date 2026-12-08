@@ -27,7 +27,7 @@ export function Hero() {
           </span>
         </h1>
         <p style={{ "--d": "220ms" } as CSSProperties} className="hero-description enter mt-6 max-w-[930px] text-lg leading-[1.45] text-ink-soft sm:text-[22px]">
-          Buy fractions in published projects. Revenue deposited into each project’s pool is allocated to its current fraction holders. Review confirmed funding on-chain and claim your allocated rewards.
+          Buy fractions in published projects and earn from revenue across the whole ecosystem. Every deposit and claim is visible on-chain.
         </p>
         <ul className="hero-perks mt-5 flex flex-wrap gap-x-8 gap-y-2 text-[15px] text-ink-soft">
           {perks.map((p, i) => (
