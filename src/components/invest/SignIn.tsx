@@ -19,8 +19,8 @@ const errors: Record<string, string> = {
   sign_in_failed: "We couldn’t complete reID sign-in. Please try again.",
 };
 
-function SignInForm({ error, next = "/invest/home", mobileConnect = false, linkOrigin = "https://app.reidentity.net", downloads = { ios: null, android: null } }: { error?: string; next?: string; mobileConnect?: boolean; linkOrigin?: string; downloads?: AppDownloads }) {
-  const [creating, setCreating] = useState(false);
+function SignInForm({ error, next = "/invest/home", mobileConnect = false, linkOrigin = "https://app.reidentity.net", downloads = { ios: null, android: null }, create = false }: { error?: string; next?: string; mobileConnect?: boolean; linkOrigin?: string; downloads?: AppDownloads; create?: boolean }) {
+  const [creating, setCreating] = useState(create);
   const [connecting, setConnecting] = useState(false);
   const starting = useRef(false);
   const [device, setDevice] = useState<{ authorization: DeviceSignIn; csrfToken: string } | null>(null);

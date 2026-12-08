@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { openSession, safeInvestorPath, SESSION_COOKIE } from "@/lib/auth/security";
 import { referralCookie, referralFromUrl } from "@/lib/referral-link";
+import { ACCESS_COOKIE, hasSiteAccess, isOpenPath } from "@/lib/site-access";
 
 // A `?ref=CODE` link on any page stores the code for checkout (last link wins).
 function withReferral(request: NextRequest, response: NextResponse) {
@@ -23,15 +24,28 @@ async function investorGate(request: NextRequest) {
   return response;
 }
 
-export async function proxy(request: NextRequest) {
-  return withReferral(request, await investorGate(request));
+// Invite-only gate (on when SITE_ACCESS_PASSWORD is set): pages need the access cookie,
+// except the gate itself and reID sign-in / create under /invest.
+async function siteGate(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  if (isOpenPath(pathname) || await hasSiteAccess(request.cookies.get(ACCESS_COOKIE)?.value)) return null;
+  const url = new URL("/access", request.url);
+  if (pathname !== "/") url.searchParams.set("next", `${pathname}${search}`);
+  const response = NextResponse.redirect(url);
+  response.headers.set("Cache-Control", "no-store");
+  return response;
 }
 
-// The investor gate covers /invest/*. Other pages run the proxy only when a
-// `ref` query is present, so ordinary landing and asset requests skip it.
+export async function proxy(request: NextRequest) {
+  return withReferral(request, (await siteGate(request)) ?? await investorGate(request));
+}
+
+// The investor gate covers /invest/*. Other pages run the proxy when a `ref` query is present,
+// and the invite-only gate covers every page (public files with a dot, APIs and assets skip it).
 export const config = {
   matcher: [
     "/invest/:path*",
     { source: "/((?!invest/|api/|_next/|images/|fonts/|favicon.ico).*)", has: [{ type: "query", key: "ref" }] },
+    "/((?!invest/|api/|_next/|images/|fonts/|favicon.ico|.*\\..*).*)",
   ],
 };

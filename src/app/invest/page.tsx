@@ -8,12 +8,12 @@ import { appDownloads } from "@/lib/reid/signup";
 
 export const instant = false;
 
-async function SignIn({ searchParams }: { searchParams: Promise<{ reidError?: string; next?: string }> }) {
+async function SignIn({ searchParams }: { searchParams: Promise<{ reidError?: string; next?: string; create?: string }> }) {
   const [user, params] = await Promise.all([getInvestorUser(), searchParams]);
   if (user && !params.reidError) redirect(safeInvestorPath(params.next));
-  return <InvestorSignIn error={params.reidError} next={safeInvestorPath(params.next)} mobileConnect={platformEnabled()} linkOrigin={approvalOrigin()} downloads={appDownloads()} />;
+  return <InvestorSignIn error={params.reidError} next={safeInvestorPath(params.next)} mobileConnect={platformEnabled()} linkOrigin={approvalOrigin()} downloads={appDownloads()} create={params.create === "1"} />;
 }
 
-export default function Page({ searchParams }: { searchParams: Promise<{ reidError?: string; next?: string }> }) {
+export default function Page({ searchParams }: { searchParams: Promise<{ reidError?: string; next?: string; create?: string }> }) {
   return <Suspense fallback={<div className="investor-app iv-auth-loading" role="status">Loading reID sign-in…</div>}><SignIn searchParams={searchParams} /></Suspense>;
 }
