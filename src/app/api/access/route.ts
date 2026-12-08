@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ACCESS_COOKIE, ACCESS_MAX_AGE, accessPassword, accessToken, passwordMatches, safeNext } from "@/lib/site-access";
+import { ACCESS_COOKIE, ACCESS_MAX_AGE, accessPassword, accessToken, passwordMatches, safeNext, WELCOME_COOKIE } from "@/lib/site-access";
 
 const attempts = new Map<string, { count: number; until: number }>();
 
@@ -19,6 +19,7 @@ export async function POST(request: NextRequest) {
   response.cookies.set(ACCESS_COOKIE, await accessToken(accessPassword()), {
     httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: ACCESS_MAX_AGE,
   });
+  response.cookies.set(WELCOME_COOKIE, "1", { httpOnly: false, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 60 * 60 });
   response.headers.set("Cache-Control", "no-store");
   return response;
 }

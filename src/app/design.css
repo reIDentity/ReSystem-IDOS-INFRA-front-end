@@ -393,3 +393,12 @@ input[type="range"].range-lime { background: linear-gradient(to right,#0091ff va
   .cta-art { min-height: 200px; }
 }
 .header-dashboard { border-radius: 8px !important; }
+/* reID sign-up invitation after a password unlock. */
+.reid-welcome { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(11, 23, 46, .45); backdrop-filter: blur(4px); }
+.reid-welcome-card { width: 100%; max-width: 400px; display: grid; gap: 10px; padding: 24px; border-radius: 22px; background: #fff; text-align: center; box-shadow: 0 30px 80px -30px rgba(11, 37, 89, .6); }
+.reid-welcome-card h2 { font-family: var(--font-plex), sans-serif; font-size: 24px; font-weight: 700; color: #0d2130; }
+.reid-welcome-card p { margin-bottom: 6px; font-size: 15px; line-height: 1.45; color: #475569; }
+.reid-welcome-primary, .reid-welcome-secondary { display: block; padding: 13px; border-radius: 16px; font-family: var(--font-jakarta), sans-serif; font-weight: 700; font-size: 15px; }
+.reid-welcome-primary { background: #0091ff; color: #fff; }
+.reid-welcome-secondary { border: 1.5px solid #8cc8ff; color: #0091ff; }
+.reid-welcome-later { margin-top: 2px; border: 0; background: none; color: #64748b; font-size: 14px; cursor: pointer; }

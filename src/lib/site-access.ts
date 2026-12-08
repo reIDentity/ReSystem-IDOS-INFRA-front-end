@@ -5,6 +5,10 @@
  */
 export const ACCESS_COOKIE = "re_site_access";
 export const ACCESS_MAX_AGE = 60 * 60 * 24 * 30;
+/** Cookies that mean the visitor signed in with reID (backend session or legacy investor session). */
+export const REID_SESSION_COOKIES = ["resystem_session", "resystem_investor_session"];
+/** Set after a password unlock so the site can invite the visitor to sign up for reID. */
+export const WELCOME_COOKIE = "re_welcome";
 
 export function accessPassword(env: Record<string, string | undefined> = process.env): string {
   return (env.SITE_ACCESS_PASSWORD || "").trim();
