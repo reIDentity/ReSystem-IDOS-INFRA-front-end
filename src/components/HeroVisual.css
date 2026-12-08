@@ -111,3 +111,7 @@
 .hero-showcase[data-layout="desktop"] .hero-showcase-stage{--showcase-crop:240px}
 .hero-showcase[data-layout="mobile"]{aspect-ratio:1080/1060!important}
 .hero-showcase[data-layout="mobile"] .hero-showcase-stage{--showcase-crop:560px}
+.hero-showcase-labels{position:absolute;left:12px;top:12px;right:12px;z-index:1;display:flex;flex-wrap:wrap;gap:6px}
+.hero-showcase-labels .hero-showcase-category{position:static;max-width:none}
+.hero-showcase[data-layout="mobile"] .hero-showcase-labels{left:18px;top:18px;right:18px;gap:8px}
+.hero-showcase-detail .hero-showcase-tag + .hero-showcase-tag{margin-left:6px}
