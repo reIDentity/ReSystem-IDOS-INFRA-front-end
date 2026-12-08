@@ -49,7 +49,7 @@ export function Footer() {
             </p>
 
             <div className="footer-bottom">
-              <p>© <CopyrightYear /> Desert Tech Cloud Services LLC · Dubai, UAE</p>
+              <p>© <CopyrightYear /> Exclusive Seed · Dubai, UAE</p>
               <ul className="footer-legal">
                 {legal.map((l) => (
                   <li key={l.label}><a href={l.href}>{l.label}</a></li>
