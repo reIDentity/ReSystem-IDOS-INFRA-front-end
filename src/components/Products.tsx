@@ -139,8 +139,7 @@ export function Products() {
         </Reveal>
         <Reveal variant="blur" delay={80}>
           <p className="section-description mt-4 max-w-[820px] text-[21px] leading-snug text-ink-soft">
-            Review published projects on BNB Smart Chain, Ethereum and TRON across finance, real-world assets, identity and services to
-            see their confirmed revenue before you buy.
+            Projects across finance, real-world assets, identity and services, with confirmed revenue you can check before you buy.
           </p>
         </Reveal>
 
