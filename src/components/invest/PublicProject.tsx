@@ -50,7 +50,7 @@ function ProjectPage({ id, initialProject }: { id: string; initialProject?: Proj
   const totalBlocks = total && /^\d+$/.test(total) ? BigInt(total) : null;
   const why = whyBuyFor(p?.id);
   return <div className={`investor-app iv-product iv-public-project ${styles.publicPage} ${simple.page}`}><div className={`iv-frame ${styles.publicFrame}`}>
-    <header className={`iv-header iv-public-header ${styles.publicHeader}`}><Link href="/" aria-label="Exclusive Seed website"><InvestorLogo /></Link><nav aria-label="Project navigation"><Link href="/#where">Products</Link><a href="#why-buy">Why buy</a><a href="#invest">Invest</a></nav><Link className="iv-button iv-primary" href={signIn} prefetch={false}>Invest with reID</Link></header>
+    <header className={`iv-header iv-public-header ${styles.publicHeader}`}><Link href="/" aria-label="Exclusive Seed website"><InvestorLogo /></Link><nav aria-label="Project navigation"><Link href="/#where">Products</Link><a href="#why-buy">Why buy</a><a href="#invest">Buy shares</a></nav><Link className="iv-button iv-primary" href={signIn} prefetch={false}>Invest with reID</Link></header>
     <main className={simple.main}>
       <DataState publicView loading={project.isLoading} error={project.error} onRetry={() => void project.mutate()} />
       {!p && unavailable && <h1 className={simple.title}>Project unavailable</h1>}
@@ -99,9 +99,7 @@ function ProjectPage({ id, initialProject }: { id: string; initialProject?: Proj
 
 function formatCount(value: bigint) { return value.toLocaleString("en-US"); }
 
-const TIERS = ["Private", "VIP", "Pre-sale", "Seed"] as const;
-
-/** The real supply as 20 tiles (5% each), the sale tiers, then the quantity picker starting at the project minimum. */
+/** The real supply as 20 tiles (5% each), the current phase, then the quantity picker starting at the project minimum. */
 function BlockCalculator({ id, price, available, totalBlocks, minimum, phase }: { id: string; price: bigint; available: bigint; totalBlocks: bigint | null; minimum: number; phase?: string }) {
   const max = available > 100000n ? 100000 : Number(available);
   const min = Math.min(Math.max(1, minimum), max);
@@ -118,8 +116,8 @@ function BlockCalculator({ id, price, available, totalBlocks, minimum, phase }: 
     <div className={simple.supply} aria-label="Share allocation">
       <div className={simple.supplyHead}><strong>Share allocation</strong><span>{totalBlocks !== null ? `${formatCount(totalBlocks)} blocks · 1 block = 1 share` : ""}</span></div>
       <div className={simple.map} role="img" aria-label={`${sold !== null ? formatCount(sold) : "—"} blocks sold out, ${formatCount(available)} on sale now`}>{Array.from({ length: 20 }, (_, i) => <i key={i} className={i >= 20 - openTiles ? simple.mapOpen : ""} />)}</div>
-      <div className={simple.legend}><span><i className={simple.keyTaken} />Sold out · {sold !== null ? formatCount(sold) : "—"}</span><span><i className={simple.keyOpen} />On sale now · {formatCount(available)}</span><span>Each tile = 5%</span></div>
-      <ul className={simple.tiers}>{TIERS.map(t => { const open = t.toLowerCase() === current.toLowerCase(); return <li key={t} className={open ? simple.tierOpen : ""}><strong>{t}</strong><span>{open ? "Open now · Whitelisted investors" : "Closed"}</span></li>; })}</ul>
+      <div className={simple.legend}><span><i className={simple.keyTaken} />Sold out · {sold !== null ? formatCount(sold) : "—"}</span><span><i className={simple.keyOpen} />{current} · on sale now · {formatCount(available)}</span><span>Each tile = 5%</span></div>
+      <p className={simple.phaseNow}><strong>{current}</strong> · Open now to whitelisted investors</p>
     </div>
     <h3 className={simple.pickTitle}>How many blocks?</h3>
     <p className={simple.hint}>1 block = {usd(1)} USDT.{min > 1 ? <b> Minimum {min} blocks ({usd(min)} USDT).</b> : null}</p>
