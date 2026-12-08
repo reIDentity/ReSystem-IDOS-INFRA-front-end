@@ -26,10 +26,18 @@ export function totalShares(items: readonly ({ totalShares: string } & Record<st
   return formatShares(sum.toString(), scale);
 }
 
+/** Business minimums per project (8 Dec 2026): IDOS 4 blocks, INFRA Global 10 blocks. The higher of this and the platform value applies. */
+const MINIMUM_BLOCKS_FLOOR: Record<string, number> = {
+  "d940abd9-257c-4776-9bd3-38cf07208476": 4,
+  "ec716296-1b87-4df7-aa87-8e645ceffbee": 10,
+};
+
 /** A project's minimum order in blocks (default 1). */
-export function minimumBlocks(project: { minBlocks?: number | null } | null | undefined): number {
+export function minimumBlocks(project: { id?: string | null; minBlocks?: number | null } | null | undefined): number {
   const value = project?.minBlocks;
-  return typeof value === "number" && Number.isSafeInteger(value) && value > 0 ? value : 1;
+  const platform = typeof value === "number" && Number.isSafeInteger(value) && value > 0 ? value : 1;
+  const floor = project?.id ? MINIMUM_BLOCKS_FLOOR[project.id.toLowerCase()] ?? 1 : 1;
+  return Math.max(platform, floor);
 }
 
 /** The smallest quantity the buyer may choose: the minimum, or exactly the rest when fewer remain. */
