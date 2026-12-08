@@ -58,7 +58,7 @@ function ProjectPage({ id, initialProject }: { id: string; initialProject?: Proj
         <section className={simple.hero} aria-label="Project introduction">
           <div className={simple.heroCopy}>
             <Link className={simple.back} href="/#where">← All products</Link>
-            <span className={simple.status}><i className={!comingSoon && available ? simple.live : ""} />{comingSoon ? COMING_SOON_LABEL : available ? "Open for investment" : limit === null ? "Availability unverified" : "Purchases closed"}</span>
+            <span className={simple.status}><i className={!comingSoon && available ? simple.live : ""} />{comingSoon ? COMING_SOON_LABEL : available ? "Open to whitelisted investors" : limit === null ? "Availability unverified" : "Purchases closed"}</span>
             <h1 className={simple.title}>{p.title}</h1>
             <p className={simple.lead}>{p.description || "Project information is temporarily unavailable."}</p>
             <dl className={simple.facts}>
@@ -119,7 +119,7 @@ function BlockCalculator({ id, price, available, totalBlocks, minimum, phase }: 
       <div className={simple.supplyHead}><strong>Share allocation</strong><span>{totalBlocks !== null ? `${formatCount(totalBlocks)} blocks · 1 block = 1 share` : ""}</span></div>
       <div className={simple.map} role="img" aria-label={`${sold !== null ? formatCount(sold) : "—"} blocks sold out, ${formatCount(available)} on sale now`}>{Array.from({ length: 20 }, (_, i) => <i key={i} className={i >= 20 - openTiles ? simple.mapOpen : ""} />)}</div>
       <div className={simple.legend}><span><i className={simple.keyTaken} />Sold out · {sold !== null ? formatCount(sold) : "—"}</span><span><i className={simple.keyOpen} />On sale now · {formatCount(available)}</span><span>Each tile = 5%</span></div>
-      <ul className={simple.tiers}>{TIERS.map(t => { const open = t.toLowerCase() === current.toLowerCase(); return <li key={t} className={open ? simple.tierOpen : ""}><strong>{t}</strong><span>{open ? "Open now · HNI investors" : "Closed"}</span></li>; })}</ul>
+      <ul className={simple.tiers}>{TIERS.map(t => { const open = t.toLowerCase() === current.toLowerCase(); return <li key={t} className={open ? simple.tierOpen : ""}><strong>{t}</strong><span>{open ? "Open now · Whitelisted investors" : "Closed"}</span></li>; })}</ul>
     </div>
     <h3 className={simple.pickTitle}>How many blocks?</h3>
     <p className={simple.hint}>1 block = {usd(1)} USDT.{min > 1 ? <b> Minimum {min} blocks ({usd(min)} USDT).</b> : null}</p>
@@ -133,7 +133,7 @@ function BlockCalculator({ id, price, available, totalBlocks, minimum, phase }: 
       <div><span>Income</span><strong>From 20 Feb 2027</strong><small>Lifelong, across the full ecosystem</small></div>
     </div>
     <Link className={`iv-button iv-primary ${simple.cta}`} href={href} prefetch={false}>Connect with reID to invest<span aria-hidden="true">→</span></Link>
-    <p className={simple.fine}>{current} sale is for HNI-verified investors with approved KYC. No funds move until you approve in reID. Returns are not guaranteed.</p>
+    <p className={simple.fine}>{current} sale is open to whitelisted (HNI) investors with approved KYC. No funds move until you approve in reID. Returns are not guaranteed.</p>
   </div>;
 }
 

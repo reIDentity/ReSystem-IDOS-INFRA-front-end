@@ -70,7 +70,7 @@ export function ProjectOverview({ project, state, saleLimit, supplyTotal, native
     <section className={styles.hero} aria-label="Project introduction">
       <div className={styles.heroCopy}>
         <Link className={styles.back} href={publicView ? "/#where" : "/invest/explore"}><ChevronLeft size={14} aria-hidden="true" />All products</Link>
-        <div className={styles.badges}><span className={styles.availability}><i className={saleAvailable ? styles.liveDot : ""} />{p ? comingSoon ? COMING_SOON_LABEL : saleAvailable ? "Open for investment" : saleLimit === null ? "Availability unverified" : "Purchases closed" : "Project unavailable"}</span>{!publicView && ownsShares ? <span className={styles.availability}>You own {yourShares} shares</span> : null}</div>
+        <div className={styles.badges}><span className={styles.availability}><i className={saleAvailable ? styles.liveDot : ""} />{p ? comingSoon ? COMING_SOON_LABEL : saleAvailable ? "Open to whitelisted investors" : saleLimit === null ? "Availability unverified" : "Purchases closed" : "Project unavailable"}</span>{!publicView && ownsShares ? <span className={styles.availability}>You own {yourShares} shares</span> : null}</div>
         <h2>{p?.title || "Project details"}</h2>
         <p>{p?.description || "Project information is temporarily unavailable. Please try again shortly."}</p>
         <div className={styles.chips}><span>FRACTIONAL OWNERSHIP</span><span>{networks ? `${networks.length} ${networks.length === 1 ? "NETWORK" : "NETWORKS"}` : "INFRA NETWORK"}</span><span>WALLET APPROVAL</span></div>

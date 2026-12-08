@@ -98,7 +98,7 @@ export function ShareAllocation({
                 : view?.walletApproved === false
                   ? "Your wallet is not on this phase’s whitelist."
                   : "Wallet approval could not be verified."
-              : "Open to all investors."}
+              : "Open to whitelisted investors."}
             {!phase.open && " This phase is not accepting purchases."}
             {!publicView && phase.whitelist && view?.walletApproved === false && (
               <>

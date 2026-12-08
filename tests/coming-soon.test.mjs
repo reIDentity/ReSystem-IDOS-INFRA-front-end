@@ -125,7 +125,7 @@ function publicPage(p) {
 
 test('a public Coming soon project page has no buy path; sign-in and project details stay available', () => {
   const html = publicPage(project(soon, 'Soon', 'COMING_SOON')), page = doc(html), body = text(html);
-  for (const absent of [/Open for investment/, /SHARES ON SALE/, /Connect with reID to invest/, /Connect to check your access/, /3,963 shares/, /on sale now/]) assert.doesNotMatch(body, absent);
+  for (const absent of [/Open to whitelisted investors/, /SHARES ON SALE/, /Connect with reID to invest/, /Connect to check your access/, /3,963 shares/, /on sale now/]) assert.doesNotMatch(body, absent);
   assert.equal([...page.querySelectorAll('a')].find(a => a.textContent === 'Contribute'), undefined);
   assert.match(body, /Coming soon/); assert.match(body, /COMING SOON/);
   assert.ok(body.includes(COMING_SOON_NOTICE));
@@ -137,7 +137,7 @@ test('a public Coming soon project page has no buy path; sign-in and project det
 test('a public Live project page keeps its invest actions', () => {
   for (const p of [project(live, 'Live', 'LIVE'), project(old, 'Old')]) {
     const html = publicPage(p), body = text(html);
-    assert.match(body, /Open for investment/); assert.match(body, /3,963 SHARES ON SALE/); assert.match(body, /Connect with reID to invest/);
+    assert.match(body, /Open to whitelisted investors/); assert.match(body, /3,963 SHARES ON SALE/); assert.match(body, /Connect with reID to invest/);
     assert.ok([...doc(html).querySelectorAll('a')].some(a => a.textContent.startsWith('Connect with reID to invest')));
     assert.equal([...doc(html).querySelectorAll('a')].find(a => a.textContent === 'Contribute'), undefined);
     assert.doesNotMatch(body, /Coming soon|COMING SOON/);
@@ -170,7 +170,7 @@ test('a deep link into checkout for a Coming soon project shows the coming-soon 
   assert.equal(page.querySelector('.iv-order-summary .iv-tag-neutral').textContent, COMING_SOON_LABEL);
   assert.ok(page.querySelector('.iv-order-summary .iv-muted').textContent === COMING_SOON_NOTICE);
   assert.match(body, /On sale nowComing soon/);
-  assert.doesNotMatch(body, /Open for investment|SHARES ON SALE|Choose your blocks/);
+  assert.doesNotMatch(body, /Open to whitelisted investors|SHARES ON SALE|Choose your blocks/);
   assert.ok(page.querySelector('#invest'));
 });
 

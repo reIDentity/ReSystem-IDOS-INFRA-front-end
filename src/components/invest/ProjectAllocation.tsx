@@ -100,7 +100,7 @@ export function ProjectAllocation({ total, issued, remaining, phased, view, sale
     if (!active) return { title: phase.status === "Paused" ? "Phase paused" : phase.status === "Closed" ? "Phase closed" : "Not open for purchases", note: "These blocks cannot currently be purchased.", canBuy: false };
     if (publicView) return { title: "Connect to check your access", note: phase.whitelist ? "Only approved wallets can buy in this early-access phase." : "Connect with reID to review your investment.", canBuy: true };
     if (phase.whitelist && view?.walletApproved !== true) return { title: view?.walletApproved === false ? "Your wallet is not whitelisted" : "Wallet access unverified", note: view?.walletApproved === false ? "Only approved wallets can buy in this phase. Contact support about early access." : "Refresh the project to check your early-access eligibility.", canBuy: false };
-    return { title: phase.whitelist ? "Your wallet is approved" : "Open to all investors", note: "Choose your quantity and review the exact cost before approving.", canBuy: true };
+    return { title: phase.whitelist ? "Your wallet is approved" : "Open to whitelisted investors", note: "Choose your quantity and review the exact cost before approving.", canBuy: true };
   };
 
   return <section className={styles.allocation} aria-label="Project block allocation">
@@ -140,7 +140,7 @@ export function ProjectAllocation({ total, issued, remaining, phased, view, sale
               {group.phases.map(phase => {
                 const access = phaseAccess(phase);
                 return <div className={styles.phase} key={phase.id}>
-                  <div className={styles.phaseHeading}><h4>{phase.name}</h4><span>{phase.whitelist ? "Whitelist only" : "Public access"}</span></div>
+                  <div className={styles.phaseHeading}><h4>{phase.name}</h4><span>{phase.whitelist ? "Whitelist only" : "Whitelisted investors"}</span></div>
                   <p className={styles.phaseRemaining}><strong>{count(phase.remaining)}</strong><span>of {count(phase.blocks)} left · {units(phase.unitPriceAtomic, 6)} USDT per block</span></p>
                   <div className={styles.progress} role="img" aria-label={`${phase.name}: ${count(phase.sold)} of ${count(phase.blocks)} blocks sold`}><i style={{ width: `${progress(BigInt(phase.sold), BigInt(phase.blocks))}%`, backgroundColor: colors[group.part.key] }} /></div>
                   <div className={styles.phaseFooter}><span>{count(phase.sold)} sold</span><span>{phase.status}</span></div>
