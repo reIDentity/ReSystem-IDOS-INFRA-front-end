@@ -1,12 +1,11 @@
 "use client";
 import Image from "next/image";
+import { MINIMUM_INVESTMENT } from "@/lib/minimum-investment";
 import { Container } from "./Container";
 import { Reveal } from "./Reveal";
 
-import { useLanding } from "./LandingData";
 
 export function CtaBanner() {
-  const { totals } = useLanding();
   return (
     <section className="cta-section mt-4">
       <Container>
@@ -15,7 +14,7 @@ export function CtaBanner() {
           <div className="cta-copy flex flex-col justify-between gap-10 p-2 sm:p-4">
             <div>
               <h2 className="font-display text-[34px] leading-[1.1] font-extrabold text-ink">
-                {totals.minimum === "—" ? "Explore published projects." : `Start with ${totals.minimum} USDT.`}
+                {`Start with ${MINIMUM_INVESTMENT} USDT.`}
                 <br />
                 Own project fractions.
               </h2>

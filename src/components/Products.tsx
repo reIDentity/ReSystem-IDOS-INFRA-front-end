@@ -174,7 +174,7 @@ export function Products() {
           </div>
         </Reveal>
 
-        <div ref={grid} className="product-grid mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div ref={grid} className="product-grid mt-5 grid grid-cols-2 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {!visible.length && <p role="status" className="text-[17px] text-ink-soft sm:col-span-2 lg:col-span-3 xl:col-span-4">{loading ? "Loading published projects…" : error ? <>Published projects are unavailable. <button type="button" className="text-brand underline" onClick={retry}>Try again</button></> : "No published projects in this category yet."}</p>}
           {visible.map((p, i) => (
             <div

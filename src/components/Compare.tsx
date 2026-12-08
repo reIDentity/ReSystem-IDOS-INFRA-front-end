@@ -1,9 +1,9 @@
 "use client";
 import type { CSSProperties } from "react";
+import { MINIMUM_INVESTMENT } from "@/lib/minimum-investment";
 import { Container } from "./Container";
 import { Reveal } from "./Reveal";
 
-import { useLanding } from "./LandingData";
 
 const comparisonRows = [
   ["What you hold", "Equity in the ecosystem", "A share of product incomes"],
@@ -15,8 +15,7 @@ const comparisonRows = [
 ];
 
 export function Compare() {
-  const { totals } = useLanding();
-  const minimum = totals.minimum === "—" ? "—" : `${totals.minimum} USDT`;
+  const minimum = `${MINIMUM_INVESTMENT} USDT`;
   const rows = comparisonRows.map(row => row[0] === "Minimum ticket" ? [row[0], minimum, row[2]] : row);
   return (
     <section id="advantages" className="mt-20 scroll-mt-24">

@@ -1,16 +1,15 @@
 "use client";
 import type { CSSProperties } from "react";
+import { MINIMUM_INVESTMENT } from "@/lib/minimum-investment";
 import Image from "next/image";
 import { Container } from "./Container";
 import { HeroVisual } from "./HeroVisual";
 import { SplitWords } from "./SplitWords";
 import { RotatingWord } from "./RotatingWord";
 
-import { useLanding } from "./LandingData";
 
 export function Hero() {
-  const { totals } = useLanding();
-  const perks = [totals.minimum === "—" ? "Minimum investment —" : `From ${totals.minimum} USDT`, "No fraction transfer lock", "Revenue visible on-chain"];
+  const perks = [`From ${MINIMUM_INVESTMENT} USDT`, "No fraction transfer lock", "Revenue visible on-chain"];
   return (
     <section className="hero-section pt-10 sm:pt-14">
       <Container>

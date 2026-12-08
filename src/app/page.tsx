@@ -29,9 +29,9 @@ async function PublishedLanding({ children }: { children: ReactNode }) {
 export default function Home() {
   const content = <main>
         <Hero />
-        <Products />
         <Compare />
         <HowItWorks />
+        <Products />
         <CtaBanner />
       </main>;
   return (
