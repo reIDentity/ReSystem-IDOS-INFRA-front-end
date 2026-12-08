@@ -92,21 +92,21 @@ function renderPublic({ p = project(), state = chain(), phases, projectError, st
   return { html: renderToStaticMarkup(React.createElement(PublicProject, { id })), requested };
 }
 
-test('actual public page shares project details and all 20 supply tiles, with login-only financial actions', () => {
+test('actual public page shares project details and a 20-block calculator, with login-only financial actions', () => {
   const { html, requested } = renderPublic();
   assert.match(html, /Published description/); assert.match(html, /0\.0036/); assert.match(html, /9,946/);
-  assert.match(html, /No documents published/); assert.match(html, /Project contract on INFRA/i);
-  assert.doesNotMatch(html, /Money flow|Revenue so far|How you earn|Core features/); assert.match(html, /Sign in to view/);
-  assert.match(html, /Share allocation/); assert.match(html, /Sign in to check/);
-  const grid = html.match(/iv-block-grid-wrap[\s\S]*?<\/div>/)?.[0];
-  assert.equal((grid?.match(/<i /g) ?? []).length, 20);
+  assert.match(html, /0x3{40}/); assert.match(html, /Contracts and documents/);
+  assert.doesNotMatch(html, /Money flow|Revenue so far|How you earn|Core features/);
+  assert.match(html, /Share allocation/); assert.match(html, /Choose your blocks/); assert.match(html, /Connect with reID to invest/);
+  const grid = html.match(/aria-label="Choose number of blocks">([\s\S]*?)<\/div>/)?.[1];
+  assert.equal((grid?.match(/<button /g) ?? []).length, 20);
   assert.ok(!/>Review purchase<\/button>/.test(html)); assert.ok(!html.includes('payment-asset')); assert.ok(!html.includes('Your wallet is not'));
   assert.ok(!html.includes('>Contribute</a>'));
   const connect = html.match(/href="([^"]*)"[^>]*>Invest with reID<\/a>/)?.[1];
   assert.equal(connect?.replaceAll('&amp;', '&'), projectContributionPath(id));
   const nav = html.match(/<nav aria-label="Project navigation">([\s\S]*?)<\/nav>/)?.[1] ?? '';
   assert.deepEqual([...nav.matchAll(/href="([^"]+)"[^>]*>([^<]+)</g)].map(m => [m[2], m[1]]), [['Products', '/#where'], ['Why buy', '#why-buy'], ['Invest', '#invest']]);
-  assert.deepEqual(requested, ['public-project', 'public-project-chain', 'public-project-revenue']);
+  assert.deepEqual(requested, ['public-project', 'public-project-chain']);
 });
 
 test('unavailable project drops stale data, and unavailable chain drops sale figures', () => {
@@ -122,9 +122,9 @@ test('public early-access phases ask for sign-in and never classify an anonymous
   const p = { ...project(), businessOpportunity: true, reservedBlocks: '3000' };
   const phases = { mode: 'phased', totalBlocks: '10000', reservedBlocks: '3000', allocatedBlocks: '7000', unallocatedBlocks: '0', whitelistBlocks: '3000', publicBlocks: '4000', current: { id: '1', name: 'Pre-launch', blocks: '3000', sold: '54', remaining: '2946', unitPriceAtomic: '25000000', open: true, whitelist: true }, phases: [], nextPage: null };
   const { html, requested } = renderPublic({ p, phases, state: { ...chain(), remainingSupply: '6946' } });
-  assert.match(html, /Sign in to check early-access eligibility/); assert.match(html, /2,946 shares/);
+  assert.match(html, /Sign in to check early-access eligibility/); assert.match(html, /2,946 SHARES ON SALE/);
   assert.ok(!html.includes('Your wallet is not on')); assert.ok(!html.includes('Wallet approval could not be verified'));
-  assert.deepEqual(requested, ['public-project', 'public-project-chain', 'public-project-revenue', 'public-project-phases']);
+  assert.deepEqual(requested, ['public-project', 'public-project-chain', 'public-project-phases']);
 });
 
 test('public multichain reads validate supply and chains, and the shared view reflects closed and open sales', () => {

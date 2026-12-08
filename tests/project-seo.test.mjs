@@ -325,7 +325,7 @@ test('actual public component server-renders initial project details before hydr
     './PlatformProvider': { usePlatform: () => { throw new Error('Private session read during public SSR'); }, useResource: () => { throw new Error('Private resource read during public SSR'); } },
   }).load('src/components/invest/PublicProject.tsx');
   const html = renderToStaticMarkup(React.createElement(PublicProject, { id: p.id, initialProject: p }));
-  assert.match(html, /<h1>INFRA Global<\/h1>/);
+  assert.match(html, /<h1[^>]*>INFRA Global<\/h1>/);
   assert.match(html, /Published project description/);
   assert.match(html, /0\.0036/);
   assert.match(html, /0x3333333333333333333333333333333333333333/);

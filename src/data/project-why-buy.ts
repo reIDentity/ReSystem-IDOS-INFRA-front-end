@@ -1,4 +1,4 @@
-/** Product details and reasons to buy, verbatim from each project's "Product Details and Why Buy" document. */
+/** Product details and reasons to buy for each project (rewritten Dec 2026 for the simple project page). */
 export type WhyBuyPoint = { title: string; text: string };
 export type ProjectWhyBuy = { tagline: string; details: WhyBuyPoint[]; reasons: WhyBuyPoint[] };
 
@@ -7,32 +7,32 @@ export const projectWhyBuy: Record<string, ProjectWhyBuy> = {
   "d940abd9-257c-4776-9bd3-38cf07208476": {
     tagline: "Identity operating system",
     details: [
-      { title: "Shared operating layer", text: "Connects identity, access, trust, and AI-powered services across the reSYSTEM ecosystem." },
-      { title: "Multiple service modules", text: "Provides common infrastructure for reTEAM, reFINANCE, reCONCIERGE, and future reAI modules." },
-      { title: "Connected ecosystem", text: "Links users, products, transactions, and services through one operating system." },
-      { title: "Built to expand", text: "Supports an ecosystem spanning identity, finance, marketplaces, infrastructure, and investment." },
+      { title: "One identity, every product", text: "A single reID sign-in opens investments, shopping, mining and every new product in the ecosystem." },
+      { title: "Verified once", text: "KYC with Sumsub plus in-house review, reused everywhere instead of repeated for each service." },
+      { title: "Merchant passport", text: "Businesses onboard through reCorporate, add Sign in with reID to their sites and accept crypto payments." },
+      { title: "Built-in referral network", text: "QR-based sharing and an unlimited-level referral network with cashback grow the user base." },
     ],
     reasons: [
-      { title: "Broader ecosystem exposure", text: "Offers exposure across multiple products and growth engines within reSYSTEM." },
-      { title: "Limited supply", text: "A fixed, limited supply underpins the scarcity proposition described in the product overview." },
-      { title: "One ecosystem position", text: "Simplifies the proposition by bringing multiple businesses and services into one ecosystem thesis." },
-      { title: "Future expansion potential", text: "Designed to extend its utility as reSYSTEM adds products, services, AI modules, and markets." },
+      { title: "Every product runs through it", text: "Each new user, merchant and service in the ecosystem signs in through IDOS." },
+      { title: "Income from the whole ecosystem", text: "Product incomes start 20 February 2027 and continue for life, across all products, not one." },
+      { title: "Limited supply", text: "A fixed number of shares, sold in phases, so early buyers hold a larger part." },
+      { title: "More products coming", text: "Planned in-app chat and payments, cards and eSIM add new reasons to use reID." },
     ],
   },
   // INFRA Global
   "ec716296-1b87-4df7-aa87-8e645ceffbee": {
     tagline: "Settlement infrastructure",
     details: [
-      { title: "Fully collateralized settlement", text: "Enables native stablecoins pegged 1:1 to fiat currencies, commodities, or reference assets, backed by approved collateral." },
-      { title: "Fixed fees and instant finality", text: "Uses transaction fees fixed per deployment and denominated in the native settlement unit, with instant settlement finality." },
-      { title: "EVM-compatible infrastructure", text: "Supports Solidity smart contracts, standard Ethereum development tools, and connections to existing cross-chain bridges." },
-      { title: "Custom stablecoin issuance", text: "Lets organizations launch branded stablecoins backed 1:1 by the native settlement unit, with configurable fees and rewards." },
+      { title: "Stablecoin network provider", text: "An EVM blockchain for currency-pegged stablecoins: reAED today, with reUSD, reEUR, reGBP and more possible." },
+      { title: "Bridged to major chains", text: "Move value between INFRA, Ethereum, BNB Smart Chain and TRON through the cross-chain bridge." },
+      { title: "Fees that share revenue", text: "A fee engine splits network fees across six pools, including a dividend pool for stakers." },
+      { title: "Ready-made tools", text: "INFRA Wallet (browser and mobile), staking, a validator portal and white-label options for businesses." },
     ],
     reasons: [
-      { title: "Predictable operating costs", text: "Fixed transaction fees help businesses budget payment and settlement expenses." },
-      { title: "Currency-native payments", text: "Settlement units tied to a chosen currency or reference asset support familiar pricing and accounting." },
-      { title: "Transparent value flows", text: "On-chain visibility into reserves, transactions, and fee flows supports audit and reporting needs." },
-      { title: "Flexible business applications", text: "Supports payments, asset tokenization, marketplaces, loyalty programs, and automated revenue sharing." },
+      { title: "Earns from network activity", text: "Every payment and transfer on the network generates fees." },
+      { title: "More currencies, more volume", text: "Each new pegged stablecoin brings new users and transactions to the same network." },
+      { title: "Secured and governed", text: "Run by a validator set with multisig governance and on-chain visibility of every flow." },
+      { title: "Income from 20 February 2027", text: "Product incomes start then and continue for life, growing with the full ecosystem." },
     ],
   },
 };

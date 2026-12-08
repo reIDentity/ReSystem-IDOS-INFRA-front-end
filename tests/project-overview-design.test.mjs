@@ -77,8 +77,8 @@ test('money flow, core features, why invest, revenue so far and how you earn are
 
 test('IDOS and INFRA Global show their product details and why-buy points after share pricing', () => {
   for (const [projectId, title, first, reason] of [
-    ['d940abd9-257c-4776-9bd3-38cf07208476', 'IDOS', 'Shared operating layer', 'Limited supply'],
-    ['ec716296-1b87-4df7-aa87-8e645ceffbee', 'INFRA Global', 'Fully collateralized settlement', 'Predictable operating costs'],
+    ['d940abd9-257c-4776-9bd3-38cf07208476', 'IDOS', 'One identity, every product', 'Limited supply'],
+    ['ec716296-1b87-4df7-aa87-8e645ceffbee', 'INFRA Global', 'Stablecoin network provider', 'Earns from network activity'],
   ]) {
     const { document } = render({ project: resource({ ...p, id: projectId, title }) });
     const why = document.getElementById('why-buy');

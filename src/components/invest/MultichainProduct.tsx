@@ -80,11 +80,13 @@ export function MultichainProduct({ id }: { id: string }) {
   const cookieCode = portal ? storedCode : null;
   const [typedCode, setTypedCode] = useState<string | null>(null);
   const [typedQuantity, setQuantity] = useState<string | null>(null);
+  // A quantity chosen on the public block calculator arrives as ?qty=N (client only; the server renders the default).
+  const linkedQuantity = useSyncExternalStore(noSubscribe, linkedQty, () => null);
   const current0 = supply.data?.phases.find((ph) => ph.status === "ACTIVE");
   const minBlocks = minimumBlocks(project.error ? undefined : project.data);
   const phaseRemaining = current0 && validAtomic(current0.available) ? BigInt(current0.available) : null;
   const lowest = lowestQuantity(minBlocks, phaseRemaining);
-  const quantity = typedQuantity ?? lowest.toString();
+  const quantity = typedQuantity ?? linkedQuantity ?? lowest.toString();
   const costMicros = current0 && validWhole(quantity) ? BigInt(current0.priceUsdtMicros) * BigInt(quantity) : null;
   const options: PayOption[] = live
     .filter((c) => deployments.find((d) => d.chainId === c.chainId)?.saleOpen)
@@ -392,3 +394,5 @@ export function MultichainReview({ command, network, onClose }: { command: Comma
     </Modal>
   );
 }
+
+function linkedQty(): string | null { const q = new URLSearchParams(window.location.search).get("qty"); return q && /^[1-9]\d{0,5}$/.test(q) ? q : null; }

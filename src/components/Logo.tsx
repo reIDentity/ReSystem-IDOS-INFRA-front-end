@@ -15,7 +15,7 @@ interface LogoProps {
 const DARK = { src: "/images/brand/investment-logo.svg", width: 142.55, height: 17.548 };
 const LIGHT = { src: "/images/brand/investment-logo-light.svg", width: 121.66, height: 14.976 };
 
-export function Logo({ className = "", tone = "dark", label }: LogoProps) {
+export function Logo({ className = "", tone = "dark", label = "Exclusive Seed" }: LogoProps) {
   if (label) return (
     <span className={`brand-logo-shell brand-logo-text ${tone === "light" ? "brand-logo-light" : ""} ${className}`} aria-label={label}>
       <Image className="brand-logo-image" src="/images/access/investment-mark.svg" alt="" width={16.8} height={17.548} />
