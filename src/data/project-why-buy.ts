@@ -1,11 +1,23 @@
 /** Product details and reasons to buy for each project (rewritten Dec 2026 for the simple project page). */
 export type WhyBuyPoint = { title: string; text: string };
-export type ProjectWhyBuy = { tagline: string; details: WhyBuyPoint[]; reasons: WhyBuyPoint[] };
+export type ProjectPitch = { headline: string; line: string; flow: string[]; points: WhyBuyPoint[]; chips?: { label: string; items: string[] }[] };
+export type ProjectWhyBuy = { tagline: string; details: WhyBuyPoint[]; reasons: WhyBuyPoint[]; pitch?: ProjectPitch };
 
 export const projectWhyBuy: Record<string, ProjectWhyBuy> = {
   // IDOS
   "d940abd9-257c-4776-9bd3-38cf07208476": {
     tagline: "Identity operating system",
+    pitch: {
+      headline: "Don't chase products. Own the infrastructure.",
+      line: "Own a piece of every product powering the reSYSTEM ecosystem.",
+      flow: ["Users", "Products", "Transactions", "Value", "IDOS"],
+      points: [
+        { title: "One position, the whole ecosystem", text: "Exposure across reID, reMarketplace, Fractionaire, INFRA Global, reAED and reInvest, and every product added later." },
+        { title: "Products come and go. Infrastructure stays.", text: "Every product runs on IDOS for identity, access and trust, so its value does not depend on one product winning." },
+        { title: "Value builds in one place", text: "More users bring more products and transactions, and that activity accumulates in IDOS." },
+      ],
+      chips: [{ label: "Powers", items: ["reID", "reMarketplace", "Fractionaire", "INFRA Global", "reAED", "reInvest"] }],
+    },
     details: [
       { title: "One identity, every product", text: "A single reID sign-in opens investments, shopping, mining and every new product in the ecosystem." },
       { title: "Verified once", text: "KYC with Sumsub plus in-house review, reused everywhere instead of repeated for each service." },
@@ -22,6 +34,20 @@ export const projectWhyBuy: Record<string, ProjectWhyBuy> = {
   // INFRA Global
   "ec716296-1b87-4df7-aa87-8e645ceffbee": {
     tagline: "Settlement infrastructure",
+    pitch: {
+      headline: "The settlement layer for digital economies.",
+      line: "Enterprise settlement is slow, expensive and fragmented. INFRA issues compliant stablecoins in any currency, with fixed and predictable fees.",
+      flow: ["Deposit", "Mint", "Use", "Redeem"],
+      points: [
+        { title: "Enterprise digital economies", text: "Branded stablecoins and loyalty points with custom fee logic and reward pools." },
+        { title: "Digital marketplaces", text: "Automated fee routing, on-chain revenue sharing and programmable commissions across platforms." },
+        { title: "Incentive and referral networks", text: "Rewards paid from transaction fees, with no new tokens minted." },
+      ],
+      chips: [
+        { label: "Currencies", items: ["USD", "EUR", "GBP", "AED", "SGD"] },
+        { label: "Industries", items: ["Real estate", "Fintech", "Gaming", "E-commerce", "Airlines"] },
+      ],
+    },
     details: [
       { title: "Stablecoin network provider", text: "An EVM blockchain for currency-pegged stablecoins: reAED today, with reUSD, reEUR, reGBP and more possible." },
       { title: "Bridged to major chains", text: "Move value between INFRA, Ethereum, BNB Smart Chain and TRON through the cross-chain bridge." },

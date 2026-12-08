@@ -55,7 +55,7 @@ function ProjectPage({ id, initialProject }: { id: string; initialProject?: Proj
       <DataState publicView loading={project.isLoading} error={project.error} onRetry={() => void project.mutate()} />
       {!p && unavailable && <h1 className={simple.title}>Project unavailable</h1>}
       {p && <>
-        <section id="product" className={simple.hero} aria-label="Project introduction">
+        <section className={simple.hero} aria-label="Project introduction">
           <div className={simple.heroCopy}>
             <Link className={simple.back} href="/#where">← All products</Link>
             <span className={simple.status}><i className={!comingSoon && available ? simple.live : ""} />{comingSoon ? COMING_SOON_LABEL : available ? "Open to whitelisted investors" : limit === null ? "Availability unverified" : "Purchases closed"}</span>
@@ -70,6 +70,15 @@ function ProjectPage({ id, initialProject }: { id: string; initialProject?: Proj
           </div>
           {images[0] && <figure className={simple.art}><Image src={projectArtworkUrl(p.id, images[0].cid)} alt={p.title} width={520} height={420} unoptimized loading="eager" /></figure>}
         </section>
+
+        {why?.pitch && <section id="product" className={`${simple.card} ${simple.pitch}`} aria-label={`About ${p.title}`}>
+          <span className={simple.eyebrow}>Product · {p.title}</span>
+          <h2>{why.pitch.headline}</h2>
+          <p className={simple.pitchLine}>{why.pitch.line}</p>
+          <ol className={simple.flow} aria-label="How value flows">{why.pitch.flow.map(step => <li key={step}>{step}</li>)}</ol>
+          <ul className={simple.points}>{why.pitch.points.map(pt => <li key={pt.title}><strong>{pt.title}</strong><span>{pt.text}</span></li>)}</ul>
+          {why.pitch.chips?.map(group => <div className={simple.chips} key={group.label}><span>{group.label}</span>{group.items.map(item => <b key={item}>{item}</b>)}</div>)}
+        </section>}
 
         <section id="invest" className={simple.card} aria-label="Choose your blocks">
           <h2>{comingSoon ? COMING_SOON_LABEL : "Choose your blocks"}</h2>
