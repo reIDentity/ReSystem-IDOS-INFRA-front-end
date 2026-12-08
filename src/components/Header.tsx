@@ -69,6 +69,9 @@ export function Header() {
                 </a>
               ))}
             </nav>
+            <a href="/invest/home" className="header-dashboard mr-2 rounded-full border border-brand/40 px-4 py-2 font-display text-[14px] font-semibold whitespace-nowrap text-brand transition-colors hover:bg-brand/10">
+              My dashboard
+            </a>
             <a
               href="/invest"
               data-magnetic
@@ -119,6 +122,9 @@ export function Header() {
                 ))}
               </nav>
               <div className="menu-item mt-4 flex gap-2" style={{ ["--i" as string]: links.length }}>
+<a href="/invest/home" className="header-dashboard flex-1 rounded-full border border-brand/40 py-2.5 text-center font-display text-sm font-semibold text-brand">
+                  My dashboard
+                </a>
                 <a href="/invest" className="header-invest btn flex-1 rounded-full bg-brand py-2.5 text-center font-display text-sm font-semibold text-white">
                   Invest now
                 </a>

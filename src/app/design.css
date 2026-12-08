@@ -392,3 +392,4 @@ input[type="range"].range-lime { background: linear-gradient(to right,#0091ff va
   .cta-copy p { font-size: 17px; margin-top: 12px; }
   .cta-art { min-height: 200px; }
 }
+.header-dashboard { border-radius: 8px !important; }
