@@ -340,3 +340,14 @@ input[type="range"].range-lime { background: linear-gradient(to right,#0091ff va
   .site-footer-panel .footer-disclaimer { margin-top: 20px; font-size: 11px; }
   .site-footer-panel .footer-bottom { flex-direction: column; align-items: flex-start; gap: 10px; }
 }
+
+/* Hero rotating word: words share one grid cell; current rolls in from below, previous rolls up and out. */
+.rotating-word { display: inline-grid; vertical-align: bottom; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.rotating-word-item { grid-area: 1 / 1; white-space: nowrap; transition: transform 650ms var(--ease-smooth), opacity 450ms ease, filter 450ms ease; }
+.rotating-word-item[data-state="in"] { transform: translateY(0); opacity: 1; filter: none; }
+.rotating-word-item[data-state="out"] { transform: translateY(-75%); opacity: 0; filter: blur(4px); }
+.rotating-word-item[data-state="next"] { transform: translateY(75%); opacity: 0; filter: blur(4px); transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rotating-word-item { transition: opacity 200ms ease; transform: none !important; filter: none !important; }
+}
+.hero-infra { font-size: min(120px, calc((100vw - 48px) / 8.9)); }
