@@ -4,7 +4,6 @@ import { useState } from "react";
 import useSWR from "swr";
 import type { ChainsResponse, ProjectSupplyResponse, SalePhasesResponse } from "@/lib/platform/api.generated";
 import type { Project, ProjectState } from "@/lib/platform/types";
-import { percentage } from "@/lib/platform/money";
 import { publicIpfsUrl } from "@/lib/platform/media";
 import { projectContributionPath, PublicProjectError, publicSale, readPublicChains, readPublicProject } from "@/lib/platform/public-project";
 import { multichainNetworks, multichainSaleLimit, multichainState, phasedView } from "@/lib/platform/multichain-view";
@@ -43,14 +42,12 @@ function ProjectPage({ id, initialProject }: { id: string; initialProject?: Proj
   const networks = multichain && sharedSupply && chains.data && !chains.error ? multichainNetworks(sharedSupply, chains.data.chains) : undefined;
   const total = supply?.maxFractions ?? p?.maxFractions;
   const signIn = projectContributionPath(id);
-  const issued = supply && total ? percentage(supply.totalSupply, total) : "—";
   const documents = p?.media?.filter(m => m.mimeType === "application/pdf" && /^[a-zA-Z0-9]{32,120}$/.test(m.cid)) ?? [];
   const unavailable = project.error instanceof PublicProjectError && project.error.status === 404;
   const price = usdtPrice && /^\d+$/.test(usdtPrice) && BigInt(usdtPrice) > 0n ? BigInt(usdtPrice) : null;
   const available = limit !== null && limit > 0n ? limit : null;
   const images = p?.media?.filter(m => m.mimeType.startsWith("image/") && /^[a-zA-Z0-9]{32,120}$/.test(m.cid)) ?? [];
   const totalBlocks = total && /^\d+$/.test(total) ? BigInt(total) : null;
-  const taken = totalBlocks !== null && available !== null ? totalBlocks - available : null;
   const why = whyBuyFor(p?.id);
   return <div className={`investor-app iv-product iv-public-project ${styles.publicPage} ${simple.page}`}><div className={`iv-frame ${styles.publicFrame}`}>
     <header className={`iv-header iv-public-header ${styles.publicHeader}`}><Link href="/" aria-label="Exclusive Seed website"><InvestorLogo /></Link><nav aria-label="Project navigation"><Link href="/#where">Products</Link><a href="#why-buy">Why buy</a><a href="#invest">Invest</a></nav><Link className="iv-button iv-primary" href={signIn} prefetch={false}>Invest with reID</Link></header>
@@ -67,7 +64,7 @@ function ProjectPage({ id, initialProject }: { id: string; initialProject?: Proj
             <dl className={simple.facts}>
               <div><dt>Price</dt><dd>{price ? `${units(price.toString(), 6)} USDT per share` : "—"}{reaedPrice ? <small className={simple.alt}>or {units(reaedPrice, 18)} reAED</small> : null}</dd></div>
               <div><dt>{comingSoon ? "Status" : "On sale now"}</dt><dd>{comingSoon ? "COMING SOON" : available ? `${formatCount(available)} SHARES ON SALE` : "—"}</dd></div>
-              <div><dt>Total shares</dt><dd>{totalBlocks !== null ? formatCount(totalBlocks) : "—"}</dd></div>
+              <div><dt>Valuation</dt><dd>{price && totalBlocks !== null ? `${units((price * totalBlocks).toString(), 6)} USD` : "—"}<small className={simple.alt}>{totalBlocks !== null ? `${formatCount(totalBlocks)} blocks in total` : ""}</small></dd></div>
               <div><dt>Income</dt><dd>From 20 Feb 2027 · lifelong</dd></div>
             </dl>
           </div>
@@ -76,8 +73,8 @@ function ProjectPage({ id, initialProject }: { id: string; initialProject?: Proj
 
         <section id="invest" className={simple.card} aria-label="Choose your blocks">
           <h2>Choose your blocks</h2>
-          {!comingSoon && view?.current && <p className={simple.phase}>{view.current.name} · {view.current.whitelist ? "Early access · Sign in to check early-access eligibility." : "Open to all investors."}</p>}
-          {comingSoon ? <p className={simple.notice}>{COMING_SOON_NOTICE}</p> : price && available ? <BlockCalculator id={p.id} price={price} available={available} totalBlocks={totalBlocks} minimum={minimumBlocks(p)} /> : <><p className={simple.notice}>{limit === null ? "Checking what is on sale…" : "Purchases are not open right now. Please check back soon."}</p><Link className={`iv-button iv-primary ${simple.cta}`} href={signIn} prefetch={false}>Connect with reID to invest<span aria-hidden="true">→</span></Link></>}
+          {!comingSoon && view?.current?.whitelist && <p className={simple.phase}>{view.current.name} · Early access · Sign in to check early-access eligibility.</p>}
+          {comingSoon ? <p className={simple.notice}>{COMING_SOON_NOTICE}</p> : price && available ? <BlockCalculator id={p.id} price={price} available={available} totalBlocks={totalBlocks} minimum={minimumBlocks(p)} phase={view?.current?.name} /> : <><p className={simple.notice}>{limit === null ? "Checking what is on sale…" : "Purchases are not open right now. Please check back soon."}</p><Link className={`iv-button iv-primary ${simple.cta}`} href={signIn} prefetch={false}>Connect with reID to invest<span aria-hidden="true">→</span></Link></>}
         </section>
 
         {why && <section id="why-buy" className={simple.card} aria-label={`Why buy ${p.title}`}>
@@ -88,11 +85,6 @@ function ProjectPage({ id, initialProject }: { id: string; initialProject?: Proj
           <ul className={simple.details}>{why.details.map(d => <li key={d.title}><strong>{d.title}</strong><span>{d.text}</span></li>)}</ul>
         </section>}
 
-        {totalBlocks !== null && totalBlocks > 0n && available !== null && taken !== null && <section className={simple.card} aria-label="Share allocation">
-          <h2>Share allocation</h2>
-          <div className={simple.bar} role="img" aria-label={`${formatCount(available)} of ${formatCount(totalBlocks)} shares on sale now`}><i style={{ width: `${Number((taken * 1000n) / totalBlocks) / 10}%` }} /><span style={{ width: `${Number((available * 1000n) / totalBlocks) / 10}%` }} /></div>
-          <div className={simple.legend}><span><i className={simple.keyTaken} />Allocated · {formatCount(taken)}</span><span><i className={simple.keyOpen} />On sale now · {formatCount(available)}</span><span>Issued so far · {supply?.totalSupply ? formatCount(BigInt(supply.totalSupply)) : "—"} ({issued})</span></div>
-        </section>}
 
         {(networks?.length || documents.length || p.contractAddress) ? <details className={simple.card}>
           <summary>Contracts and documents</summary>
@@ -107,29 +99,41 @@ function ProjectPage({ id, initialProject }: { id: string; initialProject?: Proj
 
 function formatCount(value: bigint) { return value.toLocaleString("en-US"); }
 
-/** Tap a block to choose how many to buy; the total updates live. Up to 20 tiles, with a stepper for more. */
-function BlockCalculator({ id, price, available, totalBlocks, minimum }: { id: string; price: bigint; available: bigint; totalBlocks: bigint | null; minimum: number }) {
+const TIERS = ["Private", "VIP", "Pre-sale", "Seed"] as const;
+
+/** The real supply as 20 tiles (5% each), the sale tiers, then the quantity picker starting at the project minimum. */
+function BlockCalculator({ id, price, available, totalBlocks, minimum, phase }: { id: string; price: bigint; available: bigint; totalBlocks: bigint | null; minimum: number; phase?: string }) {
   const max = available > 100000n ? 100000 : Number(available);
   const min = Math.min(Math.max(1, minimum), max);
   const [qty, setQty] = useState(min);
-  const tiles = Math.min(20, max);
   const set = (n: number) => setQty(Math.min(max, Math.max(min, Math.floor(n) || min)));
-  const totalUsdt = units((price * BigInt(qty)).toString(), 6);
+  const usd = (n: number) => units((price * BigInt(n)).toString(), 6);
+  const picks = [1, 2, 4, 8, 20].map(k => k * min).filter((n, i, all) => n <= max && all.indexOf(n) === i);
+  const sold = totalBlocks !== null ? totalBlocks - available : null;
+  const openTiles = totalBlocks && totalBlocks > 0n ? Math.max(1, Math.round(Number((available * 20n * 100n) / totalBlocks) / 100)) : 20;
+  const current = phase || "Seed";
   const share = totalBlocks && totalBlocks > 0n ? `${(Number((BigInt(qty) * 100000n) / totalBlocks) / 1000).toLocaleString("en-US", { maximumFractionDigits: 3 })}%` : "—";
   const href = `/invest?next=${encodeURIComponent(`/invest/products/${id}?qty=${qty}#invest`)}`;
   return <div className={simple.calc}>
-    <p className={simple.hint}>Tap a block to choose how many you want. Each block is one share at {units(price.toString(), 6)} USDT.{min > 1 ? <b> Minimum {min} blocks.</b> : null}</p>
-    <div className={simple.tiles} role="group" aria-label="Choose number of blocks">
-      {Array.from({ length: tiles }, (_, i) => <button type="button" key={i} aria-label={`${i + 1} block${i ? "s" : ""}`} aria-pressed={i < qty} disabled={i + 1 < min} className={i + 1 < min ? simple.locked : i < qty ? simple.on : ""} onClick={() => set(i + 1)}>{i + 1}</button>)}
+    <div className={simple.supply} aria-label="Share allocation">
+      <div className={simple.supplyHead}><strong>Share allocation</strong><span>{totalBlocks !== null ? `${formatCount(totalBlocks)} blocks · 1 block = 1 share` : ""}</span></div>
+      <div className={simple.map} role="img" aria-label={`${sold !== null ? formatCount(sold) : "—"} blocks sold out, ${formatCount(available)} on sale now`}>{Array.from({ length: 20 }, (_, i) => <i key={i} className={i >= 20 - openTiles ? simple.mapOpen : ""} />)}</div>
+      <div className={simple.legend}><span><i className={simple.keyTaken} />Sold out · {sold !== null ? formatCount(sold) : "—"}</span><span><i className={simple.keyOpen} />On sale now · {formatCount(available)}</span><span>Each tile = 5%</span></div>
+      <ul className={simple.tiers}>{TIERS.map(t => { const open = t.toLowerCase() === current.toLowerCase(); return <li key={t} className={open ? simple.tierOpen : ""}><strong>{t}</strong><span>{open ? "Open now · HNI investors" : "Closed"}</span></li>; })}</ul>
+    </div>
+    <h3 className={simple.pickTitle}>How many blocks?</h3>
+    <p className={simple.hint}>1 block = {usd(1)} USDT.{min > 1 ? <b> Minimum {min} blocks ({usd(min)} USDT).</b> : null}</p>
+    <div className={simple.picks} role="group" aria-label="Choose number of blocks">
+      {picks.map(n => <button type="button" key={n} aria-pressed={qty === n} className={qty === n ? simple.on : ""} onClick={() => set(n)}><strong>{n} blocks</strong><span>{usd(n)} USDT</span></button>)}
     </div>
     <div className={simple.stepper}><button type="button" aria-label="Fewer blocks" onClick={() => set(qty - 1)} disabled={qty <= min}>−</button><input inputMode="numeric" aria-label="Number of blocks" value={qty} onChange={e => set(Number(e.target.value.replace(/\D/g, "")))} /><button type="button" aria-label="More blocks" onClick={() => set(qty + 1)} disabled={qty >= max}>+</button><span>of {formatCount(available)} on sale</span></div>
     <div className={simple.summary} aria-live="polite">
-      <div><span>You pay</span><strong>{totalUsdt} USDT</strong><small>{qty} × {units(price.toString(), 6)} USDT · or BNB, ETH, TRX at the live rate</small></div>
+      <div><span>You pay</span><strong>{usd(qty)} USDT</strong><small>{qty} × {usd(1)} USDT · or BNB, ETH, TRX at the live rate</small></div>
       <div><span>You own</span><strong>{qty} block{qty === 1 ? "" : "s"}</strong><small>{share} of all shares</small></div>
       <div><span>Income</span><strong>From 20 Feb 2027</strong><small>Lifelong, across the full ecosystem</small></div>
     </div>
     <Link className={`iv-button iv-primary ${simple.cta}`} href={href} prefetch={false}>Connect with reID to invest<span aria-hidden="true">→</span></Link>
-    <p className={simple.fine}>No funds move until you approve in reID. Returns are not guaranteed.</p>
+    <p className={simple.fine}>{current} sale is for HNI-verified investors with approved KYC. No funds move until you approve in reID. Returns are not guaranteed.</p>
   </div>;
 }
 

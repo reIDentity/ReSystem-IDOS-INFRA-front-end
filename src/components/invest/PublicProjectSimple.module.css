@@ -86,3 +86,30 @@ details.card summary { cursor: pointer; font-size: 16px; font-weight: 700; color
   .reasons li { flex: 0 0 78%; scroll-snap-align: start; }
   .details { grid-template-columns: 1fr; }
 }
+
+.supply { padding: 14px; border-radius: 16px; background: var(--soft); }
+.supplyHead { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 14px; color: var(--ink); }
+.supplyHead span { font-size: 12px; color: var(--muted); }
+.map { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 4px; margin-top: 10px; }
+.map i { height: 22px; border-radius: 5px; background: #c7d2e3; }
+.map i.mapOpen { background: var(--blue); }
+.tiers { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.tiers li { display: grid; padding: 8px 10px; border-radius: 12px; background: #fff; border: 1px solid var(--line); color: #9aa4b8; }
+.tiers li strong { font-size: 13px; color: #8090a8; }
+.tiers li span { font-size: 11px; }
+.tiers li.tierOpen { border-color: var(--blue); background: #eaf4ff; color: #0069c7; }
+.tiers li.tierOpen strong { color: var(--ink); }
+.pickTitle { margin: 18px 0 4px !important; font-size: 16px !important; }
+.picks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.picks button { display: grid; gap: 2px; padding: 10px 6px; border: 1.5px solid #cfe3ff; border-radius: 12px; background: #f3f8ff; color: var(--ink); cursor: pointer; transition: border-color .15s, transform .15s; }
+.picks button:hover { border-color: var(--blue); transform: translateY(-2px); }
+.picks button strong { font-size: 14px; }
+.picks button span { font-size: 11.5px; color: var(--muted); }
+.picks button.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+.picks button.on span { color: #dbeeff; }
+@media (max-width: 760px) {
+  .map { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .map i { height: 18px; }
+  .tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .picks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
