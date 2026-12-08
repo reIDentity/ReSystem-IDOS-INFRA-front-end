@@ -47,13 +47,13 @@ export function AccessGate({ next }: { next: string }) {
 
   return (
     <main className="access-page">
-      <header className="access-header">
-        <span className="access-brand" aria-label="Private Invite Seed"><Image src="/images/access/investment-mark.svg" alt="" width={18} height={19} /><span>Private Invite Seed</span></span>
-      </header>
 
       <section className="access-card">
+        <div className="access-hero">
+          <span className="access-brand" aria-label="Private Invite Seed"><Image src="/images/access/investment-mark.svg" alt="" width={18} height={19} /><span>Private Invite Seed</span></span>
         <div className="access-visual">
           <Image src="/images/access/invite-campus.jpg" alt="" fill priority sizes="(max-width: 640px) 90vw, 400px" />
+        </div>
         </div>
 
         {mode === "password" && <>
