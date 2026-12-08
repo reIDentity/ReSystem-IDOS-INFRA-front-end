@@ -72,7 +72,7 @@ function ProjectPage({ id, initialProject }: { id: string; initialProject?: Proj
         </section>
 
         <section id="invest" className={simple.card} aria-label="Choose your blocks">
-          <h2>Choose your blocks</h2>
+          <h2>{comingSoon ? COMING_SOON_LABEL : "Choose your blocks"}</h2>
           {!comingSoon && view?.current?.whitelist && <p className={simple.phase}>{view.current.name} · Early access · Sign in to check early-access eligibility.</p>}
           {comingSoon ? <p className={simple.notice}>{COMING_SOON_NOTICE}</p> : price && available ? <BlockCalculator id={p.id} price={price} available={available} totalBlocks={totalBlocks} minimum={minimumBlocks(p)} phase={view?.current?.name} /> : <><p className={simple.notice}>{limit === null ? "Checking what is on sale…" : "Purchases are not open right now. Please check back soon."}</p><Link className={`iv-button iv-primary ${simple.cta}`} href={signIn} prefetch={false}>Invest now<span aria-hidden="true">→</span></Link></>}
         </section>
