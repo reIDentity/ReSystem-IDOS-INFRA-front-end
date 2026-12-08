@@ -6,17 +6,18 @@ import { Reveal } from "./Reveal";
 import { useLanding } from "./LandingData";
 
 const comparisonRows = [
-  ["Where returns come from", "Actual project revenue deposits", "Dividends or a future exit", "Price changes"],
-  ["What you can see", "On-chain funding and claims", "Quarterly or yearly reports", "Price chart"],
-  ["Minimum ticket", "—", "Varies by offering", "Varies by token"],
-  ["Getting money out", "Transfer or resale to a willing buyer", "Often locked for years", "Any time, at market price"],
-  ["Income while you hold", "Claim allocated, funded rewards", "Sometimes", "Rarely"],
-  ["Identity and custody", "reID, shares in your own wallet", "Paper certificates or registry", "Exchange or own wallet"],
+  ["What you hold", "Equity in the ecosystem", "A share of product incomes"],
+  ["Where it grows from", "The full ecosystem, not a single project", "Revenue across the full ecosystem, not a single project"],
+  ["Income starts", "Grows with the ecosystem", "From 20 February 2027"],
+  ["Minimum ticket", "—", "—"],
+  ["Buy, list or sell", "On the marketplace", "On the marketplace"],
+  ["Identity and custody", "reID, shares in your own wallet", "reID, shares in your own wallet"],
 ];
 
 export function Compare() {
   const { totals } = useLanding();
-  const rows = comparisonRows.map(row => row[0] === "Minimum ticket" ? [row[0], totals.minimum === "—" ? "—" : `${totals.minimum} USDT`, row[2], row[3]] : row);
+  const minimum = totals.minimum === "—" ? "—" : `${totals.minimum} USDT`;
+  const rows = comparisonRows.map(row => row[0] === "Minimum ticket" ? [row[0], minimum, minimum] : row);
   return (
     <section id="advantages" className="mt-20 scroll-mt-24">
       <Container>
@@ -24,24 +25,21 @@ export function Compare() {
         <div className="comparison-panel rounded-[20px] border border-line bg-white p-4 sm:p-5">
           <h2 className="font-display text-[34px] font-extrabold tracking-tight text-ink">What you can expect</h2>
           <p className="comparison-description mt-2 text-[17px] text-ink-soft">
-            How a product share compares with the usual ways of backing a business.
+            Two ways to earn, both growing with the full ecosystem.
           </p>
           <div className="mt-6 overflow-x-auto">
-            <table className="w-full min-w-[720px] border-collapse text-left">
+            <table className="w-full min-w-[560px] border-collapse text-left">
               <thead>
                 <tr>
                   <th className="w-[26%] bg-[#f4f4f5] p-4" />
-                  <th className="w-[26%] rounded-t-2xl bg-lime-soft p-4 font-display text-[13px] font-bold text-ink">
-                    Product share
+                  <th className="w-[37%] rounded-t-2xl bg-lime-soft p-4 font-display text-[13px] font-bold text-ink">
+                    Equity
                   </th>
-                  <th className="w-[24%] bg-[#f4f4f5] p-4 font-display text-[13px] font-semibold text-ink-soft">
-                    Private company equity
-                  </th>
-                  <th className="bg-[#f4f4f5] p-4 font-display text-[13px] font-semibold text-ink-soft">Crypto token</th>
+                  <th className="bg-[#f4f4f5] p-4 font-display text-[13px] font-semibold text-ink-soft">Product Incomes</th>
                 </tr>
               </thead>
               <tbody>
-                {rows.map(([label, a, b, c], i) => (
+                {rows.map(([label, a, b], i) => (
                   <tr
                     key={label}
                     data-cascade
@@ -53,7 +51,6 @@ export function Compare() {
                     </th>
                     <td className="bg-lime-wash px-4 py-4 font-display text-[14px] font-medium text-ink transition-colors duration-500 group-hover:bg-brand/20">{a}</td>
                     <td className="px-4 py-4 font-display text-[14px] text-ink-soft">{b}</td>
-                    <td className="px-4 py-4 font-display text-[14px] text-ink-soft">{c}</td>
                   </tr>
                 ))}
               </tbody>

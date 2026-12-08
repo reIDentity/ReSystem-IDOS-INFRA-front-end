@@ -5,23 +5,23 @@ import { Reveal } from "./Reveal";
 const steps = [
   {
     n: "01",
-    title: "Sign in with reID",
-    body: "Scan the code with the reID app and approve. No passwords, and you're verified once for every product.",
+    title: "Create your DeFi profile",
+    body: "Sign up with reID once and you're verified for every product in the ecosystem.",
   },
   {
     n: "02",
-    title: "Fund your reID wallet",
-    body: "Add USDT, or the network coin (BNB, ETH or TRX), to your reID wallet on BNB Smart Chain, Ethereum or TRON. Funds are ready after network confirmation.",
+    title: "Fund your investor wallet",
+    body: "Add USDT, or the network coin (BNB, ETH or TRX), to your investor wallet. Funds are ready after network confirmation.",
   },
   {
     n: "03",
-    title: "Buy product shares",
-    body: "Pick products, choose how many shares, and confirm with reID. Confirmed fractions arrive in your wallet and participate in future funded revenue allocations.",
+    title: "Buy, list or sell shares",
+    body: "Buy shares, or list and sell them to other investors on the marketplace.",
   },
   {
     n: "04",
-    title: "Claim or withdraw",
-    body: "Review rewards allocated from confirmed revenue deposits. Claim USDT to your wallet on each network, or buy more.",
+    title: "Withdraw",
+    body: "Claim your incomes and withdraw USDT to your wallet, or buy more.",
   },
 ];
 

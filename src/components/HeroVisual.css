@@ -96,3 +96,12 @@
 .hero-showcase-stage[data-pressing="true"] .hero-showcase-preview-link{animation:none;transform:scale(.9)}
 
 .hero-showcase-cursor{overflow:visible}.hero-showcase-spark{display:none;animation:showcase-spark .6s var(--spark-delay) infinite both}.hero-showcase-cursor[data-pressed="true"] .hero-showcase-spark{display:block}@keyframes showcase-spark{from{transform:translate(0,0);opacity:1}to{transform:translate(26px,var(--spark-y));opacity:0}}
+/* Tighter frame: the fixed reference stage is unchanged; the visible window crops empty canvas
+   above the heading and below the card (desktop shows rows 80–950, portrait 180–1580). */
+.hero-showcase[data-layout="desktop"]{aspect-ratio:1920/870!important}
+.hero-showcase[data-layout="mobile"]{aspect-ratio:1080/1400!important}
+.hero-showcase .hero-showcase-stage{top:0;transform-origin:top center;transform:translate(-50%,calc(var(--showcase-crop,0px) * var(--showcase-scale) * -1)) scale(var(--showcase-scale))}
+.hero-showcase[data-layout="desktop"] .hero-showcase-stage{--showcase-crop:80px}
+.hero-showcase[data-layout="desktop"] .hero-showcase-heading{top:150px}
+.hero-showcase[data-layout="mobile"] .hero-showcase-stage{--showcase-crop:180px}
+.hero-showcase[data-layout="mobile"] .hero-showcase-heading{top:290px}

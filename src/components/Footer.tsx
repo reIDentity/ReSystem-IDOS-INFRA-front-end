@@ -31,8 +31,8 @@ export function Footer() {
           <div className="footer-panel site-footer-panel text-white">
             <div className="footer-top">
               <div className="footer-brand">
-                <a href="#" aria-label="Back to top" className="footer-logo-link"><Logo tone="light" /></a>
-                <p className="footer-tagline">Own a share of products that earn real revenue.</p>
+                <a href="#" aria-label="Back to top" className="footer-logo-link"><Logo tone="light" label="Exclusive Seed" /></a>
+                <p className="footer-tagline">Invest in the ecosystem, not a single business.</p>
               </div>
               <nav aria-label="Footer">
                 <ul className="footer-nav">
