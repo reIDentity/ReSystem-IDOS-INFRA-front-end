@@ -81,7 +81,7 @@ test('all landing modules render production markup from the same public snapshot
     'next/image': { __esModule: true, default: ({ src, alt }) => React.createElement('img', { src, alt }) },
   });
   const text = [];
-  for (const name of ['Products', 'Calculator', 'MoneyFlow', 'Hero', 'Stats', 'Compare', 'Faq', 'CtaBanner']) {
+  for (const name of ['Products', 'Calculator', 'MoneyFlow', 'Hero', 'Stats', 'Compare', 'CtaBanner']) {
     const C = renderer.load(`src/components/${name}.tsx`)[name]; text.push(renderToStaticMarkup(React.createElement(C)));
   }
   const html = text.join('\n');

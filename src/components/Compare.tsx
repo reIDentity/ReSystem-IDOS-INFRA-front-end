@@ -11,7 +11,7 @@ const comparisonRows = [
   ["Income starts", "Grows with the ecosystem", "From 20 February 2027"],
   ["Minimum ticket", "—", "—"],
   ["Buy, list or sell", "On the marketplace", "On the marketplace"],
-  ["Identity and custody", "reID, shares in your own wallet", "reID, shares in your own wallet"],
+  ["Custody", "Shares in your own wallet", "Shares in your own wallet"],
 ];
 
 export function Compare() {

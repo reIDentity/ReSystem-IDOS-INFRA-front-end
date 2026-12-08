@@ -6,8 +6,8 @@ const read = path => fs.readFileSync(new URL(`../${path}`, import.meta.url), 'ut
 
 test('landing page omits the ecosystem, stats, why-invest, money-flow and calculator sections', () => {
   const page = read('src/app/page.tsx');
-  for (const name of ['Ecosystem', 'Stats', 'WhyInvest', 'MoneyFlow', 'Calculator']) assert.doesNotMatch(page, new RegExp(`<${name}\\b`));
-  for (const name of ['Hero', 'Products', 'Compare', 'HowItWorks', 'Faq', 'CtaBanner']) assert.match(page, new RegExp(`<${name} />`));
+  for (const name of ['Ecosystem', 'Stats', 'WhyInvest', 'MoneyFlow', 'Calculator', 'Faq']) assert.doesNotMatch(page, new RegExp(`<${name}\\b`));
+  for (const name of ['Hero', 'Products', 'Compare', 'HowItWorks', 'CtaBanner']) assert.match(page, new RegExp(`<${name} />`));
 });
 
 test('no navigation points at a removed section', () => {
@@ -19,15 +19,15 @@ test('no navigation points at a removed section', () => {
 test('header link width rules match the number of header links', () => {
   const links = [...read('src/components/Header.tsx').matchAll(/\{ label: "[^"]+", href: "#[^"]+" \}/g)].length;
   const slots = [...read('src/app/design.css').matchAll(/\.header-nav a:nth-child\((\d+)\)/g)].map(match => Number(match[1]));
-  assert.equal(links, 4);
-  assert.deepEqual([...new Set(slots)].sort(), [1, 2, 3, 4]);
+  assert.equal(links, 3);
+  assert.deepEqual([...new Set(slots)].sort(), [1, 2, 3]);
 });
 
 test('footer has no reSystem or re-branded items and links only to this page and the policies', () => {
   const footer = read('src/components/Footer.tsx');
   assert.doesNotMatch(footer, /ReSuit|RePatner|ReProduct|reEcosystem|reECOSYSTEM|Resystem\.org|>Resystem<|Members|News & Press/);
   const hrefs = [...footer.matchAll(/href: "([^"]+)"/g)].map(match => match[1]);
-  assert.deepEqual(hrefs.filter(href => href.startsWith('#')), ['#where', '#advantages', '#how-it-works', '#faq']);
+  assert.deepEqual(hrefs.filter(href => href.startsWith('#')), ['#where', '#advantages', '#how-it-works']);
   assert.ok(hrefs.filter(href => !href.startsWith('#')).every(href => /\/(privacy-policy|terms-condition|cookie-policy)$/.test(href)));
 });
 

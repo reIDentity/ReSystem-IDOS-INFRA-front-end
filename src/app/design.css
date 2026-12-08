@@ -274,7 +274,6 @@ footer { margin-top: 37px; padding-bottom: 30px; }
 .header-nav a:nth-child(1) { width: 107px; }
 .header-nav a:nth-child(2) { width: 82px; }
 .header-nav a:nth-child(3) { width: 90px; }
-.header-nav a:nth-child(4) { width: 29px; }
 .header-nav a > span { background: #0091ff; }
 .site-header [data-open] nav a { font-family: var(--font-plex),sans-serif; }
 .hero-primary:hover, .hero-secondary:hover, .cta-invest:hover, .calculator-invest:hover { box-shadow: none; }

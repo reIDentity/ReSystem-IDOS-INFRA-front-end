@@ -6,7 +6,7 @@ const steps = [
   {
     n: "01",
     title: "Create your DeFi profile",
-    body: "Sign up with reID once and you're verified for every product in the ecosystem.",
+    body: "Sign up once and you're verified for every product in the ecosystem.",
   },
   {
     n: "02",

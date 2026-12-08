@@ -9,7 +9,6 @@ const links = [
   { label: "Where to invest", href: "#where" },
   { label: "Advantages", href: "#advantages" },
   { label: "How it works", href: "#how-it-works" },
-  { label: "FAQ", href: "#faq" },
 ];
 
 export function Header() {
