@@ -48,7 +48,7 @@ export function AccessGate({ next }: { next: string }) {
   return (
     <main className="access-page">
       <header className="access-header">
-        <span className="access-brand" aria-label="Private Invite seed"><Image src="/images/access/investment-mark.svg" alt="" width={18} height={19} /><span>Private Invite seed</span></span>
+        <span className="access-brand" aria-label="Private Invite Seed"><Image src="/images/access/investment-mark.svg" alt="" width={18} height={19} /><span>Private Invite Seed</span></span>
       </header>
 
       <section className="access-card">

@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import nodemailer from "nodemailer";
 
 /**
  * Request Access: emails the request to the team inbox (ACCESS_REQUEST_TO) and a confirmation
- * to the requester, through Resend (RESEND_API_KEY, ACCESS_REQUEST_FROM on a verified domain).
+ * to the requester over SMTP (SMTP_USER / SMTP_PASS; host defaults to Gmail).
  * The team replies with the access code.
  */
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -12,14 +13,22 @@ function clean(value: unknown, max: number): string {
   return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f<>]/g, " ").trim().slice(0, max) : "";
 }
 
-async function send(key: string, mail: Record<string, unknown>): Promise<boolean> {
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify(mail), cache: "no-store", signal: AbortSignal.timeout(15000),
-    });
-    return res.ok;
-  } catch { return false; }
+type Mail = { to: string[]; subject: string; text: string; replyTo?: string };
+
+/** SMTP (default Gmail: SMTP_USER + a Google app password in SMTP_PASS). */
+function mailer() {
+  const user = process.env.SMTP_USER, pass = process.env.SMTP_PASS;
+  if (!user || !pass) return null;
+  const port = Number(process.env.SMTP_PORT || 465);
+  const transport = nodemailer.createTransport({
+    host: process.env.SMTP_HOST || "smtp.gmail.com", port, secure: port === 465, auth: { user, pass },
+    connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000,
+  });
+  const from = process.env.ACCESS_REQUEST_FROM || `reSYSTEM Access <${user}>`;
+  return async (mail: Mail) => {
+    try { await transport.sendMail({ from, to: mail.to, subject: mail.subject, text: mail.text, replyTo: mail.replyTo }); return true; }
+    catch (problem) { console.error("access request mail failed", problem instanceof Error ? problem.message : problem); return false; }
+  };
 }
 
 export async function POST(request: NextRequest) {
@@ -34,18 +43,18 @@ export async function POST(request: NextRequest) {
   const last = recent.get(`${ip}|${email}`) || 0;
   if (Date.now() - last < 60_000) return NextResponse.json({ error: "Request already sent. Please check your email." }, { status: 429 });
 
-  const key = process.env.RESEND_API_KEY, to = process.env.ACCESS_REQUEST_TO || "adm.resystem@gmail.com", from = process.env.ACCESS_REQUEST_FROM || "reSYSTEM Access <onboarding@resend.dev>";
-  if (!key) return NextResponse.json({ error: "Access requests are being set up. Please try again shortly." }, { status: 503 });
+  const send = mailer(), to = process.env.ACCESS_REQUEST_TO || "adm.resystem@gmail.com";
+  if (!send) return NextResponse.json({ error: "Access requests are being set up. Please try again shortly." }, { status: 503 });
 
-  const team = await send(key, {
-    from, to: to.split(",").map(s => s.trim()).filter(Boolean), reply_to: email,
+  const team = await send({
+    to: to.split(",").map(s => s.trim()).filter(Boolean), replyTo: email,
     subject: `Access request: ${name}`,
     text: `New access request for the Investment website.\n\nName: ${name}\nEmail: ${email}\nPhone: ${phone || "—"}\nMessage: ${message || "—"}\n\nReply to this email with the access code.`,
   });
   if (!team) return NextResponse.json({ error: "We couldn’t send your request. Please try again." }, { status: 502 });
   recent.set(`${ip}|${email}`, Date.now());
-  await send(key, {
-    from, to: [email], subject: "We received your access request",
+  await send({
+    to: [email], subject: "We received your access request",
     text: `Hi ${name},\n\nThanks for your interest. Our team will review your request and email your access code.\n\nreSYSTEM — Desert Tech Cloud Services LLC, Dubai`,
   });
   return NextResponse.json({ ok: true });
