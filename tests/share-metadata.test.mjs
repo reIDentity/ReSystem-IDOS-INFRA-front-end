@@ -19,17 +19,17 @@ test('root metadata supplies complete share tags on the live domain, without a c
   const root = routeMetadata('src/app/layout.tsx');
   assert.equal(root.metadataBase.toString(), `${origin}/`);
   assert.equal(root.description, share.SHARE_DESCRIPTION);
-  assert.equal(root.openGraph.title, 'Investment — Own project fractions');
+  assert.equal(root.openGraph.title, 'Exclusive Seed — Invest in tech infrastructure');
   assert.equal(root.openGraph.description, share.SHARE_DESCRIPTION);
-  assert.equal(root.openGraph.siteName, 'Investment');
+  assert.equal(root.openGraph.siteName, 'Exclusive Seed');
   assert.equal(root.openGraph.type, 'website');
   assert.equal(root.openGraph.locale, 'en_US');
   assert.equal(root.twitter.card, 'summary_large_image');
   for (const image of [root.openGraph.images[0], root.twitter.images[0]]) {
-    assert.equal(image.url, `${origin}/images/social-share.png`);
+    assert.equal(image.url, `${origin}/images/social-share-seed.png`);
     assert.equal(image.width, 1200); assert.equal(image.height, 630);
     assert.equal(image.type, 'image/png');
-    assert.match(image.alt, /^Investment logo/);
+    assert.match(image.alt, /^Exclusive Seed logo/);
   }
   assert.equal(root.alternates, undefined);
   assert.equal(root.openGraph.url, undefined);
@@ -59,7 +59,7 @@ test('share copy fits previews and makes no return, price, guarantee or regulato
 });
 
 test('the share image is a small 1200x630 PNG served as a public file outside the sign-in proxy', () => {
-  const image = fs.readFileSync(new URL('../public/images/social-share.png', import.meta.url));
+  const image = fs.readFileSync(new URL('../public/images/social-share-seed.png', import.meta.url));
   assert.equal(image.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
   assert.equal(image.readUInt32BE(16), share.SHARE_IMAGE.width);
   assert.equal(image.readUInt32BE(20), share.SHARE_IMAGE.height);

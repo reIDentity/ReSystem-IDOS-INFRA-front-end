@@ -12,18 +12,18 @@ function siteOrigin() {
   try { const url = new URL(value); return url.protocol === "https:" && url.origin === value.replace(/\/$/, "") ? url.origin : DEFAULT_SITE_ORIGIN; } catch { return DEFAULT_SITE_ORIGIN; }
 }
 export const SITE_ORIGIN = siteOrigin();
-export const SITE_NAME = "Investment";
-export const SHARE_TITLE = "Investment — Own project fractions";
+export const SITE_NAME = "Exclusive Seed";
+export const SHARE_TITLE = "Exclusive Seed — Invest in tech infrastructure";
 export const SHARE_DESCRIPTION =
-  "Explore published projects and buy fractions on BNB Smart Chain, Ethereum and TRON. Sign in with reID and pick the products you believe in.";
+  "Invest in the ecosystem, not a single business. A private invite seed for AI, wallet, blockchain, privacy and identity infrastructure.";
 
 /** Source: docs/design/social-share-image.html. */
 export const SHARE_IMAGE = {
-  url: `${SITE_ORIGIN}/images/social-share.png`,
+  url: `${SITE_ORIGIN}/images/social-share-seed.png`,
   width: 1200,
   height: 630,
   type: "image/png",
-  alt: "Investment logo on blue with the words: Own project fractions. Explore published projects",
+  alt: "Exclusive Seed logo over a golden-hour innovation campus with the words: Invest in tech infrastructure",
 };
 
 /** Next replaces a parent's whole openGraph object, so every page that sets its own must spread this. */

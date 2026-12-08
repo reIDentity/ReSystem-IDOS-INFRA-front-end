@@ -301,12 +301,12 @@ test('project metadata has exact canonical, descriptions and public artwork; mis
   assert.equal(metadata.openGraph.images[0].url, `https://investments-portal.vercel.app/api/artwork/${originalId}/${cid}?size=card`);
   assert.equal(metadata.openGraph.images[0].alt, 'INFRA Global');
   assert.equal(metadata.twitter.images[0].url, metadata.openGraph.images[0].url);
-  assert.equal(metadata.openGraph.siteName, 'Investment');
+  assert.equal(metadata.openGraph.siteName, 'Exclusive Seed');
   const plainPage = pageModule(async () => ({ project: project(originalId, { title: 'INFRA Global' }), canonical: '/projects/infra-global' }));
   const fallback = await plainPage.generateMetadata({ params: Promise.resolve({ slug: 'infra-global' }) });
   for (const tags of [fallback.openGraph, fallback.twitter]) {
     assert.equal(tags.title, 'INFRA Global — Investment');
-    assert.equal(tags.images[0].url, 'https://investments-portal.vercel.app/images/social-share.png');
+    assert.equal(tags.images[0].url, 'https://investments-portal.vercel.app/images/social-share-seed.png');
     assert.equal(tags.images[0].width, 1200); assert.equal(tags.images[0].height, 630);
   }
   assert.equal(fallback.twitter.card, 'summary_large_image');

@@ -1,31 +1,34 @@
 <!doctype html>
 <!--
-  Source for public/images/social-share.png (1200x630). Not served by the app.
-  Uses the Investment logo (public/images/brand/investment-logo.svg) in its white header pill, brand blue #0091ff and
-  landing page copy. To regenerate, screenshot this file at 1200x630, scale 1:
-    chrome with the headless, allow-file-access-from-files and
-    force-device-scale-factor=1 flags, window size 1200,630.
-  Then compress it as a palette PNG and update the size/alt constants in
-  src/lib/share-metadata.ts if either changes.
+  Source for public/images/social-share-seed.png (1200x630). Not served by the app.
+  Golden-hour campus photo (public/images/access/invite-campus.jpg) with the Exclusive Seed lockup
+  (arrow mark public/images/access/investment-mark.svg + wordmark) and the hero line.
+  To regenerate, screenshot this file at 1200x630, scale 1, then compress it as a PNG under 300 KB
+  and update the size/alt constants in src/lib/share-metadata.ts if either changes.
 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <style>
-  @font-face { font-family: "Jakarta"; src: url("../../src/app/fonts/Plus-Jakarta-Sans-latin.woff2"); font-weight: 200 800; }
   @font-face { font-family: "Plex"; src: url("../../src/app/fonts/IBM-Plex-Sans-latin.woff2"); font-weight: 100 700; font-stretch: 100%; }
   * { box-sizing: border-box; margin: 0; }
   html, body { width: 1200px; height: 630px; overflow: hidden; }
-  body { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #0091ff; color: #fff; font-family: "Jakarta"; text-align: center; -webkit-font-smoothing: antialiased; }
-  .pill { display: flex; align-items: center; justify-content: center; height: 100px; padding: 0 34px; border-radius: 30px; background: #fff; }
-  .pill img { display: block; height: 46px; width: auto; }
-  h1 { margin-top: 52px; font-size: 98px; line-height: 1.08; font-weight: 800; letter-spacing: -.025em; word-spacing: .06em; }
-  p { margin-top: 36px; font-size: 42px; line-height: 1.2; font-weight: 700; }
+  body { position: relative; font-family: "Plex"; color: #fff; -webkit-font-smoothing: antialiased; background: #0b2559 url("../../public/images/access/invite-campus.jpg") center 60% / cover no-repeat; }
+  .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,18,44,.86) 0%, rgba(6,18,44,.62) 48%, rgba(6,18,44,.05) 100%); }
+  .content { position: absolute; left: 72px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; max-width: 720px; }
+  .pill { display: inline-flex; align-items: center; gap: 14px; width: max-content; height: 74px; padding: 0 28px; border-radius: 24px; background: #fff; color: #454545; font-size: 34px; font-weight: 500; letter-spacing: -.01em; }
+  .pill img { height: 34px; width: auto; }
+  .lead { margin-top: 40px; font-size: 30px; font-weight: 500; color: #d5e6ff; }
+  h1 { margin-top: 10px; font-size: 64px; line-height: 1.05; font-weight: 600; letter-spacing: -.02em; }
+  h1 b { display: block; font-size: 104px; font-weight: 700; letter-spacing: -.035em; color: #4db2ff; }
 </style>
 </head>
 <body>
-  <div class="pill"><img src="../../public/images/brand/investment-logo.svg" alt=""></div>
-  <h1>Own project<br>fractions.</h1>
-  <p>Explore published projects</p>
+  <div class="shade"></div>
+  <div class="content">
+    <div class="pill"><img src="../../public/images/access/investment-mark.svg" alt="">Exclusive Seed</div>
+    <p class="lead">Invest in the ecosystem, not a single business.</p>
+    <h1>Invest in tech <b>INFRASTRUCTURE.</b></h1>
+  </div>
 </body>
 </html>

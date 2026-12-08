@@ -82,7 +82,7 @@ test('the proxy stores a ?ref= code on any page (last link wins) and keeps the i
   assert.deepEqual(plain(config.matcher[1].has), [{ type: 'query', key: 'ref' }]);
   const source = new RegExp(`^${config.matcher[1].source}$`);
   for (const path of ['/', '/projects/abc', '/business-opportunity']) assert.ok(source.test(path), path);
-  for (const path of ['/api/platform/referral', '/_next/static/a.js', '/images/social-share.png', '/invest/home']) assert.ok(!source.test(path), path);
+  for (const path of ['/api/platform/referral', '/_next/static/a.js', '/images/social-share-seed.png', '/invest/home']) assert.ok(!source.test(path), path);
 });
 
 // ---------- BFF allowlist ----------
