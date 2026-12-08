@@ -16,7 +16,6 @@ export const projectWhyBuy: Record<string, ProjectWhyBuy> = {
         { title: "Products come and go. Infrastructure stays.", text: "Every product runs on IDOS for identity, access and trust, so its value does not depend on one product winning." },
         { title: "Value builds in one place", text: "More users bring more products and transactions, and that activity accumulates in IDOS." },
       ],
-      chips: [{ label: "Powers", items: ["reID", "reMarketplace", "Fractionaire", "INFRA Global", "reAED", "reInvest"] }],
     },
     details: [
       { title: "One identity, every product", text: "A single reID sign-in opens investments, shopping, mining and every new product in the ecosystem." },
