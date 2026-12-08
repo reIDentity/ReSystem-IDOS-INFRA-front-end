@@ -105,3 +105,9 @@
 .hero-showcase[data-layout="desktop"] .hero-showcase-heading{top:150px}
 .hero-showcase[data-layout="mobile"] .hero-showcase-stage{--showcase-crop:180px}
 .hero-showcase[data-layout="mobile"] .hero-showcase-heading{top:290px}
+/* 8 Dec: showcase heading removed; crop the canvas to the cards. */
+.hero-showcase .hero-showcase-heading{display:none}
+.hero-showcase[data-layout="desktop"]{aspect-ratio:1920/720!important}
+.hero-showcase[data-layout="desktop"] .hero-showcase-stage{--showcase-crop:240px}
+.hero-showcase[data-layout="mobile"]{aspect-ratio:1080/1060!important}
+.hero-showcase[data-layout="mobile"] .hero-showcase-stage{--showcase-crop:560px}

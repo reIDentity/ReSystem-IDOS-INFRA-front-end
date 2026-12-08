@@ -39,3 +39,4 @@
 .access-submit, .access-cta { border-radius: 16px; }
 @media (max-width: 420px) { .access-card { margin: auto 0; padding-top: 34px; } .access-hero .access-brand { font-size: 19px; height: 52px; } }
 .access-hero .access-brand img { width: 24px !important; height: auto !important; }
+.access-ctas { grid-template-columns: 1fr !important; }

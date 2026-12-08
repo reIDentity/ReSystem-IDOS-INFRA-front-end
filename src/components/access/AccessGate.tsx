@@ -94,7 +94,6 @@ export function AccessGate({ next }: { next: string }) {
         <div className="access-divider"><span>or</span></div>
         <div className="access-ctas">
           <Link className="access-cta access-cta-primary" href="/invest" prefetch={false}>Login with reID</Link>
-          <Link className="access-cta" href="/invest?create=1" prefetch={false}>Create reID</Link>
         </div>
       </section>
     </main>
