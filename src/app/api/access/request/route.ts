@@ -34,8 +34,8 @@ export async function POST(request: NextRequest) {
   const last = recent.get(`${ip}|${email}`) || 0;
   if (Date.now() - last < 60_000) return NextResponse.json({ error: "Request already sent. Please check your email." }, { status: 429 });
 
-  const key = process.env.RESEND_API_KEY, to = process.env.ACCESS_REQUEST_TO || "adm.resystem@gmail.com", from = process.env.ACCESS_REQUEST_FROM;
-  if (!key || !from) return NextResponse.json({ error: "Access requests are being set up. Please try again shortly." }, { status: 503 });
+  const key = process.env.RESEND_API_KEY, to = process.env.ACCESS_REQUEST_TO || "adm.resystem@gmail.com", from = process.env.ACCESS_REQUEST_FROM || "reSYSTEM Access <onboarding@resend.dev>";
+  if (!key) return NextResponse.json({ error: "Access requests are being set up. Please try again shortly." }, { status: 503 });
 
   const team = await send(key, {
     from, to: to.split(",").map(s => s.trim()).filter(Boolean), reply_to: email,

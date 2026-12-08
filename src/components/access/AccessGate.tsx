@@ -22,28 +22,28 @@ export function AccessGate({ next }: { next: string }) {
     if (!password.trim()) return setError("Enter your invite password.");
     setBusy(true); setError("");
     try {
-      const res = await fetch("/api/access", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password, next }) });
+      const res = await fetch("/api/access", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password, next }), signal: AbortSignal.timeout(20000) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
       window.location.assign(data.next || "/");
-    } catch (problem) { setError(problem instanceof Error ? problem.message : "Something went wrong."); setBusy(false); }
+    } catch (problem) { setError(problem instanceof Error && problem.name !== "TimeoutError" ? problem.message : "The request timed out. Please try again."); setBusy(false); }
   }
 
   async function request(event: FormEvent) {
     event.preventDefault();
     setBusy(true); setError(""); setFieldErrors({});
     try {
-      const res = await fetch("/api/access/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(fields) });
+      const res = await fetch("/api/access/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(fields), signal: AbortSignal.timeout(20000) });
       const data = await res.json().catch(() => ({}));
       if (data.errors) { setFieldErrors(data.errors); return; }
       if (!res.ok) throw new Error(data.error || "We couldn’t send your request.");
       setMode("sent");
-    } catch (problem) { setError(problem instanceof Error ? problem.message : "Something went wrong."); }
+    } catch (problem) { setError(problem instanceof Error && problem.name !== "TimeoutError" ? problem.message : "The request timed out. Please try again."); }
     finally { setBusy(false); }
   }
 
   const set = (key: keyof Fields) => (e: { target: { value: string } }) => setFields(f => ({ ...f, [key]: e.target.value }));
-  const switchTo = (m: "password" | "request") => { setMode(m); setError(""); setFieldErrors({}); };
+  const switchTo = (m: "password" | "request") => { setMode(m); setBusy(false); setError(""); setFieldErrors({}); };
 
   return (
     <main className="access-page">
