@@ -118,9 +118,9 @@ function BlockCalculator({ id, price, available, totalBlocks, minimum }: { id: s
   const share = totalBlocks && totalBlocks > 0n ? `${(Number((BigInt(qty) * 100000n) / totalBlocks) / 1000).toLocaleString("en-US", { maximumFractionDigits: 3 })}%` : "—";
   const href = `/invest?next=${encodeURIComponent(`/invest/products/${id}?qty=${qty}#invest`)}`;
   return <div className={simple.calc}>
-    <p className={simple.hint}>Tap a block to choose how many you want. Each block is one share at {units(price.toString(), 6)} USDT.</p>
+    <p className={simple.hint}>Tap a block to choose how many you want. Each block is one share at {units(price.toString(), 6)} USDT.{min > 1 ? <b> Minimum {min} blocks.</b> : null}</p>
     <div className={simple.tiles} role="group" aria-label="Choose number of blocks">
-      {Array.from({ length: tiles }, (_, i) => <button type="button" key={i} aria-label={`${i + 1} block${i ? "s" : ""}`} aria-pressed={i < qty} disabled={i + 1 < min} className={i < qty ? simple.on : ""} onClick={() => set(i + 1)}>{i + 1}</button>)}
+      {Array.from({ length: tiles }, (_, i) => <button type="button" key={i} aria-label={`${i + 1} block${i ? "s" : ""}`} aria-pressed={i < qty} disabled={i + 1 < min} className={i + 1 < min ? simple.locked : i < qty ? simple.on : ""} onClick={() => set(i + 1)}>{i + 1}</button>)}
     </div>
     <div className={simple.stepper}><button type="button" aria-label="Fewer blocks" onClick={() => set(qty - 1)} disabled={qty <= min}>−</button><input inputMode="numeric" aria-label="Number of blocks" value={qty} onChange={e => set(Number(e.target.value.replace(/\D/g, "")))} /><button type="button" aria-label="More blocks" onClick={() => set(qty + 1)} disabled={qty >= max}>+</button><span>of {formatCount(available)} on sale</span></div>
     <div className={simple.summary} aria-live="polite">
