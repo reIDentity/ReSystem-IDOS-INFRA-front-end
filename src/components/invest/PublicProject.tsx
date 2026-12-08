@@ -50,12 +50,12 @@ function ProjectPage({ id, initialProject }: { id: string; initialProject?: Proj
   const totalBlocks = total && /^\d+$/.test(total) ? BigInt(total) : null;
   const why = whyBuyFor(p?.id);
   return <div className={`investor-app iv-product iv-public-project ${styles.publicPage} ${simple.page}`}><div className={`iv-frame ${styles.publicFrame}`}>
-    <header className={`iv-header iv-public-header ${styles.publicHeader}`}><Link href="/" aria-label="Exclusive Seed website"><InvestorLogo /></Link><nav aria-label="Project navigation"><Link href="/#where">Products</Link><a href="#why-buy">Why buy</a><a href="#invest">Buy shares</a></nav><Link className="iv-button iv-primary" href={signIn} prefetch={false}>Invest now</Link></header>
+    <header className={`iv-header iv-public-header ${styles.publicHeader}`}><Link href="/" aria-label="Exclusive Seed website"><InvestorLogo /></Link><nav aria-label="Project navigation"><a href="#product">Products</a><a href="#why-buy">Why buy</a><a href="#invest">Buy shares</a></nav><Link className="iv-button iv-primary" href={signIn} prefetch={false}>Invest now</Link></header>
     <main className={simple.main}>
       <DataState publicView loading={project.isLoading} error={project.error} onRetry={() => void project.mutate()} />
       {!p && unavailable && <h1 className={simple.title}>Project unavailable</h1>}
       {p && <>
-        <section className={simple.hero} aria-label="Project introduction">
+        <section id="product" className={simple.hero} aria-label="Project introduction">
           <div className={simple.heroCopy}>
             <Link className={simple.back} href="/#where">← All products</Link>
             <span className={simple.status}><i className={!comingSoon && available ? simple.live : ""} />{comingSoon ? COMING_SOON_LABEL : available ? "Open to whitelisted investors" : limit === null ? "Availability unverified" : "Purchases closed"}</span>
