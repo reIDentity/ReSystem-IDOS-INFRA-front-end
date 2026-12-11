@@ -49,6 +49,10 @@ test('desktop starts only on click, shows own QR, sends CSRF and honours server 
   assert.equal(f.calls[1].options.cache, 'no-store'); assert.equal(f.calls[1].options.redirect, 'error');
   assert.ok(f.view.getByRole('img', { name: /Scan with the reID app scanner/ }));
   assert.ok(f.view.getByText('BCDF-GHJK'));
+  const browser = f.view.getByRole('link', { name: 'Continue in your browser' });
+  assert.equal(browser.getAttribute('href'), origin + '/connect/device?user_code=BCDF-GHJK');
+  assert.equal(browser.getAttribute('target'), '_blank');
+  assert.match(browser.getAttribute('rel'), /noopener/);
   assert.equal(f.view.queryByRole('link', { name: /Open reID on this phone/ }), null);
   await f.scheduledIn(5000);
   await f.advance(4999); assert.equal(f.calls.length, 2);
