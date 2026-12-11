@@ -336,7 +336,8 @@ test('buying with USDT adds the one-time allowance step by itself and goes strai
     } },
   }).load('src/components/invest/MultichainProduct.tsx');
   const view = render(React.createElement(MultichainReview, { command: { type: 'BUY', projectId: 'p1', chainId: 3448148188, asset: 'USDT', quantity: '1', amountAtomic: '25000000' }, network: 'TRON Nile', onClose() {} }));
-  await waitFor(() => assert.ok(view.getByText(/Approve in your reID app/)));
+  await waitFor(() => assert.ok(view.getByText(/Approve in your reID app or your browser/)));
+  assert.equal(view.getByRole('link', { name: 'Continue in your browser' }).getAttribute('href'), 'https://app.reidentity.example/approve/allow-1');
   assert.ok(view.getByText('Allow payment (first time only)'));
   assert.ok(view.getByText('Buy 1 share'));
   assert.equal(view.queryByText('Prepare'), null);
