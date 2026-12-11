@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import { whyBuyFor } from "@/data/project-why-buy";
 import Link from "next/link";
 import { useState } from "react";
 import { cardDescription } from "@/data/project-copy";
@@ -35,6 +36,7 @@ export function ProjectCard({ project, ownedQuantity }: { project: Project; owne
   return <Link className="iv-product-card iv-explore-card" href={`/invest/products/${project.id}`}>
     <div className="iv-product-placeholder iv-explore-image">{image ? <Image src={projectArtworkUrl(project.id, image.cid)} alt={project.title} width={640} height={360} unoptimized /> : <span className="sr-only">Project image not supplied</span>}<span className="iv-explore-tags"><Tag tone={stageTone}>{stageLabel}</Tag>{owned ? <Tag tone="dark">You own {formatShares(ownedQuantity, unitsPerBlockOf(project))}</Tag> : null}</span><span className="iv-explore-project-mark" aria-hidden="true" /></div>
     <h2>{project.title}</h2><small>{project.location || "BNB · Ethereum · TRON"}</small><p>{cardDescription(project)}</p>
+    {whyBuyFor(project.id) && <div className="iv-explore-why"><strong>Why buy</strong><ul>{whyBuyFor(project.id)!.reasons.map(r => <li key={r.title}>{r.title}</li>)}</ul></div>}
     {multichain && !comingSoon ? <>
       <div className="iv-product-supply"><span>{issued === "—" ? shared.isLoading ? "Loading supply…" : "Supply unavailable" : `${issued} issued`}</span><span>{supply?.remainingSupply != null ? `${units(supply.remainingSupply, 0)} left` : "—"}</span></div>
       <div className="iv-progress" aria-hidden="true">{issued !== "—" ? <span style={{ width: issued }} /> : null}</div>

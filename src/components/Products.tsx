@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { whyBuyFor } from "@/data/project-why-buy";
 import { flushSync } from "react-dom";
 import Image from "next/image";
 import { useLanding } from "./LandingData";
@@ -59,6 +60,7 @@ function ProductCard({ row, publicPath }: { row: LandingProject; publicPath?: st
         <h3 className="font-display text-[20px] leading-tight font-extrabold text-ink">{project.title}</h3>
         <p className="product-category mt-0.5 text-[14px] text-muted">{projectCategory(row) ?? "Project"}</p>
         <p className="product-description mt-3 min-h-[2.75em] text-[17px] leading-snug text-ink-soft">{cardDescription(project)}</p>
+        {whyBuyFor(project.id) && <div className="product-why"><strong>Why buy</strong><ul>{whyBuyFor(project.id)!.reasons.map(r => <li key={r.title}>{r.title}</li>)}</ul></div>}
         <dl className="product-stats mt-3 grid grid-cols-3 gap-1.5 rounded-xl bg-[#f1f4f9] px-3 py-3">
           <div>
             <dt className="text-[11px] whitespace-nowrap text-muted">Revenue/mo</dt>
