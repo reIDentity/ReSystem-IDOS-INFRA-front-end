@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { LandingData } from "@/components/LandingData";
 import { Compare } from "@/components/Compare";
 import { ReidWelcome } from "@/components/ReidWelcome";
+import { HomeProducts } from "@/components/HomeProducts";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
@@ -29,6 +30,7 @@ async function PublishedLanding({ children }: { children: ReactNode }) {
 export default function Home() {
   const content = <main>
         <Hero />
+        <HomeProducts />
         <Compare />
         <HowItWorks />
         <Products />
