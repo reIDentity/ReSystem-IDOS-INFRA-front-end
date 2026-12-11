@@ -6,8 +6,8 @@ const read = path => fs.readFileSync(new URL(`../${path}`, import.meta.url), 'ut
 
 test('landing page omits the ecosystem, stats, why-invest, money-flow and calculator sections', () => {
   const page = read('src/app/page.tsx');
-  for (const name of ['Ecosystem', 'Stats', 'WhyInvest', 'MoneyFlow', 'Calculator', 'Faq']) assert.doesNotMatch(page, new RegExp(`<${name}\\b`));
-  for (const name of ['Hero', 'Products', 'Compare', 'HowItWorks', 'CtaBanner']) assert.match(page, new RegExp(`<${name} />`));
+  for (const name of ['Ecosystem', 'Stats', 'WhyInvest', 'MoneyFlow', 'Calculator', 'Faq', 'CtaBanner']) assert.doesNotMatch(page, new RegExp(`<${name}\\b`));
+  for (const name of ['Hero', 'Products', 'Compare', 'HowItWorks']) assert.match(page, new RegExp(`<${name} />`));
 });
 
 test('no navigation points at a removed section', () => {

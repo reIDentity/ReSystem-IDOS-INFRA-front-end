@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { LandingData } from "@/components/LandingData";
 import { Compare } from "@/components/Compare";
-import { CtaBanner } from "@/components/CtaBanner";
 import { ReidWelcome } from "@/components/ReidWelcome";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
@@ -33,7 +32,6 @@ export default function Home() {
         <Compare />
         <HowItWorks />
         <Products />
-        <CtaBanner />
       </main>;
   return (
     <>
