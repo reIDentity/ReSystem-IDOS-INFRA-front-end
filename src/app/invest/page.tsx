@@ -5,12 +5,15 @@ import { getInvestorUser } from "@/lib/auth/session";
 import { safeInvestorPath } from "@/lib/auth/security";
 import { approvalOrigin, platformEnabled } from "@/lib/platform/server";
 import { appDownloads } from "@/lib/reid/signup";
+import { DEMO_MODE } from "@/lib/demo";
 
 export const instant = false;
 
 async function SignIn({ searchParams }: { searchParams: Promise<{ reidError?: string; next?: string; create?: string }> }) {
   const [user, params] = await Promise.all([getInvestorUser(), searchParams]);
   if (user && !params.reidError) redirect(safeInvestorPath(params.next));
+  // Demo mode: sign-in happens on the entry screen (simulated reID).
+  if (DEMO_MODE) redirect(`/access?next=${encodeURIComponent(safeInvestorPath(params.next))}`);
   return <InvestorSignIn error={params.reidError} next={safeInvestorPath(params.next)} mobileConnect={platformEnabled()} linkOrigin={approvalOrigin()} downloads={appDownloads()} create={params.create === "1"} />;
 }
 

@@ -6,6 +6,8 @@ import { ReidDeviceSignIn } from "../invest/ReidDeviceSignIn";
 import { CreateReid, type AppDownloads } from "../invest/CreateReid";
 import { Modal } from "../invest/InvestorUI";
 import { deviceRequest, validDeviceSignIn, type DeviceSignIn } from "@/lib/reid/device";
+import { DEMO_MODE } from "@/lib/demo";
+import { DemoCreate, DemoSignIn } from "./DemoReid";
 import "../../app/invest/investor.css";
 import "../invest/SignIn.css";
 
@@ -24,7 +26,9 @@ function Actions({ next, mobileConnect, linkOrigin, downloads }: Props) {
   const startForm = useRef<HTMLFormElement>(null);
   const [error, setError] = useActionError();
 
+  const [demoLogin, setDemoLogin] = useState<string | null>(null);
   async function login() {
+    if (DEMO_MODE) { setDemoLogin(""); return; }
     if (starting.current) return;
     const phone = window.matchMedia?.("(pointer: coarse)").matches;
     if (!mobileConnect || phone) { setConnecting(true); startForm.current?.submit(); return; }
@@ -49,8 +53,10 @@ function Actions({ next, mobileConnect, linkOrigin, downloads }: Props) {
     {error ? <p className="access-error" role="alert">{error}</p> : null}
     {/* The investor app's tokens and button styles, without its page layout. */}
     <div className="investor-app access-modal-scope">
+      {DEMO_MODE && demoLogin !== null ? <DemoSignIn next={next} initialName={demoLogin} onClose={() => setDemoLogin(null)} /> : null}
+      {DEMO_MODE && creating ? <DemoCreate next={next} onClose={() => setCreating(false)} /> : null}
       {device ? <ReidDeviceSignIn {...device} next={next} onClose={() => setDevice(null)} /> : null}
-      {creating ? <Modal title="Join Exclusive Seed" onClose={() => setCreating(false)}><div className="access-create"><CreateReid downloads={downloads} onBack={() => { setCreating(false); void login(); }} /></div></Modal> : null}
+      {!DEMO_MODE && creating ? <Modal title="Join Exclusive Seed" onClose={() => setCreating(false)}><div className="access-create"><CreateReid downloads={downloads} onBack={() => { setCreating(false); void login(); }} /></div></Modal> : null}
     </div>
   </>;
 }

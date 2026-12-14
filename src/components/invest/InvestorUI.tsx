@@ -8,6 +8,8 @@ import { Logo } from "@/components/Logo";
 import { usePlatform, useResource } from "./PlatformProvider";
 import { routeResources } from "@/lib/platform/read-ahead";
 import { api } from "@/lib/platform/client";
+import { DEMO_MODE } from "@/lib/demo";
+import { demoReset } from "@/lib/platform/demo-engine";
 import type { NotificationPage } from "@/lib/platform/api.generated";
 import type { HistoryCoverage } from "@/lib/platform/types";
 export function Asset({ name, width, height = width, className = "", alt = "", responsive = false }: { name: string; width: number; height?: number; className?: string; alt?: string; responsive?: boolean }) {
@@ -49,6 +51,7 @@ export function InvestorShell({ title, subtitle, children, page = "" }: { title:
   const active = path.includes("/products/") || page === "explore" ? "home" : ["deposit", "withdraw", "marketplace", "activity"].includes(page) ? "wallet" : page;
   async function logout() { try { if (platform.live) { await api("auth/logout", { method: "POST" }); router.replace("/invest"); router.refresh(); } else { const form = document.createElement("form"); form.method = "post"; form.action = "/api/auth/reid/logout"; document.body.append(form); form.submit(); } } catch { platform.notify("Sign out could not be confirmed. Please retry."); } }
   return <div className={`investor-app iv-${page}`} onPointerOver={event => warmLink(event.target)} onFocusCapture={event => warmLink(event.target)}><div className="iv-frame">
+    {DEMO_MODE ? <div className="demo-ribbon" role="note"><span className="demo-badge">Demo mode</span><span>reID sign-in, purchases, claims and deposits are simulated with test funds.</span><button type="button" onClick={() => { if (window.confirm("Reset the demo wallet, shares and activity?")) { demoReset(); window.location.reload(); } }}>Reset demo</button></div> : null}
     <header className="iv-header"><Link href="/invest/home" aria-label="My dashboard"><InvestorLogo label="My dashboard" /></Link><nav aria-label="Investor navigation">{nav.map(([label, slug]) => <Link key={slug} href={`/invest/${slug}`} prefetch={true} aria-current={active === slug ? "page" : undefined}>{label}</Link>)}</nav><div className="iv-account-area" ref={accountArea}>
       <button className="iv-notification" aria-label="Notifications" aria-expanded={notifications} onClick={() => { setNotifications(!notifications); setAccount(false); }}><Asset name="5bcd1" width={18} />{updates.data?.items.some(n => !n.readAt) ? <i /> : null}</button>
       <button className="iv-account" aria-expanded={account} onClick={() => { setAccount(!account); setNotifications(false); }}><span className="iv-avatar">{initials}</span><span><strong>{platform.user.name}</strong><small><Asset name="4489b" width={12} />Connected with reID</small></span><Asset name="6b211" width={14} /></button>

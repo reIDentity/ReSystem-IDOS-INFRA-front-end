@@ -2,10 +2,13 @@
 import { publicApiError } from "../public-api-errors";
 import type { SessionResponse } from "./api.generated";
 import { platformErrorMessage } from "./errors";
+import { DEMO_MODE } from "../demo";
+import { demoApi, DemoError } from "./demo-engine";
 export const SESSION_EXPIRED_EVENT = "resystem:investor-session-expired";
 function expireSession() { if (typeof window !== "undefined") window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT)); }
 export class PlatformError extends Error { status: number; code?: string; constructor(message: string, status: number, code?: string) { super(message); this.status = status; this.code = code; } }
 async function read<T>(path: string, options: RequestInit = {}): Promise<T> {
+  if (DEMO_MODE) { try { return await demoApi<T>(path, options); } catch (e) { if (e instanceof DemoError) throw new PlatformError(e.message, e.status, e.code); throw e; } }
   const mutation = options.method && options.method !== "GET";
   const uncertain = /^(?:multichain\/)?transactions/.test(path)
     ? "The response was interrupted. Your request may have reached the platform. Check this transaction in Activity before starting another; do not repeat an uncertain approval."

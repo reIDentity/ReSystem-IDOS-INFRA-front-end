@@ -4,11 +4,17 @@ import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { cache } from "react";
 import { openSession, SESSION_COOKIE } from "./security";
+import { DEMO_COOKIE, DEMO_MODE, decodeDemoIdentity, demoUserId, demoWallet } from "@/lib/demo";
 
 export const getInvestorUser = cache(async () => {
   // Session expiry and provider timeouts are request-time work, including when
   // Cache Components probes a route without a cookie during development.
   await connection();
+  if (DEMO_MODE) {
+    // Demo mode: the visitor signed in through the simulated reID flow.
+    const demo = decodeDemoIdentity((await cookies()).get(DEMO_COOKIE)?.value);
+    return demo ? { id: demoUserId(demo.name), name: demo.name, wallet: demoWallet(demo.name).evm, kycStatus: "approved" as const } : null;
+  }
   if (platformEnabled()) {
     const session = await getPlatformSession();
     if (!session?.user?.walletAddress) return null;

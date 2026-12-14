@@ -1,5 +1,7 @@
 "use client";
 import { DashboardProjectStory } from "./PublicProject";
+import { DEMO_MODE } from "@/lib/demo";
+import { demoApprove, demoReject } from "@/lib/platform/demo-engine";
 import { TokenLogo } from "./WalletBlocks";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type {
@@ -329,7 +331,7 @@ export function MultichainReview({ command, network, onClose }: { command: Comma
       } catch {
         return;
       }
-    }, 4000);
+    }, DEMO_MODE ? 900 : 4000);
     return () => window.clearInterval(timer);
   });
 
@@ -357,6 +359,14 @@ export function MultichainReview({ command, network, onClose }: { command: Comma
         <div className="iv-flow-error" role="alert">
           <p>{step.error}</p>
           <button type="button" className="iv-button iv-primary" disabled={busy} onClick={() => void start(index, steps, true)}>Try again</button>
+        </div>
+      ) : DEMO_MODE && status === "AWAITING_APPROVAL" && id ? (
+        <div className="iv-flow-approve demo-approve">
+          <span className="demo-badge">Demo mode · simulated reID approval</span>
+          <p><strong>Approve in your reID app.</strong> The request is waiting in your reID app. In the demo, approve or reject it here.</p>
+          <p className="demo-wait"><i aria-hidden="true" />Waiting for your approval…</p>
+          <button type="button" className="iv-button iv-primary iv-full" disabled={busy} onClick={async () => { setBusy(true); await demoApprove(id); setBusy(false); }}>{busy ? "Approving…" : "Approve in reID (demo)"}</button>
+          <button type="button" className="demo-link" onClick={() => { demoReject(id); }}>Reject</button>
         </div>
       ) : status === "AWAITING_APPROVAL" && url ? (
         <div className="iv-flow-approve">
