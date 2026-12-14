@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import { DashboardLanding } from "./DashboardLanding";
+import { InvestSimulator } from "./InvestSimulator";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -529,12 +530,7 @@ export function MultichainHome() {
   return (
     <InvestorShell page="home" title={`Welcome back, ${user.name.split(/\s+/)[0]}`} subtitle="Explore Exclusive Seed">
       <DashboardLanding />
-      <Panel title="Recent activity">
-        <MultichainActivityFeed limit={5} />
-        <Link className="iv-button iv-small" href="/invest/wallet">
-          See all activity
-        </Link>
-      </Panel>
+      <InvestSimulator />
       <ComingSoonRow what="INFRA projects and balances will appear here when INFRA launches." />
     </InvestorShell>
   );

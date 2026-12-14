@@ -15,13 +15,13 @@ import { CartItemCheckout } from "./CartCheckout";
 import { useResource } from "./PlatformProvider";
 import "./ProductSlots.css";
 
-const SLOTS = [
+export const SLOTS = [
   { id: "d940abd9-257c-4776-9bd3-38cf07208476", title: "IDOS", tone: "violet" },
   { id: "ec716296-1b87-4df7-aa87-8e645ceffbee", title: "INFRA Global", tone: "blue" },
 ] as const;
-const CART_KEY = "es_cart_v1";
+export const CART_KEY = "es_cart_v1";
 type Cart = Record<string, number>;
-type Slot = { id: string; title: string; tone: string; price: number | null; total: number | null; available: number; minimum: number; phase: string; image: string | null; headline: string; tagline: string; open: boolean };
+export type Slot = { id: string; title: string; tone: string; price: number | null; total: number | null; available: number; minimum: number; phase: string; image: string | null; headline: string; tagline: string; open: boolean };
 
 const usd = (n: number) => `${n.toLocaleString("en-US", { maximumFractionDigits: 2 })} USDT`;
 const pct = (part: number, total: number | null) => (total ? `${((part / total) * 100).toLocaleString("en-US", { maximumFractionDigits: 3 })}%` : "—");
@@ -29,7 +29,7 @@ function readCart(): Cart { try { const c = JSON.parse(window.localStorage.getIt
 function writeCart(c: Cart) { try { window.localStorage.setItem(CART_KEY, JSON.stringify(c)); } catch { /* storage may be unavailable */ } }
 const checkoutHref = (id: string, qty: number) => `/invest/products/${id}?qty=${qty}#invest`;
 
-function useSlot(def: (typeof SLOTS)[number]): Slot {
+export function useSlot(def: (typeof SLOTS)[number]): Slot {
   const project = useResource<Project>(`projects/${def.id}`, 0);
   const supply = useResource<ProjectSupplyResponse>(`projects/${def.id}/supply`, 60000);
   const [now] = useState(() => Date.now());
