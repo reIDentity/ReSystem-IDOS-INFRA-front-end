@@ -3,8 +3,9 @@ import { useEffect, useState } from "react";
 import { useFeedbackMessage, useActionFeedback } from "../ActionFeedback";
 import { Modal } from "./InvestorUI";
 import { DEMO_MODE } from "@/lib/demo";
-import { demoDeviceApproveNow } from "@/lib/platform/demo-device";
-import { deviceRequest, type DeviceSignIn, type DeviceSignInStatus } from "@/lib/reid/device";
+import { demoDevice, demoDeviceApproveNow } from "@/lib/platform/demo-device";
+import { deviceRequest as realDeviceRequest, type DeviceSignIn, type DeviceSignInStatus } from "@/lib/reid/device";
+const deviceRequest = DEMO_MODE ? demoDevice : realDeviceRequest;
 
 export function ReidDeviceSignIn({ authorization, csrfToken, next, onClose }: { authorization: DeviceSignIn; csrfToken: string; next: string; onClose: () => void }) {
   const [status, setStatus] = useState("pending");

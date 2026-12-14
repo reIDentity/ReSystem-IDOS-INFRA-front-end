@@ -5,8 +5,11 @@ import { ActionFeedbackProvider, useActionError } from "../ActionFeedback";
 import { ReidDeviceSignIn } from "../invest/ReidDeviceSignIn";
 import { CreateReid, type AppDownloads } from "../invest/CreateReid";
 import { Modal } from "../invest/InvestorUI";
-import { deviceRequest, validDeviceSignIn, type DeviceSignIn } from "@/lib/reid/device";
+import { deviceRequest as realDeviceRequest, validDeviceSignIn as realValid, type DeviceSignIn } from "@/lib/reid/device";
+import { demoDevice } from "@/lib/platform/demo-device";
 import { DEMO_MODE } from "@/lib/demo";
+const deviceRequest = DEMO_MODE ? demoDevice : realDeviceRequest;
+const validDeviceSignIn = (value: DeviceSignIn, origin: string) => (DEMO_MODE ? value.status === "pending" && !!value.qrDataUrl : realValid(value, origin));
 import "../../app/invest/investor.css";
 import "../invest/SignIn.css";
 

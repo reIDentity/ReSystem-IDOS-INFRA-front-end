@@ -1,11 +1,8 @@
-import { DEMO_MODE } from "../demo";
-import { demoDevice } from "../platform/demo-device";
 export type DeviceSignIn = { status: "pending"; userCode: string; verificationUrl: string; qrDataUrl: string; interval: number; expiresAt: string };
 export type DeviceSignInStatus = { status: "pending"; interval: number } | { status: "approved" | "denied" | "expired" };
 
 /** Public DTO only. device_code, OAuth tokens and client secrets stay on the API. */
 export async function deviceRequest<T>(method: "GET" | "POST" | "DELETE", path: string, csrfToken?: string): Promise<T> {
-  if (DEMO_MODE) return demoDevice<T>(method, path);
   let response: Response;
   try {
     response = await fetch(`/api/platform/${path}`, { method, credentials: "include", cache: "no-store", redirect: "error",
@@ -32,7 +29,6 @@ export async function deviceRequest<T>(method: "GET" | "POST" | "DELETE", path: 
   catch { throw new Error("We couldn’t verify the sign-in response. Please try again."); }
 }
 export function validDeviceSignIn(value: DeviceSignIn, origin: string): boolean {
-  if (DEMO_MODE) return value.status === "pending" && !!value.qrDataUrl;
   try {
     const url = new URL(value.verificationUrl);
     return value.status === "pending" && /^[A-Z0-9-]{4,32}$/.test(value.userCode) &&
