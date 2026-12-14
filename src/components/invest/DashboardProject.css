@@ -49,3 +49,5 @@
 .iv-checkout-summary .iv-button.iv-primary:disabled { background:#cfe3fb; color:#fff; box-shadow:none; }
 @media (max-width:899px) { .iv-dashboard-project .iv-dashboard-buy { grid-template-columns:1fr; } .iv-checkout-summary { position:static; } }
 @media (max-width:520px) { .iv-dashboard-project .iv-dashboard-buy .iv-pay-options { grid-template-columns:1fr; } }
+.iv-dash-alloc { min-width:0; }
+.iv-dash-alloc > * { margin:0; }

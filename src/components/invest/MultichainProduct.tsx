@@ -151,7 +151,7 @@ export function MultichainProduct({ id }: { id: string }) {
     <InvestorShell page="product" title={p?.title || "Project details"} subtitle="One project, available on several networks. Shares bought on any network come from the same supply.">
       <DataState loading={project.isLoading || supply.isLoading} error={project.error || supply.error} onRetry={() => { void project.mutate(); void supply.mutate(); }} />
       <div className={`iv-product-detail iv-pd-page ${styles.content}`}>
-        <DashboardProjectStory id={id} buy={{ qty: valid ? Number(quantity) : 0, onQty: (n) => setQuantity(String(n)), panel: (
+        <DashboardProjectStory id={id} buy={{ qty: valid ? Number(quantity) : 0, onQty: (n) => setQuantity(String(n)), allocation: <ShareAllocation total={s?.maxFractions} issued={s?.sold} remaining={s?.available} phased view={view} saleLimit={saleLimit} walletLimit={null} asset="USDT" saleOpen={anyOpen} paused={false} noGas={false} phasedLoading={supply.isLoading} selected={allowed ? quantity : undefined} comingSoon={comingSoon} />, panel: (
               <div className="iv-order-summary iv-dashboard-buy">
                 {comingSoon ? null : <>
                 <div className="iv-block-controls">

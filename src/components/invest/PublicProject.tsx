@@ -21,7 +21,7 @@ import styles from "./ProjectPageDesign.module.css";
 
 const readOptions = { shouldRetryOnError: false, refreshInterval: 30000 };
 /** In the dashboard the block calculator drives the real purchase: the quantity is shared and `panel` replaces the sign-in CTA. */
-export type DashboardBuy = { qty: number; onQty: (n: number) => void; panel: ReactNode };
+export type DashboardBuy = { qty: number; onQty: (n: number) => void; panel: ReactNode; allocation?: ReactNode };
 function ProjectPage({ id, initialProject, buy }: { id: string; initialProject?: Project; buy?: DashboardBuy }) {
   const project = useSWR(["public-project", id], () => readPublicProject<Project>(id), { ...readOptions, ...(initialProject ? { fallbackData: initialProject, revalidateOnMount: false } : {}) });
   const p = project.error ? undefined : project.data;
@@ -128,12 +128,11 @@ function BlockCalculator({ id, price, available, totalBlocks, minimum, phase, bu
   const share = totalBlocks && totalBlocks > 0n ? `${(Number((BigInt(qty) * 100000n) / totalBlocks) / 1000).toLocaleString("en-US", { maximumFractionDigits: 3 })}%` : "—";
   const href = `/invest?next=${encodeURIComponent(`/invest/products/${id}?qty=${qty}#invest`)}`;
   return <div className={simple.calc}>
-    <div className={simple.supply} aria-label="Share allocation">
+    {buy?.allocation ? <div className="iv-dash-alloc">{buy.allocation}</div> : <div className={simple.supply} aria-label="Share allocation">
       <div className={simple.supplyHead}><strong>Share allocation</strong><span>{totalBlocks !== null ? `${formatCount(totalBlocks)} blocks · 1 block = 1 share` : ""}</span></div>
       <div className={simple.map} role="img" aria-label={`${sold !== null ? formatCount(sold) : "—"} blocks sold out, ${formatCount(available)} on sale now`}>{Array.from({ length: 20 }, (_, i) => <i key={i} className={i >= 20 - openTiles ? simple.mapOpen : ""} />)}</div>
       <div className={simple.legend}><span><i className={simple.keyTaken} />Sold out · {sold !== null ? formatCount(sold) : "—"}</span><span><i className={simple.keyOpen} />{current} · on sale now · {formatCount(available)}</span><span>Each tile = 5%</span></div>
-      <p className={simple.phaseNow}><strong>{current}</strong> · Open now to whitelisted investors</p>
-    </div>
+      <p className={simple.phaseNow}><strong>{current}</strong> · Open now to whitelisted investors</p></div>}
     <h3 className={simple.pickTitle}>How many blocks?</h3>
     <p className={simple.hint}>1 block = {usd(1)} USDT.{min > 1 ? <b> Minimum {min} blocks ({usd(min)} USDT).</b> : null}</p>
     <div className={simple.picks} role="group" aria-label="Choose number of blocks">

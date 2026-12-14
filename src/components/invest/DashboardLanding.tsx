@@ -15,9 +15,9 @@ export function DashboardLanding() {
       <LandingData>
         <Hero />
         <ProductSlots />
+        <HowItWorks />
         <Compare />
         <Products />
-        <HowItWorks />
       </LandingData>
       <MotionEffects />
     </section>
