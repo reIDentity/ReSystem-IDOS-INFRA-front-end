@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import useSWRInfinite from "swr/infinite";
-import type { MultichainActivityResponse, MultichainPortfolioResponse, MultichainWalletResponse } from "@/lib/platform/api.generated";
+import type { MultichainActivityResponse, MultichainPortfolioResponse, MultichainWalletResponse, ProjectPage } from "@/lib/platform/api.generated";
+import { projectArtworkUrl } from "@/lib/platform/media";
 import { api } from "@/lib/platform/client";
 import { units } from "@/lib/platform/money";
 import { formatShares, totalShares, unitsPerBlockOf } from "@/lib/platform/portal";
@@ -111,6 +112,46 @@ function NetworkCard({ network }: { network: Network }) {
   );
 }
 
+const NET_COIN: Record<string, string> = { "bsc-testnet": "BNB", sepolia: "ETH", "tron-nile": "TRX" };
+function SharesPanel({ holdings, loading, error, onRetry }: { holdings: Holding[]; loading: boolean; error: unknown; onRetry: () => void }) {
+  const projects = useResource<ProjectPage>(holdings.length ? "projects" : null, 0);
+  const art = (id: string) => {
+    const project = projects.data?.items.find((p) => p.id === id);
+    const image = project?.media?.find((m) => m.mimeType.startsWith("image/") && /^[a-zA-Z0-9]{32,120}$/.test(m.cid));
+    return image ? projectArtworkUrl(id, image.cid) : null;
+  };
+  const total = holdings.reduce((sum, h) => sum + h.chains.reduce((s, c) => s + Number(formatShares(c.shares, unitsPerBlockOf(h)).replace(/,/g, "")) || 0, 0), 0);
+  return (
+    <Panel className="iv-shares-panel" title="Your shares" subtitle="Shares you hold in each project">
+      <DataState loading={loading} error={error} empty={!loading && !error && holdings.length === 0} onRetry={onRetry}>
+        You don’t hold any shares yet. <Link href="/invest/home">See projects</Link>
+      </DataState>
+      {holdings.length ? (
+        <>
+          <div className="iv-shares-total"><strong>{total.toLocaleString("en-US")}</strong><span>shares in {holdings.length} {holdings.length === 1 ? "project" : "projects"}</span></div>
+          <ul className="iv-shares-list">
+            {holdings.flatMap((h) =>
+              h.chains.map((c) => {
+                const src = art(h.projectId);
+                const count = formatShares(c.shares, unitsPerBlockOf(h));
+                return (
+                  <li key={`${h.projectId}-${c.chainId}`}>
+                    <Link href={`/invest/products/${h.projectId}`} className="iv-share-card">
+                      <span className="iv-share-thumb">{src ? <Image src={src} alt="" width={112} height={112} unoptimized /> : <span>{h.title.slice(0, 2).toUpperCase()}</span>}</span>
+                      <span className="iv-share-info"><strong>{h.title}</strong><small><TokenLogo symbol={NET_COIN[c.network] ?? "?"} />{networkName(c.network)}</small></span>
+                      <span className="iv-share-count"><b>{count}</b><small>{count === "1" ? "share" : "shares"}</small></span>
+                    </Link>
+                  </li>
+                );
+              }),
+            )}
+          </ul>
+        </>
+      ) : null}
+    </Panel>
+  );
+}
+
 export function MultichainWallet() {
   const wallet = useWallet();
   const portfolio = useResource<MultichainPortfolioResponse>("multichain/portfolio", 30000);
@@ -125,38 +166,10 @@ export function MultichainWallet() {
           <ComingSoonRow what="INFRA wallet balances will appear here when INFRA launches." />
         </>
       ) : null}
-      <Panel title="Your shares" subtitle="Shares you hold in each project, by network">
-        <DataState loading={portfolio.isLoading} error={portfolio.error} empty={!portfolio.isLoading && !portfolio.error && holdings.length === 0} onRetry={() => void portfolio.mutate()}>
-          You don’t hold any shares yet. <Link href="/invest/explore">Explore projects</Link>
-        </DataState>
-        {holdings.length ? (
-          <div className="iv-table-scroll">
-            <table className="iv-mcw-table">
-              <thead>
-                <tr>
-                  <th>Project</th>
-                  <th>Network</th>
-                  <th>Shares</th>
-                </tr>
-              </thead>
-              <tbody>
-                {holdings.flatMap((h) =>
-                  h.chains.map((c) => (
-                    <tr key={`${h.projectId}-${c.chainId}`}>
-                      <td>
-                        <Link href={`/invest/products/${h.projectId}`}>{h.title}</Link>
-                      </td>
-                      <td>{networkName(c.network)}</td>
-                      <td>{formatShares(c.shares, unitsPerBlockOf(h))}</td>
-                    </tr>
-                  )),
-                )}
-              </tbody>
-            </table>
-          </div>
-        ) : null}
-      </Panel>
-      <ActivityPanel />
+      <div className="iv-wallet-split">
+        <SharesPanel holdings={holdings} loading={portfolio.isLoading} error={portfolio.error} onRetry={() => void portfolio.mutate()} />
+        <div><ActivityPanel /></div>
+      </div>
     </InvestorShell>
   );
 }
@@ -374,26 +387,22 @@ export function MultichainEarnings() {
 
 function ActivityRow({ item }: { item: Activity }) {
   const value = item.amountAtomic && item.decimals !== null && item.symbol ? amount(item.amountAtomic, item.decimals, item.symbol) : null;
+  const shares = item.quantity ? formatShares(item.quantity, unitsPerBlockOf(item)) : null;
+  const sign = item.type === "CLAIM" ? "+" : item.type === "BUY" ? "−" : "";
   return (
     <li className="iv-mcw-activity-row">
-      <div>
-        <strong>{TYPES[item.type] ?? item.type}</strong>
-        <span className="iv-muted">
-          {item.projectTitle ?? "Project"} · {networkName(item.network)}
+      <span className={`iv-act-icon iv-act-${item.type.toLowerCase()}`}>{item.symbol ? <TokenLogo symbol={item.symbol} /> : <span aria-hidden="true">⇄</span>}</span>
+      <div className="iv-act-main">
+        <strong>{TYPES[item.type] ?? item.type}{shares ? <em> · {shares} {shares === "1" ? "share" : "shares"}</em> : null}</strong>
+        <span className="iv-muted">{item.projectTitle ?? "Project"} · {networkName(item.network)}</span>
+      </div>
+      <div className="iv-act-side">
+        {value ? <span className={`iv-mcw-amount ${sign === "+" ? "is-in" : sign ? "is-out" : ""}`}>{sign}{value}</span> : null}
+        <span className="iv-act-meta">
+          {item.status !== "confirmed" ? <Tag tone={STATUS_TONE[item.status] ?? "neutral"}>{item.status === "pending" ? "Pending" : "Failed"}</Tag> : <i className="iv-act-ok" title="Confirmed">✓</i>}
+          <time dateTime={item.at}>{new Date(item.at).toLocaleDateString([], { day: "numeric", month: "short" })}, {new Date(item.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time>
+          {item.explorerUrl ? <a href={item.explorerUrl} target="_blank" rel="noopener noreferrer" aria-label="View on explorer">↗</a> : null}
         </span>
-      </div>
-      <div>
-        {item.quantity ? <span>{formatShares(item.quantity, unitsPerBlockOf(item))} {formatShares(item.quantity, unitsPerBlockOf(item)) === "1" ? "share" : "shares"}</span> : null}
-        {value ? <span className={`iv-mcw-amount ${item.type === "CLAIM" ? "is-in" : item.type === "BUY" ? "is-out" : ""}`}><TokenLogo symbol={item.symbol!} />{item.type === "CLAIM" ? "+" : item.type === "BUY" ? "−" : ""}{value}</span> : null}
-      </div>
-      <div>
-        <Tag tone={STATUS_TONE[item.status] ?? "neutral"}>{item.status === "confirmed" ? "Confirmed" : item.status === "pending" ? "Pending" : "Failed"}</Tag>
-        <time dateTime={item.at}>{new Date(item.at).toLocaleString()}</time>
-        {item.explorerUrl ? (
-          <a href={item.explorerUrl} target="_blank" rel="noopener noreferrer">
-            View ↗
-          </a>
-        ) : null}
       </div>
     </li>
   );

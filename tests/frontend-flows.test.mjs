@@ -262,7 +262,7 @@ test('multichain wallet shows a total balance with a USD/USDT switch, a wallet b
   assert.equal(view.getAllByText('Unavailable').length, 1);
   assert.ok(view.getByText(/Could not read right now/));
   assert.ok(view.getByText(/INFRA wallet balances will appear here/));
-  assert.equal(view.container.querySelectorAll('tbody tr').length, 2);
+  assert.equal(view.container.querySelectorAll('.iv-share-card').length, 2);
   assert.ok(view.getAllByRole('link', { name: 'Deposit' }).some(link => link.getAttribute('href') === '/invest/deposit?network=tron-nile'));
 });
 
