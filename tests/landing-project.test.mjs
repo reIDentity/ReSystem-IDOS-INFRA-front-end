@@ -28,6 +28,16 @@ test('published multichain records need no INFRA publication identity, but INFRA
   assert.equal(landingProjectStats(multichain, null, null, Date.now()).sold, '—');
 });
 
+test('a multichain card shows the expected yearly return staff entered, as an estimate', () => {
+  const stats = (low, high) => landingProjectStats({ ...project(), deploymentMode: 'MULTICHAIN', contractAddress: null, publicationBlock: null, publicationTxHash: null, indicativeYieldBps: low, indicativeYieldMaxBps: high }, null, null, Date.now());
+  assert.equal(stats(1000, 3000).yieldPace, '10–30%');
+  assert.match(stats(1000, 3000).yieldTitle, /estimate, not guaranteed/);
+  assert.equal(stats(1250, null).yieldPace, '12.5%');
+  for (const [low, high] of [[null, null], [undefined, undefined], [300001000, undefined], [3000, 1000], [null, 3000]]) assert.equal(stats(low, high).yieldPace, '—');
+  // An INFRA card still needs its confirmed on-chain figure.
+  assert.equal(landingProjectStats({ ...project(), indicativeYieldBps: 1000 }, null, null).yieldPace, '—');
+});
+
 test('the landing loader reads public supply and revenue for multichain projects and derives card stats from them', async () => {
   const { loadLanding } = clientRenderer().load('src/lib/platform/landing-data.ts');
   const multichain = { ...project(), deploymentMode: 'MULTICHAIN', contractAddress: null, publicationBlock: null, publicationTxHash: null };

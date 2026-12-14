@@ -7,7 +7,7 @@ import React from 'react';
 import { clientRenderer } from './client-renderer.mjs';
 import { proxyConfig, proxyPlatform } from '../src/lib/platform/proxy.ts';
 import { businessOpportunityTarget, parseReferralCode, readReferralCookie, referralCookie, referralFromUrl, REF_COOKIE, REF_MAX_AGE } from '../src/lib/referral-link.ts';
-import { formatShares, lowestQuantity, meetsMinimum, minimumBlocks, purchaseNotice, totalShares, unitsPerBlockOf, KYC_NOTICE, HNI_NOTICE, COMING_SOON_NOTICE } from '../src/lib/platform/portal.ts';
+import { indicativeYieldLabel, formatShares, lowestQuantity, meetsMinimum, minimumBlocks, purchaseNotice, totalShares, unitsPerBlockOf, KYC_NOTICE, HNI_NOTICE, COMING_SOON_NOTICE } from '../src/lib/platform/portal.ts';
 import { investmentPortalEnabled } from '../src/lib/platform/features.ts';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https://investor.example.invalid' });
@@ -162,6 +162,18 @@ test('the minimum mirrors the backend: at least minBlocks, or exactly the rest w
   assert.equal(lowestQuantity(4, 2n), 2n);
   assert.equal(lowestQuantity(4, 0n), 4n);
   assert.equal(lowestQuantity(4, null), 4n);
+});
+
+test('an expected yearly return reads as a range, one figure or not set', () => {
+  const label = (low, high, deploymentMode = 'MULTICHAIN') => indicativeYieldLabel({ deploymentMode, indicativeYieldBps: low, indicativeYieldMaxBps: high });
+  assert.equal(label(1000, 3000), '10–30%');
+  assert.equal(label(1250, 4050), '12.5–40.5%');
+  assert.equal(label(0, 500), '0–5%');
+  assert.equal(label(1200, null), '12%');
+  assert.equal(label(1200), '12%');
+  for (const [low, high] of [[null, null], [undefined, undefined], [null, 3000], [3000, 1000], [-1, 100], [10.5, 100], [1000, 10001], [300001000, undefined]]) assert.equal(label(low, high), null);
+  assert.equal(label(1000000, null, 'INFRA'), '10,000%');
+  assert.equal(indicativeYieldLabel(null), null);
 });
 
 test('eligibility notices follow the backend refusal order', () => {

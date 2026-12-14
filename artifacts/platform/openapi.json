@@ -10268,8 +10268,35 @@
         "parameters": [
           {
             "name": "cursor",
-            "required": true,
+            "required": false,
             "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "actorId",
+            "required": false,
+            "in": "query",
+            "description": "Only entries made by this staff or investor account",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "subjectId",
+            "required": false,
+            "in": "query",
+            "description": "Only entries about this entity (project, order, claim, ...)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entity",
+            "required": false,
+            "in": "query",
+            "description": "Only entries of this entity type: the action prefix, e.g. project, investor, order, referral, multichain",
             "schema": {
               "type": "string"
             }
@@ -21150,6 +21177,285 @@
         ]
       }
     },
+    "/v1/admin/projects/{id}/multichain/supply": {
+      "get": {
+        "operationId": "MultichainAdminController_supplyStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnchainSupplyStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Multichain admin"
+        ]
+      }
+    },
+    "/v1/admin/projects/{id}/multichain/supply-intents": {
+      "post": {
+        "operationId": "MultichainAdminController_supplyIntents",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /v1/auth/session; configured Origin must also be forwarded"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MultichainIntentList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Multichain admin"
+        ]
+      }
+    },
     "/v1/admin/projects/{id}/multichain/delist": {
       "post": {
         "operationId": "MultichainAdminController_delist",
@@ -23244,6 +23550,201 @@
         ]
       }
     },
+    "/v1/admin/orders": {
+      "get": {
+        "operationId": "AdminPortalController_orders",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "PENDING",
+                "CONFIRMED",
+                "CANCELLED",
+                "REFUNDED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "projectId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "chainId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                97,
+                11155111,
+                3448148188
+              ],
+              "type": "number"
+            }
+          },
+          {
+            "name": "tier",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "PRIVATE",
+                "VIP",
+                "PRESALE",
+                "SEED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "referralCode",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AdminPortal"
+        ]
+      }
+    },
     "/v1/admin/orders/{id}/refund": {
       "post": {
         "operationId": "AdminPortalController_refund",
@@ -23399,23 +23900,30 @@
         "parameters": [
           {
             "name": "status",
-            "required": true,
+            "required": false,
             "in": "query",
             "schema": {
+              "enum": [
+                "PENDING_CHOICE",
+                "APPROVED",
+                "PAID",
+                "CANCELLED"
+              ],
               "type": "string"
             }
           },
           {
             "name": "earnerId",
-            "required": true,
+            "required": false,
             "in": "query",
+            "description": "One referrer's ledger (the investor detail links here)",
             "schema": {
               "type": "string"
             }
           },
           {
             "name": "projectId",
-            "required": true,
+            "required": false,
             "in": "query",
             "schema": {
               "type": "string"
@@ -23423,7 +23931,7 @@
           },
           {
             "name": "cursor",
-            "required": true,
+            "required": false,
             "in": "query",
             "schema": {
               "type": "string"
@@ -24129,6 +24637,1377 @@
         },
         "tags": [
           "AdminPortal"
+        ]
+      }
+    },
+    "/v1/admin/referral/share-payouts": {
+      "post": {
+        "operationId": "SharePayoutsController_create",
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /v1/auth/session; configured Origin must also be forwarded"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SharePayoutBatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharePayoutBatchCreated"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "SharePayouts"
+        ]
+      },
+      "get": {
+        "operationId": "SharePayoutsController_list",
+        "parameters": [
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharePayoutBatchPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "SharePayouts"
+        ]
+      }
+    },
+    "/v1/admin/referral/share-payouts/{id}": {
+      "get": {
+        "operationId": "SharePayoutsController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharePayoutBatch"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "SharePayouts"
+        ]
+      }
+    },
+    "/v1/admin/referral/share-payouts/{id}/approve": {
+      "post": {
+        "operationId": "SharePayoutsController_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /v1/auth/session; configured Origin must also be forwarded"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharePayoutBatch"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "SharePayouts"
+        ]
+      }
+    },
+    "/v1/admin/referral/share-payouts/{id}/cancel": {
+      "post": {
+        "operationId": "SharePayoutsController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /v1/auth/session; configured Origin must also be forwarded"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharePayoutBatch"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "SharePayouts"
+        ]
+      }
+    },
+    "/v1/admin/referral/share-payouts/{id}/execute": {
+      "post": {
+        "operationId": "SharePayoutsController_execute",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /v1/auth/session; configured Origin must also be forwarded"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharePayoutExecution"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "SharePayouts"
+        ]
+      }
+    },
+    "/v1/admin/referral/share-payouts/{id}/intents/approve": {
+      "post": {
+        "operationId": "SharePayoutsController_approveIntents",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /v1/auth/session; configured Origin must also be forwarded"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MultichainApprovalDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MultichainApprovalResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "SharePayouts"
+        ]
+      }
+    },
+    "/v1/admin/projects/{id}/referral-reserve": {
+      "get": {
+        "operationId": "ReferralOperationsController_reserve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "chainId",
+            "required": false,
+            "in": "query",
+            "description": "Only this chain's ledger entries (97, 11155111 or 3448148188)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferralReserveDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ReferralOperations"
+        ]
+      }
+    },
+    "/v1/admin/referral/reserves": {
+      "get": {
+        "operationId": "ReferralOperationsController_reserves",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferralReserveSummaryPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ReferralOperations"
+        ]
+      }
+    },
+    "/v1/admin/referral/operations": {
+      "get": {
+        "operationId": "ReferralOperationsController_queue",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferralOperations"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Validated, permission, conflict, throttling or dependency error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ReferralOperations"
         ]
       }
     }
@@ -25018,6 +26897,20 @@
           },
           "referralTier2CashBps": {
             "type": "number"
+          },
+          "indicativeYieldBps": {
+            "type": "object",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 10000,
+            "description": "Estimated yearly return in basis points (1200 = 12%), shown to investors as an indicative yield; null hides it. With indicativeYieldMaxBps it is the lower end of a range. Multichain projects only: INFRA projects publish theirs on-chain with SET_YIELD"
+          },
+          "indicativeYieldMaxBps": {
+            "type": "object",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 10000,
+            "description": "Upper end of the yield range. Send it together with indicativeYieldBps; leave it out or null for a single figure"
           }
         }
       },
@@ -25079,6 +26972,18 @@
         "required": [
           "totp"
         ]
+      },
+      "SharePayoutBatchDto": {
+        "type": "object",
+        "properties": {
+          "commissionIds": {
+            "description": "Commissions to include; defaults to every eligible one (up to 100)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
       },
       "JsonValue": {
         "oneOf": [
@@ -27546,12 +29451,88 @@
             "type": "string",
             "pattern": "^(0|[1-9][0-9]*)$",
             "description": "Exact integer base units; never convert to a JavaScript number"
+          },
+          "commissionUsdtMicros": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Chosen commission (cash plus shares value) the requester earned from this person"
+          },
+          "pendingChoiceUsdtMicros": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Commission not chosen yet, worth up to this much"
+          },
+          "commissions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "projectId": {
+                  "type": "string"
+                },
+                "projectTitle": {
+                  "type": "string"
+                },
+                "level": {
+                  "type": "integer",
+                  "enum": [
+                    1,
+                    2
+                  ]
+                },
+                "commissionUsdtMicros": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]*)$",
+                  "description": "Exact integer base units; never convert to a JavaScript number"
+                },
+                "cashUsdtMicros": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]*)$",
+                  "description": "Exact integer base units; never convert to a JavaScript number"
+                },
+                "sharesValueUsdtMicros": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]*)$",
+                  "description": "Exact integer base units; never convert to a JavaScript number"
+                },
+                "shareUnits": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]*)$",
+                  "description": "Units of 1/100 block chosen as shares"
+                },
+                "paidShareUnits": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]*)$",
+                  "description": "Share units already issued"
+                },
+                "pendingChoiceUsdtMicros": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]*)$",
+                  "description": "Exact integer base units; never convert to a JavaScript number"
+                }
+              },
+              "required": [
+                "projectId",
+                "projectTitle",
+                "level",
+                "commissionUsdtMicros",
+                "cashUsdtMicros",
+                "sharesValueUsdtMicros",
+                "shareUnits",
+                "paidShareUnits",
+                "pendingChoiceUsdtMicros"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
           "name",
           "joinedAt",
-          "referredValueUsdtMicros"
+          "referredValueUsdtMicros",
+          "commissionUsdtMicros",
+          "pendingChoiceUsdtMicros",
+          "commissions"
         ],
         "additionalProperties": false
       },
@@ -27702,6 +29683,11 @@
             ],
             "nullable": true
           },
+          "cashClaimRejectionReason": {
+            "type": "string",
+            "description": "Why the cash claim was rejected, only while cashClaimStatus is REJECTED: the reason staff gave, or \"Order refunded\" when a refund rejected it",
+            "nullable": true
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -27729,6 +29715,7 @@
           "paidAt",
           "cancelledAt",
           "cashClaimStatus",
+          "cashClaimRejectionReason",
           "createdAt"
         ],
         "additionalProperties": false
@@ -27864,6 +29851,11 @@
             ],
             "nullable": true
           },
+          "cashClaimRejectionReason": {
+            "type": "string",
+            "description": "Why the cash claim was rejected, only while cashClaimStatus is REJECTED: the reason staff gave, or \"Order refunded\" when a refund rejected it",
+            "nullable": true
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -27902,6 +29894,7 @@
           "paidAt",
           "cancelledAt",
           "cashClaimStatus",
+          "cashClaimRejectionReason",
           "createdAt",
           "earnerId",
           "earnerName",
@@ -28115,6 +30108,22 @@
           },
           "referralTier2CashBps": {
             "type": "integer"
+          },
+          "indicativeYieldBps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "nullable": true
+          },
+          "indicativeYieldMaxBps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "nullable": true
+          },
+          "onchainSync": {
+            "$ref": "#/components/schemas/SupplySyncResult",
+            "nullable": true
           }
         },
         "required": [
@@ -28126,7 +30135,172 @@
           "referralDirectSharesBps",
           "referralDirectCashBps",
           "referralTier2SharesBps",
-          "referralTier2CashBps"
+          "referralTier2CashBps",
+          "indicativeYieldBps",
+          "indicativeYieldMaxBps",
+          "onchainSync"
+        ],
+        "additionalProperties": false
+      },
+      "OnchainSupplyChain": {
+        "type": "object",
+        "properties": {
+          "chainId": {
+            "type": "integer"
+          },
+          "network": {
+            "type": "string",
+            "nullable": true
+          },
+          "contract": {
+            "type": "string"
+          },
+          "readable": {
+            "type": "boolean",
+            "description": "False when the network is not enabled or did not answer"
+          },
+          "onchain": {
+            "type": "object",
+            "properties": {
+              "maxFractions": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$",
+                "description": "Exact integer base units; never convert to a JavaScript number"
+              },
+              "chainCap": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$",
+                "description": "Whole blocks for sale here"
+              },
+              "soldBlocks": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$",
+                "description": "Exact integer base units; never convert to a JavaScript number"
+              },
+              "referralReserveUnits": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$",
+                "description": "Units of 1/100 block"
+              },
+              "referralIssuedUnits": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$",
+                "description": "Units of 1/100 block"
+              },
+              "referralRemainingUnits": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$",
+                "description": "Units of 1/100 block"
+              }
+            },
+            "required": [
+              "maxFractions",
+              "chainCap",
+              "soldBlocks",
+              "referralReserveUnits",
+              "referralIssuedUnits",
+              "referralRemainingUnits"
+            ],
+            "additionalProperties": false,
+            "nullable": true
+          },
+          "chainCapDrift": {
+            "type": "boolean"
+          },
+          "referralReserveDrift": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "chainId",
+          "network",
+          "contract",
+          "readable",
+          "onchain",
+          "chainCapDrift",
+          "referralReserveDrift"
+        ],
+        "additionalProperties": false
+      },
+      "OnchainSupplyStatus": {
+        "type": "object",
+        "properties": {
+          "checked": {
+            "type": "boolean",
+            "description": "True for published V5 multichain projects with a deployed contract"
+          },
+          "drift": {
+            "type": "boolean",
+            "description": "A contract differs from the database, or a network could not be read"
+          },
+          "mismatch": {
+            "type": "boolean",
+            "description": "A readable contract differs from the database, or the database values no longer fit V5"
+          },
+          "unreadable": {
+            "type": "boolean",
+            "description": "At least one deployed network could not be read"
+          },
+          "targetChainCap": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Exact integer base units; never convert to a JavaScript number",
+            "nullable": true
+          },
+          "targetReferralReserveUnits": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Units of 1/100 block",
+            "nullable": true
+          },
+          "chains": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OnchainSupplyChain"
+            }
+          }
+        },
+        "required": [
+          "checked",
+          "drift",
+          "mismatch",
+          "unreadable",
+          "targetChainCap",
+          "targetReferralReserveUnits",
+          "chains"
+        ],
+        "additionalProperties": false
+      },
+      "SupplySyncResult": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "IN_SYNC",
+              "PREPARED",
+              "ACTION_REQUIRED"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "intents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransactionResponse"
+            }
+          },
+          "supply": {
+            "$ref": "#/components/schemas/OnchainSupplyStatus"
+          }
+        },
+        "required": [
+          "state",
+          "message",
+          "intents",
+          "supply"
         ],
         "additionalProperties": false
       },
@@ -28290,6 +30464,59 @@
               ],
               "additionalProperties": false
             }
+          },
+          "commissions": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer"
+              },
+              "pendingChoice": {
+                "type": "integer"
+              },
+              "approved": {
+                "type": "integer"
+              },
+              "paid": {
+                "type": "integer"
+              },
+              "cancelled": {
+                "type": "integer"
+              },
+              "chosenUsdtMicros": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$",
+                "description": "Exact integer base units; never convert to a JavaScript number"
+              },
+              "paidCashUsdtMicros": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$",
+                "description": "Exact integer base units; never convert to a JavaScript number"
+              },
+              "paidShareUnits": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$",
+                "description": "Exact integer base units; never convert to a JavaScript number"
+              },
+              "ledgerPath": {
+                "type": "string",
+                "description": "GET route of this investor’s commission ledger (filtered by earnerId)"
+              }
+            },
+            "required": [
+              "total",
+              "pendingChoice",
+              "approved",
+              "paid",
+              "cancelled",
+              "chosenUsdtMicros",
+              "paidCashUsdtMicros",
+              "paidShareUnits",
+              "ledgerPath"
+            ],
+            "additionalProperties": false,
+            "nullable": true,
+            "description": "Null unless the staff account also holds finance.read"
           }
         },
         "required": [
@@ -28311,7 +30538,8 @@
           "referralCount",
           "orderCount",
           "direct",
-          "tier2"
+          "tier2",
+          "commissions"
         ],
         "additionalProperties": false
       },
@@ -28367,6 +30595,1326 @@
           "status",
           "cancelled",
           "needsReview"
+        ],
+        "additionalProperties": false
+      },
+      "AdminOrder": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "investorName": {
+            "type": "string",
+            "nullable": true
+          },
+          "investorUsername": {
+            "type": "string",
+            "nullable": true
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "projectTitle": {
+            "type": "string"
+          },
+          "tier": {
+            "type": "string",
+            "nullable": true
+          },
+          "chainId": {
+            "type": "integer"
+          },
+          "blocks": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Exact integer base units; never convert to a JavaScript number"
+          },
+          "unitPriceUsdtMicros": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Exact integer base units; never convert to a JavaScript number"
+          },
+          "amountUsdtMicros": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Exact integer base units; never convert to a JavaScript number"
+          },
+          "asset": {
+            "type": "string",
+            "enum": [
+              "NATIVE",
+              "USDT"
+            ]
+          },
+          "paymentMethod": {
+            "type": "string",
+            "enum": [
+              "CRYPTO"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "CANCELLED",
+              "REFUNDED"
+            ]
+          },
+          "referralCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "referrerId": {
+            "type": "string",
+            "nullable": true
+          },
+          "referrerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "referrerUsername": {
+            "type": "string",
+            "nullable": true
+          },
+          "commissionCount": {
+            "type": "integer"
+          },
+          "intentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "confirmedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "cancelledAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "cancelReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "investorName",
+          "investorUsername",
+          "projectId",
+          "projectTitle",
+          "tier",
+          "chainId",
+          "blocks",
+          "unitPriceUsdtMicros",
+          "amountUsdtMicros",
+          "asset",
+          "paymentMethod",
+          "status",
+          "referralCode",
+          "referrerId",
+          "referrerName",
+          "referrerUsername",
+          "commissionCount",
+          "intentId",
+          "confirmedAt",
+          "cancelledAt",
+          "cancelReason",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "AdminOrderPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminOrder"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "SharePayoutBatchSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "APPROVED",
+              "EXECUTING",
+              "COMPLETED",
+              "PARTIAL",
+              "CANCELLED"
+            ]
+          },
+          "preparedById": {
+            "type": "string"
+          },
+          "approvedById": {
+            "type": "string",
+            "nullable": true
+          },
+          "approvedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "payoutCount": {
+            "type": "integer"
+          },
+          "totalUnits": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Units of 1/100 block"
+          },
+          "pending": {
+            "type": "integer"
+          },
+          "submitted": {
+            "type": "integer"
+          },
+          "confirmed": {
+            "type": "integer"
+          },
+          "failed": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "preparedById",
+          "approvedById",
+          "approvedAt",
+          "payoutCount",
+          "totalUnits",
+          "pending",
+          "submitted",
+          "confirmed",
+          "failed",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "SharePayoutBatchPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SharePayoutBatchSummary"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "SharePayout": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "commissionId": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "earnerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "earnerUsername": {
+            "type": "string",
+            "nullable": true
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "projectTitle": {
+            "type": "string"
+          },
+          "chainId": {
+            "type": "integer",
+            "enum": [
+              97,
+              11155111,
+              3448148188
+            ]
+          },
+          "recipient": {
+            "type": "string"
+          },
+          "units": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Exact integer base units; never convert to a JavaScript number"
+          },
+          "issueReference": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "SUBMITTED",
+              "CONFIRMED",
+              "FAILED"
+            ]
+          },
+          "intentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "intentStatus": {
+            "type": "string",
+            "nullable": true
+          },
+          "txHash": {
+            "type": "string",
+            "nullable": true
+          },
+          "explorerUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "errorCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "commissionId",
+          "userId",
+          "earnerName",
+          "earnerUsername",
+          "projectId",
+          "projectTitle",
+          "chainId",
+          "recipient",
+          "units",
+          "issueReference",
+          "status",
+          "intentId",
+          "intentStatus",
+          "txHash",
+          "explorerUrl",
+          "errorCode",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "SharePayoutBatch": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "APPROVED",
+              "EXECUTING",
+              "COMPLETED",
+              "PARTIAL",
+              "CANCELLED"
+            ]
+          },
+          "preparedById": {
+            "type": "string"
+          },
+          "approvedById": {
+            "type": "string",
+            "nullable": true
+          },
+          "approvedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "payoutCount": {
+            "type": "integer"
+          },
+          "totalUnits": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Units of 1/100 block"
+          },
+          "pending": {
+            "type": "integer"
+          },
+          "submitted": {
+            "type": "integer"
+          },
+          "confirmed": {
+            "type": "integer"
+          },
+          "failed": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "payouts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SharePayout"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "preparedById",
+          "approvedById",
+          "approvedAt",
+          "payoutCount",
+          "totalUnits",
+          "pending",
+          "submitted",
+          "confirmed",
+          "failed",
+          "createdAt",
+          "updatedAt",
+          "payouts"
+        ],
+        "additionalProperties": false
+      },
+      "SharePayoutBatchCreated": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "APPROVED",
+              "EXECUTING",
+              "COMPLETED",
+              "PARTIAL",
+              "CANCELLED"
+            ]
+          },
+          "preparedById": {
+            "type": "string"
+          },
+          "approvedById": {
+            "type": "string",
+            "nullable": true
+          },
+          "approvedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "payoutCount": {
+            "type": "integer"
+          },
+          "totalUnits": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Units of 1/100 block"
+          },
+          "pending": {
+            "type": "integer"
+          },
+          "submitted": {
+            "type": "integer"
+          },
+          "confirmed": {
+            "type": "integer"
+          },
+          "failed": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "payouts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SharePayout"
+            }
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "commissionId": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "commissionId",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "preparedById",
+          "approvedById",
+          "approvedAt",
+          "payoutCount",
+          "totalUnits",
+          "pending",
+          "submitted",
+          "confirmed",
+          "failed",
+          "createdAt",
+          "updatedAt",
+          "payouts",
+          "skipped"
+        ],
+        "additionalProperties": false
+      },
+      "SharePayoutExecution": {
+        "type": "object",
+        "properties": {
+          "batch": {
+            "$ref": "#/components/schemas/SharePayoutBatch"
+          },
+          "intents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransactionResponse"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "payoutId": {
+                  "type": "string"
+                },
+                "error": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "payoutId",
+                "error"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "batch",
+          "intents",
+          "errors"
+        ],
+        "additionalProperties": false
+      },
+      "ReferralReserveSummary": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string"
+          },
+          "projectTitle": {
+            "type": "string"
+          },
+          "projectStatus": {
+            "type": "string"
+          },
+          "reserveUnits": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Units of 1/100 block"
+          },
+          "reserveBlocks": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,2})?$",
+            "description": "Exact blocks (units / 100), up to two decimals"
+          },
+          "issuedUnits": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Units of 1/100 block"
+          },
+          "issuedBlocks": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,2})?$",
+            "description": "Exact blocks (units / 100), up to two decimals"
+          },
+          "heldUnits": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Units held by open payouts (PENDING, SUBMITTED, and FAILED unless COMMISSION_NOT_PAYABLE)"
+          },
+          "heldBlocks": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,2})?$",
+            "description": "Exact blocks (units / 100), up to two decimals"
+          },
+          "heldPayoutCount": {
+            "type": "integer"
+          },
+          "remainingUnits": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Reserve minus issued and held, never below 0"
+          },
+          "remainingBlocks": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,2})?$",
+            "description": "Exact blocks (units / 100), up to two decimals"
+          },
+          "overcommittedUnits": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Issued plus held beyond the reserve (after it was lowered)"
+          },
+          "remainingBps": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Remaining as basis points of the reserve; null with no reserve"
+          },
+          "low": {
+            "type": "boolean",
+            "description": "Remaining is below REFERRAL_RESERVE_LOW_BPS, or overcommitted"
+          }
+        },
+        "required": [
+          "projectId",
+          "projectTitle",
+          "projectStatus",
+          "reserveUnits",
+          "reserveBlocks",
+          "issuedUnits",
+          "issuedBlocks",
+          "heldUnits",
+          "heldBlocks",
+          "heldPayoutCount",
+          "remainingUnits",
+          "remainingBlocks",
+          "overcommittedUnits",
+          "remainingBps",
+          "low"
+        ],
+        "additionalProperties": false
+      },
+      "ReferralReserveSummaryPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferralReserveSummary"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "ReferralReserveChain": {
+        "type": "object",
+        "properties": {
+          "chainId": {
+            "type": "integer"
+          },
+          "issuedUnits": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Units of 1/100 block"
+          },
+          "heldUnits": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Units of 1/100 block"
+          },
+          "ledgerBalanceUnits": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Units of 1/100 block",
+            "nullable": true
+          }
+        },
+        "required": [
+          "chainId",
+          "issuedUnits",
+          "heldUnits",
+          "ledgerBalanceUnits"
+        ],
+        "additionalProperties": false
+      },
+      "ReferralReserveLedgerEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "chainId": {
+            "type": "integer"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "RESERVE_SET",
+              "ISSUED",
+              "ADJUSTED"
+            ],
+            "description": "RESERVE_SET opens a chain ledger or follows a confirmed on-chain reserve change; ISSUED is a payout; ADJUSTED tops the balance up when the chain issued more than the ledger held"
+          },
+          "changeUnits": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$",
+            "description": "Signed units of 1/100 block; issues are negative"
+          },
+          "balanceAfterUnits": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Units of 1/100 block"
+          },
+          "commissionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "earnerId": {
+            "type": "string",
+            "nullable": true
+          },
+          "earnerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "earnerUsername": {
+            "type": "string",
+            "nullable": true
+          },
+          "payoutId": {
+            "type": "string",
+            "nullable": true
+          },
+          "txHash": {
+            "type": "string",
+            "nullable": true
+          },
+          "actorId": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "chainId",
+          "reason",
+          "changeUnits",
+          "balanceAfterUnits",
+          "commissionId",
+          "earnerId",
+          "earnerName",
+          "earnerUsername",
+          "payoutId",
+          "txHash",
+          "actorId",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "ReferralReserveDetail": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string"
+          },
+          "projectTitle": {
+            "type": "string"
+          },
+          "projectStatus": {
+            "type": "string"
+          },
+          "reserveUnits": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Units of 1/100 block"
+          },
+          "reserveBlocks": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,2})?$",
+            "description": "Exact blocks (units / 100), up to two decimals"
+          },
+          "issuedUnits": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Units of 1/100 block"
+          },
+          "issuedBlocks": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,2})?$",
+            "description": "Exact blocks (units / 100), up to two decimals"
+          },
+          "heldUnits": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Units held by open payouts (PENDING, SUBMITTED, and FAILED unless COMMISSION_NOT_PAYABLE)"
+          },
+          "heldBlocks": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,2})?$",
+            "description": "Exact blocks (units / 100), up to two decimals"
+          },
+          "heldPayoutCount": {
+            "type": "integer"
+          },
+          "remainingUnits": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Reserve minus issued and held, never below 0"
+          },
+          "remainingBlocks": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,2})?$",
+            "description": "Exact blocks (units / 100), up to two decimals"
+          },
+          "overcommittedUnits": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Issued plus held beyond the reserve (after it was lowered)"
+          },
+          "remainingBps": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Remaining as basis points of the reserve; null with no reserve"
+          },
+          "low": {
+            "type": "boolean",
+            "description": "Remaining is below REFERRAL_RESERVE_LOW_BPS, or overcommitted"
+          },
+          "reserveLowBps": {
+            "type": "integer"
+          },
+          "chains": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferralReserveChain"
+            }
+          },
+          "onchain": {
+            "$ref": "#/components/schemas/OnchainSupplyStatus"
+          },
+          "ledger": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ReferralReserveLedgerEntry"
+                }
+              },
+              "nextCursor": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "items",
+              "nextCursor"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "projectId",
+          "projectTitle",
+          "projectStatus",
+          "reserveUnits",
+          "reserveBlocks",
+          "issuedUnits",
+          "issuedBlocks",
+          "heldUnits",
+          "heldBlocks",
+          "heldPayoutCount",
+          "remainingUnits",
+          "remainingBlocks",
+          "overcommittedUnits",
+          "remainingBps",
+          "low",
+          "reserveLowBps",
+          "chains",
+          "onchain",
+          "ledger"
+        ],
+        "additionalProperties": false
+      },
+      "ReferralReserveDrift": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string"
+          },
+          "projectTitle": {
+            "type": "string"
+          },
+          "projectStatus": {
+            "type": "string"
+          },
+          "supply": {
+            "$ref": "#/components/schemas/OnchainSupplyStatus"
+          }
+        },
+        "required": [
+          "projectId",
+          "projectTitle",
+          "projectStatus",
+          "supply"
+        ],
+        "additionalProperties": false
+      },
+      "ReferralFailedPayout": {
+        "type": "object",
+        "properties": {
+          "payoutId": {
+            "type": "string"
+          },
+          "batchId": {
+            "type": "string"
+          },
+          "commissionId": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "earnerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "earnerUsername": {
+            "type": "string",
+            "nullable": true
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "projectTitle": {
+            "type": "string"
+          },
+          "chainId": {
+            "type": "integer"
+          },
+          "units": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Units of 1/100 block"
+          },
+          "errorCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "intentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "payoutId",
+          "batchId",
+          "commissionId",
+          "userId",
+          "earnerName",
+          "earnerUsername",
+          "projectId",
+          "projectTitle",
+          "chainId",
+          "units",
+          "errorCode",
+          "intentId",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "ReferralStaleChoice": {
+        "type": "object",
+        "properties": {
+          "commissionId": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "earnerId": {
+            "type": "string"
+          },
+          "earnerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "earnerUsername": {
+            "type": "string",
+            "nullable": true
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "projectTitle": {
+            "type": "string"
+          },
+          "level": {
+            "type": "integer",
+            "enum": [
+              1,
+              2
+            ]
+          },
+          "sharesValueUsdtMicros": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Exact integer base units; never convert to a JavaScript number"
+          },
+          "cashUsdtMicros": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Exact integer base units; never convert to a JavaScript number"
+          },
+          "payableAfter": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "commissionId",
+          "orderId",
+          "earnerId",
+          "earnerName",
+          "earnerUsername",
+          "projectId",
+          "projectTitle",
+          "level",
+          "sharesValueUsdtMicros",
+          "cashUsdtMicros",
+          "payableAfter",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "ReferralStaleCashClaim": {
+        "type": "object",
+        "properties": {
+          "claimId": {
+            "type": "string"
+          },
+          "commissionId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "PROCESSED"
+            ]
+          },
+          "userId": {
+            "type": "string"
+          },
+          "earnerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "earnerUsername": {
+            "type": "string",
+            "nullable": true
+          },
+          "earnerWallet": {
+            "type": "string",
+            "nullable": true
+          },
+          "payoutChainId": {
+            "type": "integer",
+            "nullable": true
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "projectTitle": {
+            "type": "string"
+          },
+          "amountUsdtMicros": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Exact integer base units; never convert to a JavaScript number"
+          },
+          "payableAfter": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "processedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "waitingSince": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "claimId",
+          "commissionId",
+          "status",
+          "userId",
+          "earnerName",
+          "earnerUsername",
+          "earnerWallet",
+          "payoutChainId",
+          "projectId",
+          "projectTitle",
+          "amountUsdtMicros",
+          "payableAfter",
+          "processedAt",
+          "waitingSince",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "ReferralOperations": {
+        "type": "object",
+        "properties": {
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reserveLowBps": {
+            "type": "integer"
+          },
+          "choiceStaleDays": {
+            "type": "integer"
+          },
+          "claimStaleDays": {
+            "type": "integer"
+          },
+          "itemLimit": {
+            "type": "integer"
+          },
+          "lowReserves": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ReferralReserveSummary"
+                }
+              }
+            },
+            "required": [
+              "count",
+              "items"
+            ],
+            "additionalProperties": false
+          },
+          "reserveDrift": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ReferralReserveDrift"
+                }
+              }
+            },
+            "required": [
+              "count",
+              "items"
+            ],
+            "additionalProperties": false
+          },
+          "reserveUnreadable": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ReferralReserveDrift"
+                }
+              }
+            },
+            "required": [
+              "count",
+              "items"
+            ],
+            "additionalProperties": false
+          },
+          "failedPayouts": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ReferralFailedPayout"
+                }
+              }
+            },
+            "required": [
+              "count",
+              "items"
+            ],
+            "additionalProperties": false
+          },
+          "staleChoices": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ReferralStaleChoice"
+                }
+              }
+            },
+            "required": [
+              "count",
+              "items"
+            ],
+            "additionalProperties": false
+          },
+          "staleCashClaims": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ReferralStaleCashClaim"
+                }
+              }
+            },
+            "required": [
+              "count",
+              "items"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "generatedAt",
+          "reserveLowBps",
+          "choiceStaleDays",
+          "claimStaleDays",
+          "itemLimit",
+          "lowReserves",
+          "reserveDrift",
+          "reserveUnreadable",
+          "failedPayouts",
+          "staleChoices",
+          "staleCashClaims"
         ],
         "additionalProperties": false
       },
@@ -29332,6 +32880,26 @@
               "not_requested"
             ]
           },
+          "isHni": {
+            "type": "boolean"
+          },
+          "kycRequired": {
+            "type": "boolean"
+          },
+          "kycAction": {
+            "type": "string",
+            "enum": [
+              "none",
+              "connect_reid",
+              "reconnect_reid",
+              "complete_kyc"
+            ],
+            "description": "What KYC needs before a purchase; purchases refuse by the same rules. connect_reid / reconnect_reid: the status is unknown or too old to refresh (no reID connection at all, or one without kyc:read or whose grant expired); purchases refuse with KYC_CONNECT_REID / KYC_RECONNECT_REID. complete_kyc: reID reports pending, rejected or incomplete (KYC_REQUIRED)."
+          },
+          "kycReconnectRequired": {
+            "type": "boolean",
+            "description": "True exactly when kycAction is reconnect_reid: ask the investor to disconnect and connect reID again."
+          },
           "walletProvider": {
             "type": "string",
             "enum": [
@@ -29355,6 +32923,10 @@
           "walletAddress",
           "wallet",
           "kycStatus",
+          "isHni",
+          "kycRequired",
+          "kycAction",
+          "kycReconnectRequired",
           "walletProvider",
           "permissions"
         ],
@@ -29408,6 +32980,9 @@
                         "WITHDRAW_TREASURY",
                         "APPROVE_USDT",
                         "FUND_REVENUE",
+                        "ISSUE_RESERVE",
+                        "SET_REFERRAL_RESERVE",
+                        "SET_CHAIN_CAP",
                         "ACCEPT_PROJECT_OWNERSHIP",
                         "RETURN_PROJECT_OWNERSHIP"
                       ]
@@ -29449,6 +33024,9 @@
                         "WITHDRAW_TREASURY",
                         "APPROVE_USDT",
                         "FUND_REVENUE",
+                        "ISSUE_RESERVE",
+                        "SET_REFERRAL_RESERVE",
+                        "SET_CHAIN_CAP",
                         "ACCEPT_PROJECT_OWNERSHIP",
                         "RETURN_PROJECT_OWNERSHIP"
                       ]
@@ -29560,6 +33138,12 @@
           },
           "indicativeYieldBps": {
             "type": "integer",
+            "description": "Estimated yearly return in basis points, not guaranteed; the lower end when indicativeYieldMaxBps is set",
+            "nullable": true
+          },
+          "indicativeYieldMaxBps": {
+            "type": "integer",
+            "description": "Upper end of the estimated range; null for a single figure",
             "nullable": true
           },
           "category": {
@@ -29735,6 +33319,51 @@
             "type": "string",
             "pattern": "^(0|[1-9][0-9]*)$",
             "description": "Exact integer base units; never convert to a JavaScript number"
+          },
+          "unitsPerBlock": {
+            "type": "integer",
+            "enum": [
+              1,
+              100
+            ]
+          },
+          "phasePriceUsdtMicros": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Exact integer base units; never convert to a JavaScript number",
+            "nullable": true
+          },
+          "remainingBlocks": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Blocks left across the open phases"
+          },
+          "chains": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "chainId": {
+                  "type": "integer"
+                },
+                "network": {
+                  "type": "string"
+                },
+                "unitsPerBlock": {
+                  "type": "integer",
+                  "enum": [
+                    1,
+                    100
+                  ]
+                }
+              },
+              "required": [
+                "chainId",
+                "network",
+                "unitsPerBlock"
+              ],
+              "additionalProperties": false
+            }
           },
           "referralDirectSharesBps": {
             "type": "integer",
@@ -30943,6 +34572,13 @@
                 "explorer": {
                   "type": "string"
                 },
+                "unitsPerBlock": {
+                  "type": "integer",
+                  "enum": [
+                    1,
+                    100
+                  ]
+                },
                 "status": {
                   "type": "string",
                   "enum": [
@@ -30961,6 +34597,7 @@
                 "factory",
                 "confirmations",
                 "explorer",
+                "unitsPerBlock",
                 "status"
               ],
               "additionalProperties": false
@@ -31048,6 +34685,13 @@
             "pattern": "^(0|[1-9][0-9]*)$",
             "description": "Exact integer base units; never convert to a JavaScript number"
           },
+          "unitsPerBlock": {
+            "type": "integer",
+            "enum": [
+              1,
+              100
+            ]
+          },
           "chains": {
             "type": "array",
             "items": {
@@ -31085,6 +34729,13 @@
                   "description": "Exact integer base units; never convert to a JavaScript number",
                   "nullable": true
                 },
+                "unitsPerBlock": {
+                  "type": "integer",
+                  "enum": [
+                    1,
+                    100
+                  ]
+                },
                 "chainCap": {
                   "type": "string",
                   "pattern": "^(0|[1-9][0-9]*)$",
@@ -31104,6 +34755,7 @@
                 "contract",
                 "explorerUrl",
                 "issued",
+                "unitsPerBlock",
                 "chainCap",
                 "saleOpen"
               ],
@@ -31210,6 +34862,7 @@
           "pendingReservations",
           "available",
           "issuedOnChains",
+          "unitsPerBlock",
           "chains",
           "phases"
         ],
@@ -31885,6 +35538,24 @@
                   "pattern": "^(0|[1-9][0-9]*)$",
                   "description": "Exact integer base units; never convert to a JavaScript number"
                 },
+                "unitsPerBlock": {
+                  "type": "integer",
+                  "enum": [
+                    1,
+                    100
+                  ]
+                },
+                "purchasedUnits": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]*)$",
+                  "description": "Units from confirmed purchases, in the project unitsPerBlock; null when the indexer is unavailable",
+                  "nullable": true
+                },
+                "commissionUnits": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]*)$",
+                  "description": "Units from paid referral share payouts, in the project unitsPerBlock. The rest of totalShares is net transfers"
+                },
                 "chains": {
                   "type": "array",
                   "items": {
@@ -31900,6 +35571,24 @@
                         "type": "string"
                       },
                       "shares": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)$",
+                        "description": "Exact integer base units; never convert to a JavaScript number"
+                      },
+                      "unitsPerBlock": {
+                        "type": "integer",
+                        "enum": [
+                          1,
+                          100
+                        ]
+                      },
+                      "purchasedUnits": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)$",
+                        "description": "Exact integer base units; never convert to a JavaScript number",
+                        "nullable": true
+                      },
+                      "commissionUnits": {
                         "type": "string",
                         "pattern": "^(0|[1-9][0-9]*)$",
                         "description": "Exact integer base units; never convert to a JavaScript number"
@@ -31925,6 +35614,9 @@
                       "network",
                       "contract",
                       "shares",
+                      "unitsPerBlock",
+                      "purchasedUnits",
+                      "commissionUnits",
                       "claimableAtomic",
                       "claimedAtomic",
                       "usdtDecimals"
@@ -31937,6 +35629,9 @@
                 "projectId",
                 "title",
                 "totalShares",
+                "unitsPerBlock",
+                "purchasedUnits",
+                "commissionUnits",
                 "chains"
               ],
               "additionalProperties": false
@@ -32341,6 +36036,13 @@
                   "type": "string",
                   "pattern": "^(0|[1-9][0-9]*)$",
                   "description": "Exact integer base units; never convert to a JavaScript number"
+                },
+                "unitsPerBlock": {
+                  "type": "integer",
+                  "enum": [
+                    1,
+                    100
+                  ]
                 }
               },
               "required": [
@@ -32348,7 +36050,8 @@
                 "network",
                 "holder",
                 "explorerUrl",
-                "shares"
+                "shares",
+                "unitsPerBlock"
               ],
               "additionalProperties": false
             }
@@ -32655,8 +36358,10 @@
                     "APPROVE_USDT",
                     "CLAIM",
                     "TRANSFER_IN",
-                    "TRANSFER_OUT"
-                  ]
+                    "TRANSFER_OUT",
+                    "COMMISSION"
+                  ],
+                  "description": "COMMISSION is a confirmed referral share payout (V5 reserve units, 100 per block)"
                 },
                 "status": {
                   "type": "string",
@@ -32692,6 +36397,14 @@
                   "pattern": "^(0|[1-9][0-9]*)$",
                   "description": "Exact integer base units; never convert to a JavaScript number",
                   "nullable": true
+                },
+                "unitsPerBlock": {
+                  "type": "integer",
+                  "enum": [
+                    1,
+                    100
+                  ],
+                  "description": "Divide quantity by this for blocks: V5 transfers count 1/100 block"
                 },
                 "asset": {
                   "type": "string",
@@ -32738,6 +36451,7 @@
                 "projectId",
                 "projectTitle",
                 "quantity",
+                "unitsPerBlock",
                 "asset",
                 "amountAtomic",
                 "decimals",
@@ -33049,7 +36763,8 @@
             "type": "string"
           },
           "eventKey": {
-            "type": "string"
+            "type": "string",
+            "description": "Unique per user. Referral events use referral:choice:<commissionId> (a commission needs a shares-or-cash choice), referral:cash-paid:<claimId>, referral:cash-rejected:<claimId> and referral:cancelled:<commissionId> (a refund cancelled the commission); their href is /invest/referrals"
           },
           "title": {
             "type": "string"
@@ -33126,6 +36841,15 @@
               },
               "requestId": {
                 "type": "string"
+              },
+              "params": {
+                "type": "object",
+                "description": "Values for an allowlisted reason, as exact decimal strings (MC_PHASE_LEFT: remaining).",
+                "additionalProperties": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]*)$",
+                  "description": "Exact integer base units; never convert to a JavaScript number"
+                }
               }
             },
             "required": [
