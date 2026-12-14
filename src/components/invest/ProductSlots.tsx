@@ -51,73 +51,80 @@ function useSlot(def: (typeof SLOTS)[number]): Slot {
   };
 }
 
-function SlotCard({ slot, qty, setQty, inCart, onCart }: { slot: Slot; qty: number; setQty: (n: number) => void; inCart: number | undefined; onCart: () => void }) {
+function SlotRow({ slot, qty, setQty, inCart, onToggle }: { slot: Slot; qty: number; setQty: (n: number) => void; inCart: boolean; onToggle: () => void }) {
   const min = slot.minimum, max = Math.max(min, Math.min(slot.available, 100000));
   const clamp = (n: number) => Math.min(max, Math.max(min, Math.floor(n) || min));
   const picks = [1, 2, 5, 10].map(k => k * min).filter(n => n <= max);
-  const sold = slot.total !== null ? slot.total - slot.available : null;
-  const openShare = slot.total ? Math.max(4, (slot.available / slot.total) * 100) : 0;
+  const soldPct = slot.total ? Math.round(((slot.total - slot.available) / slot.total) * 100) : null;
   return (
-    <article className={`ps-card ps-${slot.tone}`}>
-      <div className="ps-media">
-        {slot.image ? <Image src={slot.image} alt="" fill sizes="(max-width: 900px) 100vw, 520px" unoptimized={slot.image.startsWith("/api/")} /> : null}
-        <span className="ps-badge"><i />{slot.open ? `${slot.phase} · open to whitelisted investors` : "Not on sale right now"}</span>
+    <article className={`ps-row ps-${slot.tone} ${inCart ? "is-in" : ""}`}>
+      <header className="ps-row-head">
+        <span className="ps-thumb">{slot.image ? <Image src={slot.image} alt="" fill sizes="96px" unoptimized={slot.image.startsWith("/api/")} /> : <b>{slot.title.slice(0, 2)}</b>}</span>
+        <div className="ps-row-title">
+          <p className="ps-tag">{slot.tagline}</p>
+          <h3>{slot.title}</h3>
+          {slot.headline ? <p className="ps-headline">{slot.headline}</p> : null}
+        </div>
+        <Link className="ps-more" href={`/invest/products/${slot.id}`} aria-label={`${slot.title} details`}>Details ↗</Link>
+      </header>
+      <div className="ps-meta">
+        <span><b>{slot.price ? usd(slot.price) : "—"}</b> per block</span>
+        <span><b>{slot.open ? slot.available.toLocaleString("en-US") : "—"}</b> on sale</span>
+        <span>Min <b>{min}</b></span>
+        <span className="ps-live"><i />{slot.open ? `${slot.phase} open` : "Closed"}</span>
       </div>
-      <div className="ps-body">
-        <p className="ps-tag">{slot.tagline}</p>
-        <h3>{slot.title}</h3>
-        {slot.headline ? <p className="ps-headline">{slot.headline}</p> : null}
-        <dl className="ps-facts">
-          <div><dt>Price</dt><dd>{slot.price ? usd(slot.price) : "—"}<small> / block</small></dd></div>
-          <div><dt>On sale</dt><dd>{slot.open ? slot.available.toLocaleString("en-US") : "—"}<small> blocks</small></dd></div>
-          <div><dt>Minimum</dt><dd>{min}<small> {min === 1 ? "block" : "blocks"}</small></dd></div>
-        </dl>
-        <div className="ps-supply" aria-label={`${sold ?? "—"} blocks sold, ${slot.available} on sale`}><span style={{ width: `${openShare}%` }} /></div>
-        <div className="ps-supply-key"><span>Sold {sold !== null ? sold.toLocaleString("en-US") : "—"}</span><span>On sale {slot.available.toLocaleString("en-US")}</span></div>
-        {slot.open ? <>
-          <p className="ps-label">How many blocks?</p>
-          <div className="ps-picks" role="group" aria-label={`Blocks of ${slot.title}`}>
-            {picks.map(n => <button type="button" key={n} aria-pressed={qty === n} onClick={() => setQty(n)}>{n}<small>{slot.price ? usd(n * slot.price) : ""}</small></button>)}
-          </div>
+      <div className="ps-progress" aria-label={soldPct !== null ? `${soldPct}% sold` : undefined}><span style={{ width: `${soldPct ?? 0}%` }} /><em>{soldPct !== null ? `${soldPct}% sold` : ""}</em></div>
+      {slot.open ? <div className="ps-buy">
+        <div className="ps-picks" role="group" aria-label={`Blocks of ${slot.title}`}>
+          {picks.map(n => <button type="button" key={n} aria-pressed={qty === n} onClick={() => setQty(n)}>{n}</button>)}
           <div className="ps-stepper">
             <button type="button" aria-label="Fewer blocks" disabled={qty <= min} onClick={() => setQty(clamp(qty - 1))}>−</button>
             <input inputMode="numeric" aria-label={`Number of ${slot.title} blocks`} value={qty} onChange={e => setQty(clamp(Number(e.target.value.replace(/\D/g, ""))))} />
             <button type="button" aria-label="More blocks" disabled={qty >= max} onClick={() => setQty(clamp(qty + 1))}>+</button>
-            <span className="ps-pay"><small>You pay</small><b>{slot.price ? usd(qty * slot.price) : "—"}</b></span>
           </div>
-          <div className="ps-actions">
-            <button type="button" className={`ps-cart-btn ${inCart ? "is-in" : ""}`} onClick={onCart}>{inCart ? (inCart === qty ? `✓ In cart · ${inCart}` : `Update cart · ${qty}`) : "Add to cart"}</button>
-            <Link className="ps-buy-btn" href={checkoutHref(slot.id, qty)}>Buy now →</Link>
-          </div>
-        </> : <p className="ps-closed">Purchases are not open right now.</p>}
-        <Link className="ps-more" href={`/invest/products/${slot.id}`}>Product details and why buy</Link>
-      </div>
+        </div>
+        <div className="ps-foot">
+          <span className="ps-pay"><small>{qty} {qty === 1 ? "block" : "blocks"}</small><b>{slot.price ? usd(qty * slot.price) : "—"}</b></span>
+          <button type="button" className={`ps-cart-btn ${inCart ? "is-in" : ""}`} aria-pressed={inCart} onClick={onToggle}>{inCart ? "✓ In basket" : "+ Add to basket"}</button>
+          <Link className="ps-buy-btn" href={checkoutHref(slot.id, qty)}>Buy now</Link>
+        </div>
+      </div> : <p className="ps-closed">Purchases are not open right now.</p>}
     </article>
   );
 }
 
-function Simulation({ slots, qty }: { slots: Slot[]; qty: Record<string, number> }) {
-  const [view, setView] = useState<string>("both");
-  const shown = view === "both" ? slots : slots.filter(s => s.id === view);
-  const rows = shown.map(s => ({ s, n: qty[s.id] ?? s.minimum, cost: s.price ? (qty[s.id] ?? s.minimum) * s.price : 0 }));
+function Donut({ parts }: { parts: { key: string; value: number; tone: string }[] }) {
+  const total = parts.reduce((t, p) => t + p.value, 0) || 1;
+  const raw = parts.map(p => (p.value / total) * 100);
+  // Keep a small project visible next to a large one.
+  const lens = parts.length > 1 ? (() => { const bumped = raw.map(l => (l > 0 ? Math.max(l, 6) : 0)); const sum = bumped.reduce((t, l) => t + l, 0) || 1; return bumped.map(l => (l / sum) * 100); })() : raw;
+  const starts = lens.map((_, i) => lens.slice(0, i).reduce((t, l) => t + l, 0));
+  return <svg className="ps-donut" viewBox="0 0 42 42" aria-hidden="true">
+    <circle cx="21" cy="21" r="15.9" fill="none" stroke="rgba(255,255,255,.1)" strokeWidth="5" />
+    {parts.map((p, i) => <circle key={p.key} className={`ps-${p.tone}`} cx="21" cy="21" r="15.9" fill="none" stroke="var(--c)" strokeWidth="5" strokeDasharray={`${Math.max(lens[i] - (parts.length > 1 ? 1.5 : 0), 0.5)} ${100 - lens[i]}`} strokeDashoffset={25 - starts[i]} strokeLinecap="butt" />)}
+  </svg>;
+}
+
+function Basket({ slots, qty, basket, onCheckout }: { slots: Slot[]; qty: Record<string, number>; basket: Cart; onCheckout: () => void }) {
+  const chosen = slots.filter(s => basket[s.id]);
+  const shown = chosen.length ? chosen : slots;
+  const rows = shown.map(s => ({ s, n: chosen.length ? basket[s.id] : qty[s.id], cost: (s.price ?? 0) * (chosen.length ? basket[s.id] : qty[s.id]) }));
   const total = rows.reduce((a, r) => a + r.cost, 0), blocks = rows.reduce((a, r) => a + r.n, 0);
   return (
-    <aside className="ps-sim" aria-label="Investment simulation">
-      <div className="ps-sim-head"><h3>Your simulation</h3>
-        <div className="ps-tabs" role="tablist">{[{ id: "both", title: "Both" }, ...slots].map(t => <button type="button" role="tab" key={t.id} aria-selected={view === t.id} onClick={() => setView(t.id)}>{t.title}</button>)}</div>
+    <aside className="ps-sim" aria-label="Your basket and simulation">
+      <p className="ps-sim-kicker">{chosen.length ? "Your basket" : "Simulation · both projects"}</p>
+      <div className="ps-sim-top">
+        <Donut parts={rows.map(r => ({ key: r.s.id, value: r.cost, tone: r.s.tone }))} />
+        <div><small>Total</small><strong>{usd(total)}</strong><span>{blocks.toLocaleString("en-US")} {blocks === 1 ? "block" : "blocks"} · {rows.length} {rows.length === 1 ? "project" : "projects"}</span></div>
       </div>
-      <div className="ps-sim-grid">
-        <div className="ps-tile"><small>You get</small><strong>{blocks.toLocaleString("en-US")} {blocks === 1 ? "block" : "blocks"}</strong></div>
-        <div className="ps-tile"><small>You pay</small><strong>{usd(total)}</strong></div>
-        <div className="ps-tile ps-green"><small>Income starts</small><strong>20 Feb 2027</strong></div>
-        <div className="ps-tile ps-green"><small>Income period</small><strong>Lifelong</strong></div>
-      </div>
-      <div className="ps-split">
-        <p>Split of your investment</p>
-        <div className="ps-bar">{rows.map(r => <i key={r.s.id} className={`ps-${r.s.tone}`} style={{ flexGrow: r.cost || 1 }} />)}</div>
-        <ul>{rows.map(r => <li key={r.s.id} className={`ps-${r.s.tone}`}><span><i />{r.s.title}</span><b>{r.n} {r.n === 1 ? "block" : "blocks"} · {usd(r.cost)}</b><small>{pct(r.n, r.s.total)} of {r.s.title}</small></li>)}</ul>
-      </div>
-      <p className="ps-sim-note">A simulation of what you would own. Income comes from future project revenue from 20 Feb 2027; returns are not guaranteed.</p>
+      <ul className="ps-sim-lines">{rows.map(r => <li key={r.s.id} className={`ps-${r.s.tone}`}>
+        <i />
+        <div><b>{r.s.title}</b><small>{r.n} × {r.s.price ? usd(r.s.price) : "—"} · {pct(r.n, r.s.total)} of project</small></div>
+        <strong>{usd(r.cost)}</strong>
+      </li>)}</ul>
+      <div className="ps-sim-income"><div><small>Income starts</small><b>20 Feb 2027</b></div><div><small>Paid</small><b>Lifelong</b></div></div>
+      {chosen.length ? <button type="button" className="ps-sim-cta" onClick={onCheckout}>Checkout · {usd(total)}</button> : <p className="ps-sim-hint">Add projects to your basket to buy them together.</p>}
+      <p className="ps-sim-note">Simulation of what you would own. Income comes from future project revenue; returns are not guaranteed.</p>
     </aside>
   );
 }
@@ -125,35 +132,35 @@ function Simulation({ slots, qty }: { slots: Slot[]; qty: Record<string, number>
 export function ProductSlots() {
   const a = useSlot(SLOTS[0]), b = useSlot(SLOTS[1]);
   const slots = [a, b];
-  const cartStore = useSWR(CART_KEY, readCart, { revalidateOnFocus: false });
-  const cart = cartStore.data ?? {};
-  const setCart = (next: Cart) => { writeCart(next); void cartStore.mutate(next, { revalidate: false }); };
+  const store = useSWR(CART_KEY, readCart, { revalidateOnFocus: false });
+  const basket = store.data ?? {};
+  const setBasket = (next: Cart) => { writeCart(next); void store.mutate(next, { revalidate: false }); };
   const [picked, setPicked] = useState<Record<string, number>>({});
-  const qty: Record<string, number> = Object.fromEntries(slots.map(s => [s.id, Math.max(s.minimum, picked[s.id] ?? cart[s.id] ?? s.minimum)]));
+  const qty: Record<string, number> = Object.fromEntries(slots.map(s => [s.id, Math.max(s.minimum, picked[s.id] ?? basket[s.id] ?? s.minimum)]));
+  const setQty = (id: string, n: number) => { setPicked(p => ({ ...p, [id]: n })); if (basket[id]) setBasket({ ...basket, [id]: n }); };
+  const toggle = (id: string) => { const next = { ...basket }; if (next[id]) delete next[id]; else next[id] = qty[id]; setBasket(next); };
   const [checkout, setCheckout] = useState(false);
-  const items = slots.filter(s => cart[s.id]);
-  const cartTotal = items.reduce((t, s) => t + (s.price ?? 0) * cart[s.id], 0);
+  const items = slots.filter(s => basket[s.id]);
+  const total = items.reduce((t, s) => t + (s.price ?? 0) * basket[s.id], 0);
+  const remove = (id: string) => { const next = { ...basket }; delete next[id]; setBasket(next); };
   return (
     <section id="products" className="ps-section" aria-label="Our products">
-      <div className="ps-title"><div><p>Exclusive Seed · {a.phase}</p><h2>Choose your blocks</h2></div>
-        <button type="button" className="ps-cart-pill" disabled={!items.length} onClick={() => setCheckout(true)}>🛒 Cart · {items.length} {items.length === 1 ? "item" : "items"}{items.length ? ` · ${usd(cartTotal)}` : ""}</button>
-      </div>
+      <div className="ps-title"><div><p>Exclusive Seed · {a.phase} round</p><h2>Choose your blocks</h2></div><span className="ps-title-note">1 block = 1 share · income from 20 Feb 2027</span></div>
       <div className="ps-layout">
-        <div className="ps-cards">{slots.map(s => <SlotCard key={s.id} slot={s} qty={qty[s.id]} setQty={n => setPicked(p => ({ ...p, [s.id]: n }))} inCart={cart[s.id]} onCart={() => setCart({ ...cart, [s.id]: qty[s.id] })} />)}</div>
-        <Simulation slots={slots} qty={qty} />
+        <div className="ps-rows">{slots.map(s => <SlotRow key={s.id} slot={s} qty={qty[s.id]} setQty={n => setQty(s.id, n)} inCart={!!basket[s.id]} onToggle={() => toggle(s.id)} />)}</div>
+        <Basket slots={slots} qty={qty} basket={basket} onCheckout={() => setCheckout(true)} />
       </div>
-      {items.length ? <div className="ps-cartbar"><span>{items.map(s => `${s.title} × ${cart[s.id]}`).join("  ·  ")}</span><b>{usd(cartTotal)}</b><button type="button" onClick={() => setCheckout(true)}>Checkout</button></div> : null}
-      {checkout ? <Modal title="Your cart" onClose={() => setCheckout(false)}>
+      {checkout ? <Modal title="Checkout" onClose={() => setCheckout(false)}>
         <div className="ps-checkout">
           {items.length ? items.map((s, i) => <div className={`ps-line ps-${s.tone}`} key={s.id}>
             <span className="ps-line-n">{i + 1}</span>
-            <div><strong>{s.title}</strong><small>{cart[s.id]} {cart[s.id] === 1 ? "block" : "blocks"} · {s.price ? usd(s.price) : "—"} each</small></div>
-            <b>{s.price ? usd(cart[s.id] * s.price) : "—"}</b>
-            <Link className="ps-buy-btn" href={checkoutHref(s.id, cart[s.id])} onClick={() => { const next = { ...cart }; delete next[s.id]; setCart(next); }}>Pay</Link>
-            <button type="button" className="ps-remove" aria-label={`Remove ${s.title}`} onClick={() => { const next = { ...cart }; delete next[s.id]; setCart(next); }}>×</button>
-          </div>) : <p className="iv-muted">Your cart is empty.</p>}
-          {items.length ? <div className="ps-checkout-total"><span>Total</span><b>{usd(cartTotal)}</b></div> : null}
-          <p className="iv-muted">Each project is a separate on-chain purchase, so you pay and approve them one at a time in reID. Choose the coin to pay with on the next screen.</p>
+            <div><strong>{s.title}</strong><small>{basket[s.id]} {basket[s.id] === 1 ? "block" : "blocks"} · {s.price ? usd(s.price) : "—"} each</small></div>
+            <b>{s.price ? usd(basket[s.id] * s.price) : "—"}</b>
+            <Link className="ps-buy-btn" href={checkoutHref(s.id, basket[s.id])} onClick={() => remove(s.id)}>Pay</Link>
+            <button type="button" className="ps-remove" aria-label={`Remove ${s.title}`} onClick={() => remove(s.id)}>×</button>
+          </div>) : <p className="iv-muted">Your basket is empty.</p>}
+          {items.length ? <div className="ps-checkout-total"><span>Total</span><b>{usd(total)}</b></div> : null}
+          <p className="iv-muted">Each project is its own on-chain purchase: pay them one after another and approve each in reID. You choose the coin on the next screen.</p>
         </div>
       </Modal> : null}
     </section>
