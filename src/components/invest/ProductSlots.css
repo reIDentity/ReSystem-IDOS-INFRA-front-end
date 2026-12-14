@@ -210,3 +210,8 @@
   .ps-feat-hero { gap:12px; padding:14px; } .ps-feat-ring { width:84px; height:84px; }
   .ps-cartbar { padding:10px 10px 10px 14px; gap:10px; } .ps-cartbar span { font-size:12px; }
 }
+/* iOS Safari: tabs keep their own width and the bar scrolls (no squeezing) */
+.ps-filter { display:flex; flex-wrap:nowrap; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; scroll-snap-type:x proximity; }
+.ps-filter button { flex:0 0 auto; min-width:max-content; scroll-snap-align:start; }
+.ps-filter em { flex:none; }
+@media (max-width:760px) { .ps-filter { padding:4px; } .ps-filter button { padding:8px 14px; font-size:13px; } }
