@@ -16,6 +16,7 @@ import { units } from "@/lib/platform/money";
 import { whyBuyFor } from "@/data/project-why-buy";
 import simple from "./PublicProjectSimple.module.css";
 import "./ProductDetail.css";
+import "./DashboardProject.css";
 import styles from "./ProjectPageDesign.module.css";
 
 const readOptions = { shouldRetryOnError: false, refreshInterval: 30000 };
