@@ -49,7 +49,7 @@ export function useSlot(def: (typeof SLOTS)[number]): Slot {
     available: sale ? Number(sale.limit) : 0,
     minimum: minimumBlocks(p),
     phase: sale?.current?.name || "Seed",
-    image: media ? projectArtworkUrl(def.id, media.cid, "card") : productForProject(def.id)?.image ?? null,
+    image: media ? projectArtworkUrl(def.id, media.cid, "card") : productForProject(def.id)?.image ?? (def.title === "IDOS" ? "/images/reid.jpg" : "/images/infra-global.jpg"),
     headline: why?.pitch?.headline ?? "",
     tagline: why?.tagline ?? "",
     open: !!(sale && sale.limit > 0n && price),

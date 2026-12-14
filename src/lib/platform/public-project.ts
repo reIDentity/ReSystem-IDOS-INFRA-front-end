@@ -1,3 +1,5 @@
+import { DEMO_MODE } from "../demo";
+import { snapshotFor } from "./demo-snapshot";
 import { publishedLandingProject, landingProjectStats } from "./landing-project";
 import type { Project, ProjectState } from "./types";
 import type { SalePhasesResponse } from "./api.generated";
@@ -71,6 +73,10 @@ export function readPublicChains<T>(): Promise<T> {
 }
 
 async function readPublic<T>(path: string, section: string, exists: (data: unknown) => boolean): Promise<T> {
+  try { return await readPublicLive<T>(path, section, exists); }
+  catch (problem) { if (DEMO_MODE) { const snap = snapshotFor(path); if (snap) return snap as T; } throw problem; }
+}
+async function readPublicLive<T>(path: string, section: string, exists: (data: unknown) => boolean): Promise<T> {
   try {
     const response = await fetch(`/api/platform/${path}`, { method: "GET", credentials: "omit", cache: "no-store", redirect: "error", headers: { Accept: "application/json" }, signal: AbortSignal.timeout(10000) });
     if (!response.ok) { await response.body?.cancel(); throw new PublicProjectError(response.status); }

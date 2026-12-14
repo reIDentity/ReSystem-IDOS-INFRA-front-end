@@ -5,6 +5,7 @@
  * activity, transactions, dividends, notifications and support are simulated and kept in localStorage.
  */
 import { DEMO_COOKIE, decodeDemoIdentity, demoUserId, demoWallet } from "../demo";
+import { snapshotFor } from "./demo-snapshot";
 
 type Net = { chainId: number; network: string; name: string; native: string; nativeDecimals: number; usdtDecimals: number; explorer: string };
 const NETS: Net[] = [
@@ -30,7 +31,10 @@ type State = { balances: Record<string, { usdt: string; native: string }>; holdi
 
 function identity() {
   const raw = typeof document === "undefined" ? null : document.cookie.split("; ").find(c => c.startsWith(`${DEMO_COOKIE}=`))?.slice(DEMO_COOKIE.length + 1);
-  return decodeDemoIdentity(raw ?? null) ?? { name: "Demo investor" };
+  // The cookie value is URL-encoded once more by the response, so decode both layers.
+  let value = raw ?? null;
+  try { if (value) value = decodeURIComponent(value); } catch { /* keep */ }
+  return decodeDemoIdentity(value) ?? decodeDemoIdentity(raw ?? null) ?? { name: "Investor" };
 }
 const key = () => `es_demo_v1:${demoUserId(identity().name)}`;
 function fresh(): State {
@@ -47,9 +51,13 @@ class DemoError extends Error { status: number; code?: string; constructor(messa
 export { DemoError };
 
 async function passthrough<T>(path: string): Promise<T> {
-  const r = await fetch(`/api/platform/${path}`, { credentials: "omit", cache: "no-store", headers: { Accept: "application/json" } });
-  if (!r.ok) throw new DemoError(r.status === 404 ? "This item is no longer available." : "The platform could not be reached. Try again.", r.status);
-  return r.json() as Promise<T>;
+  try {
+    const r = await fetch(`/api/platform/${path}`, { credentials: "omit", cache: "no-store", headers: { Accept: "application/json" } });
+    if (r.ok) return await r.json() as T;
+  } catch { /* use the snapshot below */ }
+  const snap = snapshotFor(path);
+  if (snap) return snap as T;
+  throw new DemoError("This item is no longer available.", 404);
 }
 async function prices(): Promise<Record<string, number>> {
   try { const r = await fetch("/api/public/prices"); if (r.ok) return await r.json(); } catch { /* fall back */ }
