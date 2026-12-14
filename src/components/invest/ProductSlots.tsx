@@ -9,7 +9,7 @@ import { projectArtworkUrl } from "@/lib/platform/media";
 import { multichainSaleLimit } from "@/lib/platform/multichain-view";
 import { minimumBlocks } from "@/lib/platform/portal";
 import { whyBuyFor } from "@/data/project-why-buy";
-import { productForProject } from "@/data/products";
+import { categories, productForProject } from "@/data/products";
 import { cardDescription } from "@/data/project-copy";
 import { Modal } from "./InvestorUI";
 import { CartItemCheckout } from "./CartCheckout";
@@ -154,6 +154,8 @@ export function ProductSlots() {
   const [picked, setPicked] = useState<Record<string, number>>({});
   const qty: Record<string, number> = Object.fromEntries(slots.map(s => [s.id, Math.max(s.minimum, picked[s.id] ?? cart[s.id] ?? s.minimum)]));
   const [checkout, setCheckout] = useState(false);
+  const [category, setCategory] = useState<string>("All");
+  const visible = category === "All" ? slots : slots.filter(s => s.category === category);
   const items = slots.filter(s => cart[s.id]);
   const cartTotal = items.reduce((t, s) => t + (s.price ?? 0) * cart[s.id], 0);
   return (
@@ -161,8 +163,11 @@ export function ProductSlots() {
       <div className="ps-title"><div><p>Exclusive Seed · {a.phase}</p><h2>Choose your blocks</h2></div>
         <button type="button" className="ps-cart-pill" disabled={!items.length} onClick={() => setCheckout(true)}>🛒 Cart · {items.length} {items.length === 1 ? "item" : "items"}{items.length ? ` · ${usd(cartTotal)}` : ""}</button>
       </div>
+      <div className="ps-filter" role="tablist" aria-label="Product category">
+        {categories.map(c => { const n = c === "All" ? slots.length : slots.filter(s => s.category === c).length; return <button type="button" role="tab" key={c} aria-selected={category === c} onClick={() => setCategory(c)}>{c}{n ? <em>{n}</em> : null}</button>; })}
+      </div>
       <div className="ps-layout">
-        <div className="ps-cards">{slots.map(s => <SlotCard key={s.id} slot={s} qty={qty[s.id]} setQty={n => setPicked(p => ({ ...p, [s.id]: n }))} inCart={cart[s.id]} onCart={() => setCart({ ...cart, [s.id]: qty[s.id] })} />)}</div>
+        <div className="ps-cards">{visible.length ? null : <p className="ps-empty">No {category.toLowerCase()} projects are on sale yet. More products are coming.</p>}{visible.map(s => <SlotCard key={s.id} slot={s} qty={qty[s.id]} setQty={n => setPicked(p => ({ ...p, [s.id]: n }))} inCart={cart[s.id]} onCart={() => setCart({ ...cart, [s.id]: qty[s.id] })} />)}</div>
         <Simulation slots={slots} qty={qty} cartCount={items.length} onCheckout={() => setCheckout(true)} />
       </div>
       {items.length ? <div className="ps-cartbar"><span>{items.map(s => `${s.title} × ${cart[s.id]}`).join("  ·  ")}</span><b>{usd(cartTotal)}</b><button type="button" onClick={() => setCheckout(true)}>Checkout</button></div> : null}

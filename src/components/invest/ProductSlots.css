@@ -182,3 +182,12 @@
 .ps-why li { position:relative; padding-left:14px; font-size:13px; line-height:1.4; color:#1f2a37; }
 .ps-why li::before { content:""; position:absolute; left:0; top:.5em; width:6px; height:6px; border-radius:50%; background:var(--c); }
 @media (max-width:520px) { .ps-why ul { grid-template-columns:1fr; } }
+/* Category filter tabs */
+.ps-filter { display:flex; gap:4px; padding:5px; border-radius:999px; background:#fff; border:1px solid #e6ebf2; width:fit-content; max-width:100%; overflow-x:auto; scrollbar-width:none; }
+.ps-filter::-webkit-scrollbar { display:none; }
+.ps-filter button { display:inline-flex; align-items:center; gap:6px; border:0; background:none; padding:9px 16px; border-radius:999px; font:inherit; font-size:14px; font-weight:600; color:#475467; cursor:pointer; white-space:nowrap; transition:background .2s, color .2s; }
+.ps-filter button:hover { color:#061b2e; background:#f2f4f7; }
+.ps-filter button[aria-selected="true"] { background:#061b2e; color:#fff; }
+.ps-filter em { font-style:normal; font-size:11px; font-weight:700; min-width:18px; height:18px; padding:0 5px; border-radius:999px; display:grid; place-items:center; background:#eaf5ff; color:#0069c7; }
+.ps-filter button[aria-selected="true"] em { background:rgba(255,255,255,.18); color:#fff; }
+.ps-empty { grid-column:1 / -1; margin:0; padding:28px; border-radius:20px; border:1px dashed #d0d7e2; background:#fff; color:#667085; text-align:center; }
