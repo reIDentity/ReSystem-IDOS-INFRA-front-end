@@ -269,8 +269,11 @@ test('multichain wallet shows a total balance with a USD/USDT switch, a wallet b
 test('multichain earnings total claimable and claimed USDT and claim only networks with earnings', () => {
   const { mod, claims } = multichainFixture({ 'multichain/portfolio': multichainPortfolio });
   const view = render(React.createElement(mod.MultichainEarnings));
-  assert.equal(view.getAllByText('1.5 USDT').length, 2);
-  assert.equal(view.getAllByText('0.25 USDT').length, 2);
+  const statement = view.container.querySelector('.es-statement').textContent;
+  assert.match(statement, /Ready to claim1\.5 USDT/);
+  assert.match(statement, /Claimed 0\.25 USDT/);
+  assert.equal(view.getAllByText('1.5 USDT').length, 1);
+  assert.equal(view.getAllByText('0.25 USDT').length, 1);
   const buttons = view.getAllByRole('button', { name: 'Claim' });
   assert.equal(buttons[0].disabled, false);
   assert.equal(buttons[1].disabled, true);
