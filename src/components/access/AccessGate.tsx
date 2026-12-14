@@ -1,17 +1,17 @@
 import Image from "next/image";
-import Link from "next/link";
+import { AccessActions } from "./AccessActions";
+import type { AppDownloads } from "../invest/CreateReid";
 import "./access.css";
 
 /**
  * Step 1 of the site: the only way in is a reID account. No password, no access requests —
  * visitors either sign in with reID or create one, then land in their dashboard.
  */
-export function AccessGate({ next }: { next: string }) {
-  const target = next && next !== "/" ? next : "/invest/home";
-  const signIn = `/invest?next=${encodeURIComponent(target)}`;
-  const create = `/invest?create=1&next=${encodeURIComponent(target)}`;
+export function AccessGate({ next, mobileConnect, linkOrigin, downloads }: { next: string; mobileConnect: boolean; linkOrigin: string; downloads: AppDownloads }) {
+  const target = next.startsWith("/invest") ? next : "/invest/home";
   return (
     <main className="access-page">
+      <div className="access-bg" aria-hidden="true"><span className="access-orb access-orb-1" /><span className="access-orb access-orb-2" /><span className="access-orb access-orb-3" /><span className="access-orb access-orb-4" /></div>
       <section className="access-card">
         <div className="access-hero">
           <span className="access-brand" aria-label="Private Invite Seed"><Image src="/images/access/investment-mark.svg" alt="" width={18} height={19} /><span>Private Invite Seed</span></span>
@@ -21,10 +21,7 @@ export function AccessGate({ next }: { next: string }) {
         </div>
         <h1>Exclusive Invite Only</h1>
         <p className="access-sub">Sign in with your reID to enter, or create one in a minute.</p>
-        <div className="access-ctas access-ctas-two">
-          <Link className="access-cta access-cta-primary" href={signIn} prefetch={false}>Login with reID</Link>
-          <Link className="access-cta" href={create} prefetch={false}>Create reID</Link>
-        </div>
+        <AccessActions next={target} mobileConnect={mobileConnect} linkOrigin={linkOrigin} downloads={downloads} />
       </section>
     </main>
   );
