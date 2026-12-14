@@ -14,7 +14,7 @@ import { productForProject, products } from "@/data/products";
 import { api } from "@/lib/platform/client";
 import { units } from "@/lib/platform/money";
 import { formatShares, totalShares, unitsPerBlockOf } from "@/lib/platform/portal";
-import { CopyButton, DataState, InvestorShell, Panel, Tag } from "./InvestorUI";
+import { CopyButton, DataState, InvestorShell, Modal, Panel, Tag } from "./InvestorUI";
 import { MultichainReview, type Command } from "./MultichainProduct";
 import { usePlatform, useResource } from "./PlatformProvider";
 import { TokenLogo, WalletBlocks } from "./WalletBlocks";
@@ -326,56 +326,65 @@ function Certificate({ h, buys, claims, onClaim, holder }: { h: Holding; buys: A
   const paidUsdt = buys.reduce((t, b) => t + (b.symbol === "USDT" && atomic(b.amountAtomic) && b.decimals !== null ? Number(units(b.amountAtomic, b.decimals, 6).replace(/,/g, "")) : 0), 0);
   const otherPaid = buys.filter((b) => b.symbol && b.symbol !== "USDT").map((b) => amount(b.amountAtomic, b.decimals ?? 0, b.symbol ?? ""));
   const first = buys.length ? buys[buys.length - 1].at : null;
-  const tiles = Math.min(owned, 60);
+    const [open, setOpen] = useState(false);
+  const claimable = h.chains.reduce((t, c) => t + (usdtSix(c.claimableAtomic, c.usdtDecimals) ?? 0n), 0n);
+  const shown = Math.min(owned, 24);
+  const ledger = buys.length ? <ol>{buys.map((b) => {
+    const n = b.quantity ? formatShares(b.quantity, unitsPerBlockOf(b)) : "—";
+    return <li key={b.id}>
+      <time dateTime={b.at}>{shortDate(b.at)}</time>
+      <span className="es-dots" />
+      <span>{n} {n === "1" ? "block" : "blocks"}</span>
+      <b>{b.symbol ? <TokenLogo symbol={b.symbol} /> : null}{atomic(b.amountAtomic) && b.decimals !== null ? amount(b.amountAtomic, b.decimals, b.symbol ?? "") : "—"}</b>
+      {b.explorerUrl ? <a href={b.explorerUrl} target="_blank" rel="noopener noreferrer" aria-label="View transaction"><ArrowUpRight className="ext-arrow" size={14} strokeWidth={2.4} aria-hidden="true" /></a> : <span />}
+    </li>;
+  })}</ol> : <p className="es-empty">Purchases will be listed here.</p>;
   return (
-    <article className="es-cert">
-      <header className="es-cert-head">
-        <span className="es-cert-thumb">{image ? <Image src={image} alt="" fill sizes="72px" unoptimized={image.startsWith("/api/")} /> : <b>{h.title.slice(0, 2).toUpperCase()}</b>}</span>
-        <div className="es-cert-title"><small>Share certificate · {serial}</small><h3>{h.title}</h3><span>Held by {holder}{first ? ` · since ${shortDate(first)}` : ""}</span></div>
-        <div className="es-cert-nets">{h.chains.map((c) => <span key={c.chainId} title={networkName(c.network)}><TokenLogo symbol={NET_COIN[c.network] ?? "?"} />{networkName(c.network).replace(/ (Testnet|Nile|Sepolia)$/, "")}</span>)}</div>
-        <Link href={`/invest/products/${h.projectId}`} className="es-cert-open">Open project <ArrowUpRight className="ext-arrow" size={14} strokeWidth={2.4} aria-hidden="true" /></Link>
+    <article className="es-tile">
+      <header>
+        <span className="es-cert-thumb">{image ? <Image src={image} alt="" fill sizes="56px" unoptimized={image.startsWith("/api/")} /> : <b>{h.title.slice(0, 2).toUpperCase()}</b>}</span>
+        <div><small>{serial}</small><h3>{h.title}</h3></div>
+        <span className="es-tile-nets">{h.chains.map((c) => <TokenLogo key={c.chainId} symbol={NET_COIN[c.network] ?? "?"} />)}</span>
       </header>
-      <div className="es-cert-main">
-        <div className="es-cert-hold">
-          <small>Blocks held</small>
-          <strong>{owned.toLocaleString("en-US")}</strong>
-          <div className="es-cert-tiles" aria-hidden="true">{Array.from({ length: tiles }, (_, i) => <i key={i} style={{ animationDelay: `${i * 20}ms` }} />)}{owned > tiles ? <em>+{(owned - tiles).toLocaleString("en-US")}</em> : null}</div>
-          <dl>
-            {total ? <div><dt>Share of {h.title}</dt><dd>{((owned / total) * 100).toLocaleString("en-US", { maximumFractionDigits: 3 })}%</dd></div> : null}
-            {price ? <div><dt>Value at today&apos;s price</dt><dd>{(owned * Number(price) / 1e6).toLocaleString("en-US", { maximumFractionDigits: 2 })} USDT</dd></div> : null}
-            <div><dt>Invested</dt><dd>{paidUsdt ? `${paidUsdt.toLocaleString("en-US", { maximumFractionDigits: 2 })} USDT` : otherPaid.length ? "" : "—"}{otherPaid.length ? <span>{paidUsdt ? " + " : ""}{otherPaid.join(" + ")}</span> : null}</dd></div>
-          </dl>
-        </div>
-        <div className="es-cert-ledger">
-          <p>Purchase history</p>
-          {buys.length ? <ol>{buys.map((b) => {
-            const n = b.quantity ? formatShares(b.quantity, unitsPerBlockOf(b)) : "—";
-            return <li key={b.id}>
-              <time dateTime={b.at}>{shortDate(b.at)}</time>
-              <span className="es-dots" />
-              <span>{n} {n === "1" ? "block" : "blocks"}</span>
-              <b>{b.symbol ? <TokenLogo symbol={b.symbol} /> : null}{atomic(b.amountAtomic) && b.decimals !== null ? amount(b.amountAtomic, b.decimals, b.symbol ?? "") : "—"}</b>
-              {b.explorerUrl ? <a href={b.explorerUrl} target="_blank" rel="noopener noreferrer" aria-label="View transaction"><ArrowUpRight className="ext-arrow" size={14} strokeWidth={2.4} aria-hidden="true" /></a> : <span />}
-            </li>;
-          })}</ol> : <p className="es-empty">Purchases will be listed here.</p>}
-        </div>
+      <div className="es-tile-hold">
+        <strong>{owned.toLocaleString("en-US")}</strong><span>{owned === 1 ? "block" : "blocks"}</span>
+        <div className="es-cert-tiles" aria-hidden="true">{Array.from({ length: shown }, (_, i) => <i key={i} style={{ animationDelay: `${i * 20}ms` }} />)}{owned > shown ? <em>+{(owned - shown).toLocaleString("en-US")}</em> : null}</div>
       </div>
-      <footer className="es-cert-div">
-        <div className="es-cert-div-head"><p>Dividends</p><span>{claims.length ? `${claims.length} ${claims.length === 1 ? "payout" : "payouts"} claimed` : "First dividends after 20 Feb 2027"}</span></div>
-        {h.chains.map((c) => {
-          const can = atomic(c.claimableAtomic) ? BigInt(c.claimableAtomic) : 0n;
-          return (
-            <div key={c.chainId} className="es-cert-pay">
-              <TokenLogo symbol={NET_COIN[c.network] ?? "?"} />
-              <div><b>{networkName(c.network)}</b><small>{formatShares(c.shares, perBlock)} shares on this network</small></div>
-              <div><small>Ready to claim</small><b>{amount(c.claimableAtomic, c.usdtDecimals, "USDT")}</b></div>
-              <div><small>Claimed</small><b>{amount(c.claimedAtomic, c.usdtDecimals, "USDT")}</b></div>
-              <button type="button" className="iv-button iv-small iv-primary" disabled={can === 0n} onClick={() => onClaim({ type: "CLAIM", projectId: h.projectId, chainId: c.chainId }, networkName(c.network))}>Claim</button>
-            </div>
-          );
-        })}
-        {claims.length ? <ul className="es-claims">{claims.map((c) => <li key={c.id}><time dateTime={c.at}>{shortDate(c.at)}</time><span>{networkName(c.network)}</span><b>+{atomic(c.amountAtomic) && c.decimals !== null ? amount(c.amountAtomic, c.decimals, c.symbol ?? "USDT") : "—"}</b></li>)}</ul> : null}
-      </footer>
+      <dl className="es-tile-facts">
+        <div><dt>Share</dt><dd>{total ? `${((owned / total) * 100).toLocaleString("en-US", { maximumFractionDigits: 3 })}%` : "—"}</dd></div>
+        <div><dt>Value today</dt><dd>{price ? `${(owned * Number(price) / 1e6).toLocaleString("en-US", { maximumFractionDigits: 2 })} USDT` : "—"}</dd></div>
+        <div><dt>Ready to claim</dt><dd className={claimable > 0n ? "es-up" : ""}>{units(claimable.toString(), 6)} USDT</dd></div>
+      </dl>
+      <div className="es-tile-actions">
+        <button type="button" className="es-tile-more" onClick={() => setOpen(true)}>Details</button>
+        {(() => { const c = h.chains.find((x) => atomic(x.claimableAtomic) && BigInt(x.claimableAtomic) > 0n); return <button type="button" className="iv-button iv-small iv-primary" disabled={!c} onClick={() => c && onClaim({ type: "CLAIM", projectId: h.projectId, chainId: c.chainId }, networkName(c.network))}>Claim</button>; })()}
+      </div>
+      {open ? <Modal title={`${h.title} · ${serial}`} onClose={() => setOpen(false)}>
+        <div className="es-detail">
+          <p className="es-detail-sub">Held by {holder}{first ? ` · since ${shortDate(first)}` : ""} · <Link href={`/invest/products/${h.projectId}`}>Open project <ArrowUpRight className="ext-arrow" size={14} strokeWidth={2.4} aria-hidden="true" /></Link></p>
+          <dl className="es-tile-facts">
+            <div><dt>Blocks</dt><dd>{owned.toLocaleString("en-US")}</dd></div>
+            <div><dt>Invested</dt><dd>{paidUsdt ? `${paidUsdt.toLocaleString("en-US", { maximumFractionDigits: 2 })} USDT` : otherPaid.join(" + ") || "—"}{paidUsdt && otherPaid.length ? ` + ${otherPaid.join(" + ")}` : ""}</dd></div>
+          </dl>
+          <div className="es-cert-ledger"><p>Purchase history</p>{ledger}</div>
+          <div className="es-cert-div">
+            <div className="es-cert-div-head"><p>Dividends</p><span>{claims.length ? `${claims.length} ${claims.length === 1 ? "payout" : "payouts"} claimed` : "First dividends after 20 Feb 2027"}</span></div>
+            {h.chains.map((c) => {
+              const can = atomic(c.claimableAtomic) ? BigInt(c.claimableAtomic) : 0n;
+              return (
+                <div key={c.chainId} className="es-cert-pay">
+                  <TokenLogo symbol={NET_COIN[c.network] ?? "?"} />
+                  <div><b>{networkName(c.network)}</b><small>{formatShares(c.shares, perBlock)} shares on this network</small></div>
+                  <div><small>Ready to claim</small><b>{amount(c.claimableAtomic, c.usdtDecimals, "USDT")}</b></div>
+                  <div><small>Claimed</small><b>{amount(c.claimedAtomic, c.usdtDecimals, "USDT")}</b></div>
+                  <button type="button" className="iv-button iv-small iv-primary" disabled={can === 0n} onClick={() => { setOpen(false); onClaim({ type: "CLAIM", projectId: h.projectId, chainId: c.chainId }, networkName(c.network)); }}>Claim</button>
+                </div>
+              );
+            })}
+            {claims.length ? <ul className="es-claims">{claims.map((c) => <li key={c.id}><time dateTime={c.at}>{shortDate(c.at)}</time><span>{networkName(c.network)}</span><b>+{atomic(c.amountAtomic) && c.decimals !== null ? amount(c.amountAtomic, c.decimals, c.symbol ?? "USDT") : "—"}</b></li>)}</ul> : null}
+          </div>
+        </div>
+      </Modal> : null}
     </article>
   );
 }
@@ -444,7 +453,7 @@ export function MultichainEarnings() {
           You don’t own any shares yet, so there is nothing to claim. <Link href="/invest/home">Choose your blocks</Link>
         </p>
       ) : null}
-      <div className="es-certs">{items.map((h: Holding) => <Certificate key={h.projectId} h={h} holder={user.name} buys={buys.filter((b) => b.projectId === h.projectId)} claims={claims.filter((c) => c.projectId === h.projectId)} onClaim={(command, network) => setClaim({ command, network })} />)}</div>
+      <div className="es-tiles">{items.map((h: Holding) => <Certificate key={h.projectId} h={h} holder={user.name} buys={buys.filter((b) => b.projectId === h.projectId)} claims={claims.filter((c) => c.projectId === h.projectId)} onClaim={(command, network) => setClaim({ command, network })} />)}</div>
       <ComingSoonRow what="Earnings from INFRA projects will appear here when INFRA launches." />
       {claim ? (
         <MultichainReview
