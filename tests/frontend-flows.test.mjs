@@ -328,6 +328,7 @@ test('buying with USDT adds the one-time allowance step by itself and goes strai
     './platform/ReidMobile': { ReidApprovalQr: ({ url }) => React.createElement('img', { alt: 'Approval QR', 'data-url': url }) },
     './InvestorUI': { ...ui, Modal: ({ title, children }) => React.createElement('section', { role: 'dialog', 'aria-label': title }, children) },
     './ProjectOverview': { ProjectOverview: () => null, SupplyTiles: () => null },
+    './PublicProject': { DashboardProjectStory: ({ buy }) => React.createElement('section', { id: 'invest' }, buy.panel) },
     './ShareAllocation': { ShareAllocation: () => null },
     'next/link': ({ href, children, ...rest }) => React.createElement('a', { href, ...rest }, children),
     '@/lib/platform/client': { PlatformError, api: async (path, options = {}) => {

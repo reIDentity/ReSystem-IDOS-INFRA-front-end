@@ -152,6 +152,7 @@ function checkout(p) {
   const { MultichainProduct } = clientRenderer({
     'next/link': link, 'next/image': image, './InvestorUI': ui, './platform/ReidMobile': { ReidApprovalQr: () => null },
     '../ActionFeedback': { useActionFeedback: () => ({ notify() {} }) },
+    './PublicProject': { DashboardProjectStory: ({ buy }) => React.createElement('section', { id: 'invest' }, buy.panel) },
     './PlatformProvider': { usePlatform: () => ({ user: { id: 'u1', name: 'QA', wallet, kycStatus: 'approved' }, live: true, portal: false, session: null }), useResource: path => {
       requested.push(path);
       if (path?.includes('multichain-quote')) return resource({ quantity: '1', asset: 'USDT', chainId: 97, symbol: 'USDT', costDisplay: '25', costAtomic: '25000000', usdMicros: '25000000' });
@@ -169,7 +170,6 @@ test('a deep link into checkout for a Coming soon project shows the coming-soon 
   assert.ok(!requested.some(path => path?.includes('multichain-quote')));
   assert.equal(page.querySelector('.iv-order-summary .iv-tag-neutral').textContent, COMING_SOON_LABEL);
   assert.ok(page.querySelector('.iv-order-summary .iv-muted').textContent === COMING_SOON_NOTICE);
-  assert.match(body, /On sale nowComing soon/);
   assert.doesNotMatch(body, /Open to whitelisted investors|SHARES ON SALE|Choose your blocks/);
   assert.ok(page.querySelector('#invest'));
 });

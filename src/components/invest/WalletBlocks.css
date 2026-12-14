@@ -74,3 +74,8 @@
 .iv-mcw-activity-row .iv-mcw-amount { font-size:14px; }
 @media (max-width:1099px) { .iv-wallet-split { grid-template-columns:1fr; } }
 @media (max-width:767px) { .iv-mcw-activity-row { grid-template-columns:auto minmax(0,1fr) auto; } .iv-mcw-activity-row > .iv-act-side { justify-items:end; } }
+
+/* Decided project page inside the dashboard */
+.iv-dashboard-project { margin-top:4px; }
+.iv-dashboard-project .iv-dashboard-buy { display:grid; gap:14px; margin-top:6px; padding:20px; border-radius:18px; background:#f7faff; border:1px solid #e4eaf4; box-shadow:none; }
+.iv-dashboard-project .iv-dashboard-buy .iv-button.iv-primary { min-height:52px; border-radius:16px; font-size:16px; }

@@ -34,6 +34,8 @@ async function siteGate(request: NextRequest) {
   const go = (to: string) => { const response = NextResponse.redirect(new URL(to, request.url)); response.headers.set("Cache-Control", "no-store"); return response; };
   if (pathname === "/access") return reid ? go(safeNext(request.nextUrl.searchParams.get("next")) === "/" ? "/invest/home" : safeNext(request.nextUrl.searchParams.get("next"))) : null;
   if (pathname === "/") return go(reid ? "/invest/home" : "/access");
+  // Signed-in investors see projects inside their dashboard, not the public page.
+  if (reid && /^\/projects\/[A-Za-z0-9_-]+$/.test(pathname)) return go(`/invest/products/${pathname.slice("/projects/".length)}`);
   if (isOpenPath(pathname) || reid) return null;
   return go(`/access?next=${encodeURIComponent(`${pathname}${search}`)}`);
 }

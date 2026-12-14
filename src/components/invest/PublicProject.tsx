@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import useSWR from "swr";
 import type { ChainsResponse, ProjectSupplyResponse, SalePhasesResponse } from "@/lib/platform/api.generated";
 import type { Project, ProjectState } from "@/lib/platform/types";
@@ -19,7 +19,9 @@ import "./ProductDetail.css";
 import styles from "./ProjectPageDesign.module.css";
 
 const readOptions = { shouldRetryOnError: false, refreshInterval: 30000 };
-function ProjectPage({ id, initialProject }: { id: string; initialProject?: Project }) {
+/** In the dashboard the block calculator drives the real purchase: the quantity is shared and `panel` replaces the sign-in CTA. */
+export type DashboardBuy = { qty: number; onQty: (n: number) => void; panel: ReactNode };
+function ProjectPage({ id, initialProject, buy }: { id: string; initialProject?: Project; buy?: DashboardBuy }) {
   const project = useSWR(["public-project", id], () => readPublicProject<Project>(id), { ...readOptions, ...(initialProject ? { fallbackData: initialProject, revalidateOnMount: false } : {}) });
   const p = project.error ? undefined : project.data;
   const multichain = p?.deploymentMode === "MULTICHAIN";
@@ -49,15 +51,13 @@ function ProjectPage({ id, initialProject }: { id: string; initialProject?: Proj
   const images = p?.media?.filter(m => m.mimeType.startsWith("image/") && /^[a-zA-Z0-9]{32,120}$/.test(m.cid)) ?? [];
   const totalBlocks = total && /^\d+$/.test(total) ? BigInt(total) : null;
   const why = whyBuyFor(p?.id);
-  return <div className={`investor-app iv-product iv-public-project ${styles.publicPage} ${simple.page}`}><div className={`iv-frame ${styles.publicFrame}`}>
-    <header className={`iv-header iv-public-header ${styles.publicHeader}`}><Link href="/" aria-label="Exclusive Seed website"><InvestorLogo /></Link><nav aria-label="Project navigation"><a href="#product">Products</a><a href="#why-buy">Why buy</a><a href="#invest">Buy shares</a></nav><Link className="iv-button iv-primary" href={signIn} prefetch={false}>Invest now</Link></header>
-    <main className={simple.main}>
+  const body = <>
       <DataState publicView loading={project.isLoading} error={project.error} onRetry={() => void project.mutate()} />
       {!p && unavailable && <h1 className={simple.title}>Project unavailable</h1>}
       {p && <>
         <section className={simple.hero} aria-label="Project introduction">
           <div className={simple.heroCopy}>
-            <Link className={simple.back} href="/#where">← All products</Link>
+            <Link className={simple.back} href={buy ? "/invest/home" : "/#where"}>← All products</Link>
             <span className={simple.status}><i className={!comingSoon && available ? simple.live : ""} />{comingSoon ? COMING_SOON_LABEL : available ? "Open to whitelisted investors" : limit === null ? "Availability unverified" : "Purchases closed"}</span>
             <h1 className={simple.title}>{p.title}</h1>
             <p className={simple.lead}>{p.description || "Project information is temporarily unavailable."}</p>
@@ -83,7 +83,7 @@ function ProjectPage({ id, initialProject }: { id: string; initialProject?: Proj
         <section id="invest" className={simple.card} aria-label="Choose your blocks">
           <h2>{comingSoon ? COMING_SOON_LABEL : "Choose your blocks"}</h2>
           {!comingSoon && view?.current?.whitelist && <p className={simple.phase}>{view.current.name} · Early access · Sign in to check early-access eligibility.</p>}
-          {comingSoon ? <p className={simple.notice}>{COMING_SOON_NOTICE}</p> : price && available ? <BlockCalculator id={p.id} price={price} available={available} totalBlocks={totalBlocks} minimum={minimumBlocks(p)} phase={view?.current?.name} /> : <><p className={simple.notice}>{limit === null ? "Checking what is on sale…" : "Purchases are not open right now. Please check back soon."}</p><Link className={`iv-button iv-primary ${simple.cta}`} href={signIn} prefetch={false}>Invest now<span aria-hidden="true">→</span></Link></>}
+          {comingSoon ? <p className={simple.notice}>{COMING_SOON_NOTICE}</p> : price && available ? <BlockCalculator id={p.id} price={price} available={available} totalBlocks={totalBlocks} minimum={minimumBlocks(p)} phase={view?.current?.name} buy={buy} /> : <><p className={simple.notice}>{limit === null ? "Checking what is on sale…" : "Purchases are not open right now. Please check back soon."}</p>{buy ? null : <Link className={`iv-button iv-primary ${simple.cta}`} href={signIn} prefetch={false}>Invest now<span aria-hidden="true">→</span></Link>}</>}
         </section>
 
         {why && <section id="why-buy" className={simple.card} aria-label={`Why buy ${p.title}`}>
@@ -102,18 +102,23 @@ function ProjectPage({ id, initialProject }: { id: string; initialProject?: Proj
           {documents.map(m => <a className={simple.doc} href={publicIpfsUrl(m.cid)} target="_blank" rel="noopener noreferrer" key={m.cid}>{m.filename} ↗</a>)}
         </details> : null}
       </>}
-    </main>
+  </>;
+  if (buy) return <div className={`iv-public-project iv-dashboard-project ${simple.page}`}><div className={simple.main}>{body}</div></div>;
+  return <div className={`investor-app iv-product iv-public-project ${styles.publicPage} ${simple.page}`}><div className={`iv-frame ${styles.publicFrame}`}>
+    <header className={`iv-header iv-public-header ${styles.publicHeader}`}><Link href="/" aria-label="Exclusive Seed website"><InvestorLogo /></Link><nav aria-label="Project navigation"><a href="#product">Products</a><a href="#why-buy">Why buy</a><a href="#invest">Buy shares</a></nav><Link className="iv-button iv-primary" href={signIn} prefetch={false}>Invest now</Link></header>
+    <main className={simple.main}>{body}</main>
   </div></div>;
 }
 
 function formatCount(value: bigint) { return value.toLocaleString("en-US"); }
 
 /** The real supply as 20 tiles (5% each), the current phase, then the quantity picker starting at the project minimum. */
-function BlockCalculator({ id, price, available, totalBlocks, minimum, phase }: { id: string; price: bigint; available: bigint; totalBlocks: bigint | null; minimum: number; phase?: string }) {
+function BlockCalculator({ id, price, available, totalBlocks, minimum, phase, buy }: { id: string; price: bigint; available: bigint; totalBlocks: bigint | null; minimum: number; phase?: string; buy?: DashboardBuy }) {
   const max = available > 100000n ? 100000 : Number(available);
   const min = Math.min(Math.max(1, minimum), max);
-  const [qty, setQty] = useState(min);
-  const set = (n: number) => setQty(Math.min(max, Math.max(min, Math.floor(n) || min)));
+  const [ownQty, setOwnQty] = useState(min);
+  const qty = buy ? Math.min(max, Math.max(min, buy.qty || min)) : ownQty;
+  const set = (n: number) => { const next = Math.min(max, Math.max(min, Math.floor(n) || min)); if (buy) buy.onQty(next); else setOwnQty(next); };
   const usd = (n: number) => units((price * BigInt(n)).toString(), 6);
   const picks = [1, 2, 4, 8, 20].map(k => k * min).filter((n, i, all) => n <= max && all.indexOf(n) === i);
   const sold = totalBlocks !== null ? totalBlocks - available : null;
@@ -128,20 +133,24 @@ function BlockCalculator({ id, price, available, totalBlocks, minimum, phase }: 
       <div className={simple.legend}><span><i className={simple.keyTaken} />Sold out · {sold !== null ? formatCount(sold) : "—"}</span><span><i className={simple.keyOpen} />{current} · on sale now · {formatCount(available)}</span><span>Each tile = 5%</span></div>
       <p className={simple.phaseNow}><strong>{current}</strong> · Open now to whitelisted investors</p>
     </div>
+    {buy ? null : <>
     <h3 className={simple.pickTitle}>How many blocks?</h3>
     <p className={simple.hint}>1 block = {usd(1)} USDT.{min > 1 ? <b> Minimum {min} blocks ({usd(min)} USDT).</b> : null}</p>
     <div className={simple.picks} role="group" aria-label="Choose number of blocks">
       {picks.map(n => <button type="button" key={n} aria-pressed={qty === n} className={qty === n ? simple.on : ""} onClick={() => set(n)}><strong>{n} block{n === 1 ? "" : "s"}</strong><span>{usd(n)} USDT</span></button>)}
     </div>
     <div className={simple.stepper}><button type="button" aria-label="Fewer blocks" onClick={() => set(qty - 1)} disabled={qty <= min}>−</button><input inputMode="numeric" aria-label="Number of blocks" value={qty} onChange={e => set(Number(e.target.value.replace(/\D/g, "")))} /><button type="button" aria-label="More blocks" onClick={() => set(qty + 1)} disabled={qty >= max}>+</button><span>of {formatCount(available)} on sale</span></div>
+    </>}
     <div className={simple.summary} aria-live="polite">
       <div><span>You pay</span><strong>{usd(qty)} USDT</strong><small>{qty} × {usd(1)} USDT · or BNB, ETH, TRX at the live rate</small></div>
       <div><span>You own</span><strong>{qty} block{qty === 1 ? "" : "s"}</strong><small>{share} of all shares</small></div>
       <div><span>Income</span><strong>From 20 Feb 2027</strong><small>Lifelong, across the full ecosystem</small></div>
     </div>
-    <Link className={`iv-button iv-primary ${simple.cta}`} href={href} prefetch={false}>Invest now<span aria-hidden="true">→</span></Link>
+    {buy ? buy.panel : <Link className={`iv-button iv-primary ${simple.cta}`} href={href} prefetch={false}>Invest now<span aria-hidden="true">→</span></Link>}
     <p className={simple.fine}>{current} sale is open to whitelisted (HNI) investors with approved KYC. No funds move until you approve in reID. Returns are not guaranteed.</p>
   </div>;
 }
 
 export function PublicProject({ id, initialProject }: { id: string; initialProject?: Project }) { return <ActionFeedbackProvider><ProjectPage id={id} initialProject={initialProject} /></ActionFeedbackProvider>; }
+/** The decided project page inside the dashboard (no public header); the calculator buys for real. */
+export function DashboardProjectStory({ id, buy }: { id: string; buy: DashboardBuy }) { return <ProjectPage id={id} buy={buy} />; }

@@ -64,7 +64,7 @@ test('reID is the only way in: no password, entry screen without a session, dash
   assert.match((await at('/', 're_site_access=whatever')).headers.get('location'), /\/access$/);
   assert.match((await at('/', 'resystem_session=s')).headers.get('location'), /\/invest\/home$/);
   assert.match((await at('/access', 'resystem_session=s')).headers.get('location'), /\/invest\/home$/);
-  assert.equal((await at('/projects/idos-1', 'resystem_session=s')).headers.get('location'), null);
+  assert.match((await at('/projects/idos-1', 'resystem_session=s')).headers.get('location'), /\/invest\/products\/idos-1$/);
   assert.equal((await at('/access')).headers.get('location'), null);
 });
 
@@ -207,6 +207,7 @@ function checkout({ project = {}, phase = {}, kycStatus = 'approved', api, porta
     './platform/ReidMobile': { ReidApprovalQr: () => null },
     './InvestorUI': ui,
     './ProjectOverview': { ProjectOverview: () => null, SupplyTiles: () => null },
+    './PublicProject': { DashboardProjectStory: ({ buy }) => React.createElement('section', { id: 'invest' }, buy.panel) },
     './ShareAllocation': { ShareAllocation: () => null },
     'next/link': ({ href, children, ...rest }) => React.createElement('a', { href, ...rest }, children),
     '@/lib/platform/client': { PlatformError, api: async (path, options = {}) => { calls.push([path, options.body]); if (api) return api(path, options); return { id: 't1', status: 'AWAITING_APPROVAL', approvalUrl: null }; } },

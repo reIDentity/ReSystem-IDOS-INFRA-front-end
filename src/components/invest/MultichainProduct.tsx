@@ -1,4 +1,5 @@
 "use client";
+import { DashboardProjectStory } from "./PublicProject";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type {
   ChainsResponse,
@@ -148,40 +149,8 @@ export function MultichainProduct({ id }: { id: string }) {
     <InvestorShell page="product" title={p?.title || "Project details"} subtitle="One project, available on several networks. Shares bought on any network come from the same supply.">
       <DataState loading={project.isLoading || supply.isLoading} error={project.error || supply.error} onRetry={() => { void project.mutate(); void supply.mutate(); }} />
       <div className={`iv-product-detail iv-pd-page ${styles.content}`}>
-        <ProjectOverview
-          project={project}
-          state={{ data: state, error: supply.error, isLoading: supply.isLoading, mutate: () => supply.mutate() }}
-          revenue={NO_REVENUE}
-          saleLimit={saleLimit}
-          supplyTotal={s?.maxFractions}
-          nativePrice={null}
-          usdtPrice={current?.priceUsdtMicros}
-          issuedPercent={issuedPercent}
-          view={view}
-          yourShares={holding ? shares(holding.totalShares) : portfolio.data && !portfolio.error ? "0" : "—"}
-          claimTotals={portfolio.data && !portfolio.error ? { REAED: 0n, USDT: claimable } : null}
-          ownsShares={!!owned}
-          allocationLoading={supply.isLoading}
-          networks={networks}
-        />
-
-        <Panel className={`iv-invest-panel ${styles.choosePanel}`}>
-          <div id="invest" className="iv-invest-anchor" />
-          <div className={styles.chooseLayout}>
-            <div className={styles.chooseSummary}>
-              <div className="iv-panel-toolbar">
-                <div><p className="iv-eyebrow">INVEST / {p?.title.toUpperCase() || "PROJECT"}</p><h2>Choose your shares</h2></div>
-                <div className="iv-document-links">
-                  {documents.length ? documents.map((document) => <a className="iv-button iv-document" href={publicIpfsUrl(document.cid)} target="_blank" rel="noopener noreferrer" key={document.cid}><AssetIcon name="92135" width={16} />{document.filename} ↗</a>) : <span className="iv-pd-document-empty"><AssetIcon name="92135" width={16} />No documents published</span>}
-                </div>
-              </div>
-              <ShareAllocation total={s?.maxFractions} issued={s?.sold} remaining={s?.available} phased view={view} saleLimit={saleLimit} walletLimit={null} asset="USDT" saleOpen={anyOpen} paused={false} noGas={false} phasedLoading={supply.isLoading} selected={allowed ? quantity : undefined} comingSoon={comingSoon} />
-            </div>
-            <div className={styles.chooseActions}>
-              <div className={styles.supplyPanel}>
-                <div className="iv-block-legend"><span><i className="iv-pd-issued-key" />ISSUED</span><span><i className="iv-legend-available" />ON SALE</span><span><i className="iv-pd-later-key" />NOT ON SALE</span><span><i className="iv-pd-reserved-key" />SOLD OUT</span><span><i className="iv-legend-selected" />SELECTED</span><span>SUPPLY OVERVIEW · 5% PER TILE</span></div>
-                <div className="iv-block-progress" aria-hidden="true">{issuedPercent !== "—" ? <span style={{ width: issuedPercent }} /> : null}</div>
-                <div className="iv-block-grid-wrap"><SupplyTiles issued={s?.sold} maximum={s?.maxFractions} selected={allowed ? quantity : "0"} reserved={s?.reservedBlocks} onSale={saleLimit?.toString()} /></div>
+        <DashboardProjectStory id={id} buy={{ qty: valid ? Number(quantity) : 0, onQty: (n) => setQuantity(String(n)), panel: (
+              <div className={`iv-order-summary iv-dashboard-buy ${styles.orderSummary}`}>
                 {comingSoon ? null : <>
                 <div className="iv-block-controls">
                   <div>
@@ -194,8 +163,6 @@ export function MultichainProduct({ id }: { id: string }) {
                 </div>
                 {!valid ? <p className="iv-form-error" role="alert">Enter a whole share quantity greater than zero.</p> : !minimumOk ? <p className="iv-form-error" role="alert">{phaseRemaining !== null && phaseRemaining < BigInt(minBlocks) ? `Only ${units(String(phaseRemaining), 0)} shares remain in this phase, so this purchase must be exactly ${units(String(phaseRemaining), 0)}.` : `The minimum purchase for this project is ${minBlocks} ${minBlocks === 1 ? "share" : "shares"}.`}</p> : saleLimit !== null && saleLimit > 0n && !allowed ? <p className="iv-form-error">Choose up to {units(String(saleLimit), 0)} shares.</p> : null}
                 </>}
-              </div>
-              <div className={`iv-order-summary ${styles.orderSummary}`}>
                 {comingSoon ? null : <>
                 <p className="iv-eyebrow">PAY WITH</p>
                 {options.length ? (
@@ -237,9 +204,7 @@ export function MultichainProduct({ id }: { id: string }) {
                 <p className="iv-muted">{notice === "coming_soon" ? COMING_SOON_NOTICE : saleLimit === 0n ? (current && !anyOpen ? "Sales haven't opened yet." : "There are no shares on sale now.") : notice === "kyc" ? KYC_NOTICE : notice === "hni" ? <>{HNI_NOTICE} <Link className="iv-text-link" href="/invest/support">Contact support</Link> to join the waitlist.</> : "You'll approve the payment in your reID app. The first USDT payment on a network asks you to approve twice."}</p>
                 <small>Returns depend on future revenue. Review the exact transaction before signing.</small>
               </div>
-            </div>
-          </div>
-        </Panel>
+        ) }} />
 
         {owned && holding ? (
           <Panel title="Your shares on each network" subtitle={portfolio.data?.tronWallet ? `EVM ${portfolio.data.wallet} · TRON ${portfolio.data.tronWallet}` : undefined}>
