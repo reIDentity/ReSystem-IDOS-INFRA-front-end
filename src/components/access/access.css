@@ -40,3 +40,4 @@
 @media (max-width: 420px) { .access-card { margin: auto 0; padding-top: 34px; } .access-hero .access-brand { font-size: 19px; height: 52px; } }
 .access-hero .access-brand img { width: 24px !important; height: auto !important; }
 .access-ctas { grid-template-columns: 1fr !important; }
+.access-ctas.access-ctas-two { grid-template-columns: 1fr 1fr !important; margin-top: 6px; } .access-card .access-sub { margin: -6px 0 18px; }

@@ -55,7 +55,20 @@ function loadProxy(env) {
   }, {}, {}, { process: { env } }).load('src/proxy.ts');
 }
 
-test('the proxy stores a ?ref= code on any page (last link wins) and keeps the investor sign-in gate', async () => {
+test('reID is the only way in: no password, entry screen without a session, dashboard with one', async () => {
+  const { NextRequest } = require('next/server');
+  const { proxy } = loadProxy({ NODE_ENV: 'production', SITE_ACCESS_PASSWORD: 'anything' });
+  const at = (path, cookie) => proxy(new NextRequest(`https://investor.example.invalid${path}`, cookie ? { headers: { cookie } } : undefined));
+  assert.match((await at('/')).headers.get('location'), /\/access$/);
+  assert.match((await at('/projects/idos-1')).headers.get('location'), /\/access\?next=%2Fprojects%2Fidos-1$/);
+  assert.match((await at('/', 're_site_access=whatever')).headers.get('location'), /\/access$/);
+  assert.match((await at('/', 'resystem_session=s')).headers.get('location'), /\/invest\/home$/);
+  assert.match((await at('/access', 'resystem_session=s')).headers.get('location'), /\/invest\/home$/);
+  assert.equal((await at('/projects/idos-1', 'resystem_session=s')).headers.get('location'), null);
+  assert.equal((await at('/access')).headers.get('location'), null);
+});
+
+test('the proxy stores a ?ref= code on any page (last link wins), sends visitors without reID to the entry screen, and keeps the investor sign-in gate', async () => {
   const { NextRequest } = require('next/server');
   const env = { NODE_ENV: 'production' };
   const { proxy, config } = loadProxy(env);
@@ -70,7 +83,7 @@ test('the proxy stores a ?ref= code on any page (last link wins) and keeps the i
     assert.match(cookie, /Secure/);
     env.NODE_ENV = 'development';
     assert.doesNotMatch((await proxy(new NextRequest('http://localhost:3000/?ref=abc123'))).headers.get('set-cookie'), /Secure/);
-    assert.equal(landing.headers.get('location'), null);
+    assert.match(landing.headers.get('location'), /\/access$/); // reID-only entry screen; the referral cookie still rides on the redirect
     assert.equal((await proxy(new NextRequest('https://investor.example.invalid/?ref=x'))).headers.get('set-cookie'), null);
     const gated = await proxy(new NextRequest('https://investor.example.invalid/invest/home?ref=abc123'));
     assert.equal(gated.status, 307);

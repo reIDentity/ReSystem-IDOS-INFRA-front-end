@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import { DashboardLanding } from "./DashboardLanding";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -505,6 +506,7 @@ export function MultichainHome() {
         ))}
       </div>
       <DataState loading={wallet.isLoading || portfolio.isLoading} error={wallet.error || portfolio.error} onRetry={() => { void wallet.mutate(); void portfolio.mutate(); }} />
+      <DashboardLanding />
       <Panel title="Recent activity">
         <MultichainActivityFeed limit={5} />
         <Link className="iv-button iv-small" href="/invest/activity">

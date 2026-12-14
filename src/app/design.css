@@ -435,3 +435,8 @@ input[type="range"].range-lime { background: linear-gradient(to right,#0091ff va
   .home-product h3 { font-size: 22px; }
   .home-product-pitch { font-size: 15px; }
 }
+/* Former home page inside the investor dashboard: reset container width/padding to the panel. */
+.dashboard-landing { margin: 8px 0; font-family: var(--font-plex), sans-serif; color: #3d3d3d; }
+.dashboard-landing .hero-heading { font-size: clamp(30px, 5vw, 56px); }
+.dashboard-landing .hero-infra { font-size: min(96px, calc((100vw - 80px) / 9.6)); }
+.dashboard-landing > section, .dashboard-landing section { padding-left: 0 !important; padding-right: 0 !important; }

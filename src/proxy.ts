@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { openSession, safeInvestorPath, SESSION_COOKIE } from "@/lib/auth/security";
 import { referralCookie, referralFromUrl } from "@/lib/referral-link";
-import { ACCESS_COOKIE, hasSiteAccess, isOpenPath, REID_SESSION_COOKIES } from "@/lib/site-access";
+import { isOpenPath, REID_SESSION_COOKIES, safeNext } from "@/lib/site-access";
 
 // A `?ref=CODE` link on any page stores the code for checkout (last link wins).
 function withReferral(request: NextRequest, response: NextResponse) {
@@ -26,17 +26,16 @@ async function investorGate(request: NextRequest) {
 
 // Invite-only gate (on when SITE_ACCESS_PASSWORD is set): pages need the access cookie,
 // except the gate itself and reID sign-in / create under /invest.
+// Step 1 of the site: a reID sign-in is the only way in (no password). Without one, every page
+// goes to /access (Login with reID / Create reID). Signed-in visitors start in their dashboard.
 async function siteGate(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  // Someone signed in with reID never needs the invite password.
   const reid = REID_SESSION_COOKIES.some(name => !!request.cookies.get(name)?.value);
-  if (pathname === "/access" && reid) return NextResponse.redirect(new URL(request.nextUrl.searchParams.get("next")?.startsWith("/") ? request.nextUrl.searchParams.get("next")! : "/", request.url));
-  if (isOpenPath(pathname) || reid || await hasSiteAccess(request.cookies.get(ACCESS_COOKIE)?.value)) return null;
-  const url = new URL("/access", request.url);
-  if (pathname !== "/") url.searchParams.set("next", `${pathname}${search}`);
-  const response = NextResponse.redirect(url);
-  response.headers.set("Cache-Control", "no-store");
-  return response;
+  const go = (to: string) => { const response = NextResponse.redirect(new URL(to, request.url)); response.headers.set("Cache-Control", "no-store"); return response; };
+  if (pathname === "/access") return reid ? go(safeNext(request.nextUrl.searchParams.get("next")) === "/" ? "/invest/home" : safeNext(request.nextUrl.searchParams.get("next"))) : null;
+  if (pathname === "/") return go(reid ? "/invest/home" : "/access");
+  if (isOpenPath(pathname) || reid) return null;
+  return go(`/access?next=${encodeURIComponent(`${pathname}${search}`)}`);
 }
 
 export async function proxy(request: NextRequest) {
