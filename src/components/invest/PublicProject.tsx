@@ -133,14 +133,12 @@ function BlockCalculator({ id, price, available, totalBlocks, minimum, phase, bu
       <div className={simple.legend}><span><i className={simple.keyTaken} />Sold out · {sold !== null ? formatCount(sold) : "—"}</span><span><i className={simple.keyOpen} />{current} · on sale now · {formatCount(available)}</span><span>Each tile = 5%</span></div>
       <p className={simple.phaseNow}><strong>{current}</strong> · Open now to whitelisted investors</p>
     </div>
-    {buy ? null : <>
     <h3 className={simple.pickTitle}>How many blocks?</h3>
     <p className={simple.hint}>1 block = {usd(1)} USDT.{min > 1 ? <b> Minimum {min} blocks ({usd(min)} USDT).</b> : null}</p>
     <div className={simple.picks} role="group" aria-label="Choose number of blocks">
       {picks.map(n => <button type="button" key={n} aria-pressed={qty === n} className={qty === n ? simple.on : ""} onClick={() => set(n)}><strong>{n} block{n === 1 ? "" : "s"}</strong><span>{usd(n)} USDT</span></button>)}
     </div>
     <div className={simple.stepper}><button type="button" aria-label="Fewer blocks" onClick={() => set(qty - 1)} disabled={qty <= min}>−</button><input inputMode="numeric" aria-label="Number of blocks" value={qty} onChange={e => set(Number(e.target.value.replace(/\D/g, "")))} /><button type="button" aria-label="More blocks" onClick={() => set(qty + 1)} disabled={qty >= max}>+</button><span>of {formatCount(available)} on sale</span></div>
-    </>}
     <div className={simple.summary} aria-live="polite">
       <div><span>You pay</span><strong>{usd(qty)} USDT</strong><small>{qty} × {usd(1)} USDT · or BNB, ETH, TRX at the live rate</small></div>
       <div><span>You own</span><strong>{qty} block{qty === 1 ? "" : "s"}</strong><small>{share} of all shares</small></div>

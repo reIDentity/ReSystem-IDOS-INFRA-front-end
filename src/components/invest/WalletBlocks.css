@@ -79,3 +79,13 @@
 .iv-dashboard-project { margin-top:4px; }
 .iv-dashboard-project .iv-dashboard-buy { display:grid; gap:14px; margin-top:6px; padding:20px; border-radius:18px; background:#f7faff; border:1px solid #e4eaf4; box-shadow:none; }
 .iv-dashboard-project .iv-dashboard-buy .iv-button.iv-primary { min-height:52px; border-radius:16px; font-size:16px; }
+/* Dashboard buy panel: the calculator's block picks drive quantity; pay options on a light background */
+.iv-dashboard-project .iv-dashboard-buy .iv-block-controls { display:none; }
+.iv-dashboard-project .iv-dashboard-buy .iv-pay-options { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:0; border:0; background:none; margin:8px 0 4px; }
+.iv-dashboard-project .iv-dashboard-buy .iv-pay-options label { background:#fff; border:1px solid #e4eaf4; color:#061b2e; padding:12px 14px; border-radius:14px; transition:border-color .2s, box-shadow .2s; }
+.iv-dashboard-project .iv-dashboard-buy .iv-pay-options label:hover { border-color:#9cc9ff; }
+.iv-dashboard-project .iv-dashboard-buy .iv-pay-options label.is-selected { border-color:#0091ff; box-shadow:0 0 0 3px rgba(0,145,255,.14); }
+.iv-dashboard-project .iv-dashboard-buy .iv-pay-options small { color:#667085; }
+.iv-dashboard-project .iv-dashboard-buy .iv-pay-add { padding:0; background:none; color:#0069c7 !important; font-size:13px; }
+.iv-dashboard-project .iv-dashboard-buy .iv-eyebrow { color:#667085; margin:0; }
+@media (max-width:767px) { .iv-dashboard-project .iv-dashboard-buy .iv-pay-options { grid-template-columns:1fr; } }
