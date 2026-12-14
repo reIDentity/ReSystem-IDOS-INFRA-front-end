@@ -120,3 +120,15 @@
 .es-tl-now { color:#0069c7; } .es-tl-now::after { border-color:#fff; }
 .es-tl-labels small { color:#667085; } .es-tl-labels b { color:#061b2e; } .es-tl-labels span { color:#067647; }
 .es-statement > .iv-muted { color:#667085; }
+/* Phones: tidy ledger lines and no stray band */
+@media (max-width:640px) {
+  .es-cert { background:linear-gradient(135deg,#7c5cff,#0091ff 45%,#12b76a); }
+  .es-cert-main, .es-cert-hold, .es-cert-ledger { background:#fff; }
+  .es-cert-ledger { padding:18px; }
+  .es-cert-ledger li { grid-template-columns:1fr auto 18px; grid-template-areas:"date paid link" "qty paid link"; row-gap:2px; padding:10px; background:#f7f9fc; margin-bottom:6px; }
+  .es-cert-ledger li time { grid-area:date; } .es-cert-ledger li > span:nth-of-type(2) { grid-area:qty; font-size:12px; color:#667085; }
+  .es-cert-ledger li > b { grid-area:paid; } .es-cert-ledger li > a, .es-cert-ledger li > span:last-child { grid-area:link; }
+  .es-cert-head { padding:16px; } .es-cert-title h3 { font-size:22px; }
+  .es-cert-hold > strong { font-size:52px; }
+  .es-cert-pay { gap:10px; } .es-cert-pay > div:nth-of-type(1) { flex:1 1 calc(100% - 52px); min-width:0; }
+}

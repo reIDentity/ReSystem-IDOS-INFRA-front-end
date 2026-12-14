@@ -26,7 +26,7 @@ export function Compare() {
           <p className="comparison-description mt-2 text-[17px] text-ink-soft">
             Two ways to earn, both growing with the full ecosystem.
           </p>
-          <div className="mt-6 overflow-x-auto">
+          <div className="comparison-table mt-6 overflow-x-auto">
             <table className="w-full min-w-[560px] border-collapse text-left">
               <thead>
                 <tr>
@@ -55,6 +55,15 @@ export function Compare() {
               </tbody>
             </table>
           </div>
+          <ul className="comparison-cards" aria-label="Equity compared with Product Incomes">
+            {rows.map(([label, a, b]) => (
+              <li key={label}>
+                <p>{label}</p>
+                <div><span className="comparison-tag comparison-tag-a">Equity</span><b>{a}</b></div>
+                <div><span className="comparison-tag">Product Incomes</span><b>{b}</b></div>
+              </li>
+            ))}
+          </ul>
         </div>
         </Reveal>
       </Container>

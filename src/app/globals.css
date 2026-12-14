@@ -1034,3 +1034,6 @@ button:active > .faq-icon img {
     translate: none !important;
   }
 }
+
+/* External-link arrow as an icon (the ↗ character turns into an emoji on iOS) */
+.ext-arrow { display:inline-block; vertical-align:-2px; margin-left:3px; flex:none; }

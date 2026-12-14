@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-import { ArrowLeft, ArrowRight, Check, Pause, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Pause, Play, ArrowUpRight } from "lucide-react";
 import { useInView, usePrefersReducedMotion } from "@/hooks/motion";
 import { catalogueProjectPath } from "@/lib/platform/public-project";
 import { projectArtworkUrl } from "@/lib/platform/media";
@@ -21,7 +21,7 @@ function ProjectArtwork({ row }: { row: LandingProject }) {
   const publicArtwork = media ? projectArtworkUrl(row.project.id, media.cid) : null;
   const artwork = publicArtwork && publicArtwork !== failed ? publicArtwork : brand?.image;
   return <div className="hero-showcase-cover" style={{ background: brand?.art || "#dceafa" }}>
-    {artwork ? <Image src={artwork} alt="" fill sizes="(max-width: 600px) 65vw, 320px" unoptimized={artwork === publicArtwork} draggable={false} onError={publicArtwork ? () => setFailed(publicArtwork) : undefined} /> : <span className="hero-showcase-art-empty" aria-hidden="true">↗</span>}
+    {artwork ? <Image src={artwork} alt="" fill sizes="(max-width: 600px) 65vw, 320px" unoptimized={artwork === publicArtwork} draggable={false} onError={publicArtwork ? () => setFailed(publicArtwork) : undefined} /> : <span className="hero-showcase-art-empty" aria-hidden="true"><ArrowUpRight className="ext-arrow" size={14} strokeWidth={2.4} aria-hidden="true" /></span>}
     <span className="hero-showcase-labels">{statusLabels(row).map(label => <span key={label} className="hero-showcase-category">{label}</span>)}</span>
   </div>;
 }

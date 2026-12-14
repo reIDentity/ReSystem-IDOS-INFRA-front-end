@@ -1,4 +1,5 @@
 "use client";
+import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import { DashboardLanding } from "./DashboardLanding";
 import { InvestSimulator } from "./InvestSimulator";
@@ -105,7 +106,7 @@ function NetworkCard({ network }: { network: Network }) {
       <div className="iv-action-row">
         <CopyButton value={network.address} />
         <a className="iv-button iv-small" href={network.explorerUrl} target="_blank" rel="noopener noreferrer">
-          Explorer ↗
+          Explorer <ArrowUpRight className="ext-arrow" size={14} strokeWidth={2.4} aria-hidden="true" />
         </a>
         <Link className="iv-button iv-small iv-primary" href={`/invest/deposit?network=${network.network}`}>
           Deposit
@@ -289,7 +290,7 @@ export function MultichainWithdraw() {
       <Panel title="Send from the reID app">
         <p>Your funds stay in your own reID wallet. To send USDT or a network coin to another address, open the reID app, choose the network and approve the transfer there.</p>
         <a className="iv-button iv-primary" href={approvalOrigin} target="_blank" rel="noopener noreferrer">
-          Open reID ↗
+          Open reID <ArrowUpRight className="ext-arrow" size={14} strokeWidth={2.4} aria-hidden="true" />
         </a>
       </Panel>
       <DataState loading={wallet.isLoading} error={wallet.error} onRetry={() => void wallet.mutate()} />
@@ -332,7 +333,7 @@ function Certificate({ h, buys, claims, onClaim, holder }: { h: Holding; buys: A
         <span className="es-cert-thumb">{image ? <Image src={image} alt="" fill sizes="72px" unoptimized={image.startsWith("/api/")} /> : <b>{h.title.slice(0, 2).toUpperCase()}</b>}</span>
         <div className="es-cert-title"><small>Share certificate · {serial}</small><h3>{h.title}</h3><span>Held by {holder}{first ? ` · since ${shortDate(first)}` : ""}</span></div>
         <div className="es-cert-nets">{h.chains.map((c) => <span key={c.chainId} title={networkName(c.network)}><TokenLogo symbol={NET_COIN[c.network] ?? "?"} />{networkName(c.network).replace(/ (Testnet|Nile|Sepolia)$/, "")}</span>)}</div>
-        <Link href={`/invest/products/${h.projectId}`} className="es-cert-open">Open project ↗</Link>
+        <Link href={`/invest/products/${h.projectId}`} className="es-cert-open">Open project <ArrowUpRight className="ext-arrow" size={14} strokeWidth={2.4} aria-hidden="true" /></Link>
       </header>
       <div className="es-cert-main">
         <div className="es-cert-hold">
@@ -354,7 +355,7 @@ function Certificate({ h, buys, claims, onClaim, holder }: { h: Holding; buys: A
               <span className="es-dots" />
               <span>{n} {n === "1" ? "block" : "blocks"}</span>
               <b>{b.symbol ? <TokenLogo symbol={b.symbol} /> : null}{atomic(b.amountAtomic) && b.decimals !== null ? amount(b.amountAtomic, b.decimals, b.symbol ?? "") : "—"}</b>
-              {b.explorerUrl ? <a href={b.explorerUrl} target="_blank" rel="noopener noreferrer" aria-label="View transaction">↗</a> : <span />}
+              {b.explorerUrl ? <a href={b.explorerUrl} target="_blank" rel="noopener noreferrer" aria-label="View transaction"><ArrowUpRight className="ext-arrow" size={14} strokeWidth={2.4} aria-hidden="true" /></a> : <span />}
             </li>;
           })}</ol> : <p className="es-empty">Purchases will be listed here.</p>}
         </div>
@@ -476,7 +477,7 @@ function ActivityRow({ item }: { item: Activity }) {
         <span className="iv-act-meta">
           {item.status !== "confirmed" ? <Tag tone={STATUS_TONE[item.status] ?? "neutral"}>{item.status === "pending" ? "Pending" : "Failed"}</Tag> : <i className="iv-act-ok" title="Confirmed">✓</i>}
           <time dateTime={item.at}>{new Date(item.at).toLocaleDateString([], { day: "numeric", month: "short" })}, {new Date(item.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time>
-          {item.explorerUrl ? <a href={item.explorerUrl} target="_blank" rel="noopener noreferrer" aria-label="View on explorer">↗</a> : null}
+          {item.explorerUrl ? <a href={item.explorerUrl} target="_blank" rel="noopener noreferrer" aria-label="View on explorer"><ArrowUpRight className="ext-arrow" size={14} strokeWidth={2.4} aria-hidden="true" /></a> : null}
         </span>
       </div>
     </li>

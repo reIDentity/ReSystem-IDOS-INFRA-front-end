@@ -445,3 +445,17 @@ input[type="range"].range-lime { background: linear-gradient(to right,#0091ff va
 .dashboard-landing #where, .dashboard-landing #how-it-works, .dashboard-landing #advantages { margin-top: 64px !important; }
 .dashboard-landing .ps-section { margin-top: 48px; }
 @media (max-width: 767px) { .dashboard-landing #where, .dashboard-landing #how-it-works, .dashboard-landing #advantages { margin-top: 44px !important; } }
+
+/* Comparison on phones: stacked cards instead of a squeezed table */
+.comparison-cards { display:none; list-style:none; margin:18px 0 0; padding:0; gap:10px; }
+@media (max-width:640px) {
+  .comparison-table { display:none; }
+  .comparison-cards { display:grid; }
+  .comparison-cards li { display:grid; gap:8px; padding:14px; border-radius:16px; background:#f7f9fc; border:1px solid #eef1f6; }
+  .comparison-cards p { margin:0; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#667085; }
+  .comparison-cards li > div { display:grid; gap:4px; padding:10px 12px; border-radius:12px; background:#fff; }
+  .comparison-cards li > div:first-of-type { background:#eaf5ff; }
+  .comparison-cards b { font-size:15px; font-weight:600; color:#061b2e; line-height:1.4; }
+  .comparison-tag { justify-self:start; font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; background:#f2f4f7; color:#475467; }
+  .comparison-tag-a { background:#0091ff; color:#fff; }
+}

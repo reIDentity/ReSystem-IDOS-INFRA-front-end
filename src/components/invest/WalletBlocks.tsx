@@ -1,4 +1,5 @@
 "use client";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import useSWR from "swr";
@@ -130,7 +131,7 @@ function NetworkBlock({ network, prices, currency, onTotal }: { network: Network
     <p className="iv-mcw-address mono">{network.address}</p>
     <div className="iv-action-row">
       <CopyButton value={network.address} />
-      <a className="iv-button iv-small" href={network.explorerUrl} target="_blank" rel="noopener noreferrer">Explorer ↗</a>
+      <a className="iv-button iv-small" href={network.explorerUrl} target="_blank" rel="noopener noreferrer">Explorer <ArrowUpRight className="ext-arrow" size={14} strokeWidth={2.4} aria-hidden="true" /></a>
       <Link className="iv-button iv-small iv-primary" href={`/invest/deposit?network=${network.network}`}>Deposit</Link>
     </div>
     {importing ? <ImportToken network={network} onAdd={imported.add} onClose={() => setImporting(false)} /> : null}

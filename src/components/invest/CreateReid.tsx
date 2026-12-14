@@ -1,4 +1,5 @@
 "use client";
+import { ArrowUpRight } from "lucide-react";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
@@ -30,7 +31,7 @@ function detectDevice(): "ios" | "android" | "other" {
 function Download({ platform, url }: { platform: "ios" | "android"; url: string | null }) {
   const label = platform === "ios" ? "Download for iPhone" : "Download for Android";
   if (!url) return <p className="iv-create-soon">{platform === "ios" ? "iPhone" : "Android"} app link coming soon</p>;
-  return <a className="iv-button iv-primary iv-create-download" href={url} target="_blank" rel="noopener noreferrer">{label}<span aria-hidden="true">↗</span></a>;
+  return <a className="iv-button iv-primary iv-create-download" href={url} target="_blank" rel="noopener noreferrer">{label}<span aria-hidden="true"><ArrowUpRight className="ext-arrow" size={14} strokeWidth={2.4} aria-hidden="true" /></span></a>;
 }
 
 export function CreateReid({ downloads, onBack }: { downloads: AppDownloads; onBack: () => void }) {

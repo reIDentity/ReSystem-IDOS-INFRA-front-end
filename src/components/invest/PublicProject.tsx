@@ -1,4 +1,5 @@
 "use client";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import useSWR from "swr";
@@ -99,8 +100,8 @@ function ProjectPage({ id, initialProject, buy }: { id: string; initialProject?:
         {(networks?.length || documents.length || p.contractAddress) ? <details className={simple.card}>
           <summary>Contracts and documents</summary>
           {!networks && p.contractAddress && <div className={simple.contract}><span>INFRA network</span><code>{p.contractAddress}</code></div>}
-          {networks?.map(n => <div className={simple.contract} key={n.chainId}><span>{n.name}</span><code>{n.contract ?? "—"}</code>{n.explorerUrl && <a href={n.explorerUrl} target="_blank" rel="noopener noreferrer">View ↗</a>}</div>)}
-          {documents.map(m => <a className={simple.doc} href={publicIpfsUrl(m.cid)} target="_blank" rel="noopener noreferrer" key={m.cid}>{m.filename} ↗</a>)}
+          {networks?.map(n => <div className={simple.contract} key={n.chainId}><span>{n.name}</span><code>{n.contract ?? "—"}</code>{n.explorerUrl && <a href={n.explorerUrl} target="_blank" rel="noopener noreferrer">View <ArrowUpRight className="ext-arrow" size={14} strokeWidth={2.4} aria-hidden="true" /></a>}</div>)}
+          {documents.map(m => <a className={simple.doc} href={publicIpfsUrl(m.cid)} target="_blank" rel="noopener noreferrer" key={m.cid}>{m.filename} <ArrowUpRight className="ext-arrow" size={14} strokeWidth={2.4} aria-hidden="true" /></a>)}
         </details> : null}
       </>}
   </>;
