@@ -113,23 +113,27 @@ function Simulation({ slots, qty, cartCount, onCheckout }: { slots: Slot[]; qty:
   const shown = view === "both" ? slots : slots.filter(s => s.id === view);
   const rows = shown.map(s => ({ s, n: qty[s.id] ?? s.minimum, cost: s.price ? (qty[s.id] ?? s.minimum) * s.price : 0 }));
   const total = rows.reduce((a, r) => a + r.cost, 0), blocks = rows.reduce((a, r) => a + r.n, 0);
+  const max = Math.max(...rows.map(r => r.cost), 1);
   return (
-    <aside className="ps-sim" aria-label="Your investment">
-      <div className="ps-sim-head"><h3>Your investment</h3>
+    <aside className="ps-sim ps-feat" aria-label="Your investment">
+      <div className="ps-feat-glow" aria-hidden="true" />
+      <div className="ps-sim-head"><p className="ps-feat-kicker"><i />Your investment</p>
         <div className="ps-tabs" role="tablist">{[{ id: "both", title: "Both" }, ...slots].map(t => <button type="button" role="tab" key={t.id} aria-selected={view === t.id} onClick={() => setView(t.id)}>{t.title}</button>)}</div>
       </div>
-      <div className="ps-sim-total">
-        <Donut parts={rows.map(r => ({ key: r.s.id, value: r.cost, tone: r.s.tone }))} />
-        <div><small>You pay</small><strong>{usd(total)}</strong><span>You get {blocks.toLocaleString("en-US")} {blocks === 1 ? "block" : "blocks"}</span></div>
+      <div className="ps-feat-hero">
+        <div className="ps-feat-ring"><Donut parts={rows.map(r => ({ key: r.s.id, value: r.cost, tone: r.s.tone }))} /><span><b>{blocks.toLocaleString("en-US")}</b><small>{blocks === 1 ? "block" : "blocks"}</small></span></div>
+        <div className="ps-feat-total"><small>You pay</small><strong key={total}>{total.toLocaleString("en-US", { maximumFractionDigits: 2 })}</strong><span>USDT · excl. network fees</span></div>
       </div>
-      <div className="ps-split">
-        <ul>{rows.map(r => <li key={r.s.id} className={`ps-${r.s.tone}`}><span><i />{r.s.title}</span><b>{usd(r.cost)}</b><small>{r.n} {r.n === 1 ? "block" : "blocks"} · {pct(r.n, r.s.total)} of {r.s.title}</small></li>)}</ul>
+      <ul className="ps-feat-rows">{rows.map(r => <li key={r.s.id} className={`ps-${r.s.tone}`}>
+        <div className="ps-feat-row-top"><span><i />{r.s.title}</span><b>{usd(r.cost)}</b></div>
+        <div className="ps-feat-bar"><em style={{ width: `${Math.max(4, (r.cost / max) * 100)}%` }} /></div>
+        <small>{r.n} {r.n === 1 ? "block" : "blocks"} · {pct(r.n, r.s.total)} of {r.s.title}</small>
+      </li>)}</ul>
+      <div className="ps-feat-income">
+        <div><span aria-hidden="true">◷</span><p><small>Income starts</small><b>20 Feb 2027</b></p></div>
+        <div><span aria-hidden="true">∞</span><p><small>Paid</small><b>Lifelong</b></p></div>
       </div>
-      <div className="ps-sim-grid">
-        <div className="ps-tile ps-green"><small>Income starts</small><strong>20 Feb 2027</strong></div>
-        <div className="ps-tile ps-green"><small>Income period</small><strong>Lifelong</strong></div>
-      </div>
-      {cartCount ? <button type="button" className="ps-sim-cta" onClick={onCheckout}>Checkout cart · {cartCount} {cartCount === 1 ? "item" : "items"}</button> : <p className="ps-sim-hint">Add to cart to buy both projects together.</p>}
+      {cartCount ? <button type="button" className="ps-feat-cta" onClick={onCheckout}><span>Checkout cart</span><em>{cartCount} {cartCount === 1 ? "item" : "items"} →</em></button> : <p className="ps-sim-hint">Add to cart to buy both projects together.</p>}
       <p className="ps-sim-note">What you would own. Income comes from future project revenue from 20 Feb 2027; returns are not guaranteed.</p>
     </aside>
   );
