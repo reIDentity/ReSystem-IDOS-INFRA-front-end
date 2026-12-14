@@ -1,7 +1,7 @@
 "use client";
 import { DashboardProjectStory } from "./PublicProject";
 import { DEMO_MODE } from "@/lib/demo";
-import { demoApprove, demoReject } from "@/lib/platform/demo-engine";
+import { demoApprove } from "@/lib/platform/demo-engine";
 import { TokenLogo } from "./WalletBlocks";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type {
@@ -336,7 +336,12 @@ export function MultichainReview({ command, network, onClose }: { command: Comma
   });
 
   const title = command.type === "BUY" ? `Buy ${command.quantity} ${command.quantity === "1" ? "share" : "shares"}` : command.type === "APPROVE_USDT" ? "Allow USDT" : "Claim revenue";
-  const url = step?.intent ? safeApproval(step.intent.approvalUrl, approvalOrigin) : null;
+  const url = step?.intent ? (DEMO_MODE && step.intent.approvalUrl ? step.intent.approvalUrl : safeApproval(step.intent.approvalUrl, approvalOrigin)) : null;
+  useEffect(() => {
+    if (!DEMO_MODE || status !== "AWAITING_APPROVAL" || !id) return;
+    const t = window.setTimeout(() => void demoApprove(id), 6000);
+    return () => window.clearTimeout(t);
+  }, [id, status]);
   return (
     <Modal title={title} onClose={onClose}>
       <ol className="iv-flow-steps">
@@ -360,19 +365,11 @@ export function MultichainReview({ command, network, onClose }: { command: Comma
           <p>{step.error}</p>
           <button type="button" className="iv-button iv-primary" disabled={busy} onClick={() => void start(index, steps, true)}>Try again</button>
         </div>
-      ) : DEMO_MODE && status === "AWAITING_APPROVAL" && id ? (
-        <div className="iv-flow-approve demo-approve">
-          <span className="demo-badge">Demo mode · simulated reID approval</span>
-          <p><strong>Approve in your reID app.</strong> The request is waiting in your reID app. In the demo, approve or reject it here.</p>
-          <p className="demo-wait"><i aria-hidden="true" />Waiting for your approval…</p>
-          <button type="button" className="iv-button iv-primary iv-full" disabled={busy} onClick={async () => { setBusy(true); await demoApprove(id); setBusy(false); }}>{busy ? "Approving…" : "Approve in reID (demo)"}</button>
-          <button type="button" className="demo-link" onClick={() => { demoReject(id); }}>Reject</button>
-        </div>
       ) : status === "AWAITING_APPROVAL" && url ? (
         <div className="iv-flow-approve">
           <p><strong>Approve in your reID app or your browser.</strong> We sent the request to your reID app. Scan this code with the app, or continue in your browser and sign in with your email.</p>
           <ReidApprovalQr url={url} />
-          <a className="iv-button iv-primary" href={url} target="_blank" rel="noopener noreferrer">Continue in your browser</a>
+          <a className="iv-button iv-primary" href={url} target="_blank" rel="noopener noreferrer" onClick={DEMO_MODE && id ? (e) => { e.preventDefault(); void demoApprove(id); } : undefined}>Continue in your browser</a>
         </div>
       ) : status === "BROADCAST" || status === "SUBMITTING" ? (
         <p className="iv-muted" role="status">Processing. This usually takes under a minute.</p>

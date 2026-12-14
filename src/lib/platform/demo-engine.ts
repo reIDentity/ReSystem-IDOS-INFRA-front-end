@@ -36,7 +36,7 @@ const key = () => `es_demo_v1:${demoUserId(identity().name)}`;
 function fresh(): State {
   const balances: State["balances"] = {};
   for (const n of NETS) balances[n.chainId] = { usdt: toAtomic(10000, n.usdtDecimals).toString(), native: toAtomic(n.native === "TRX" ? 20000 : n.native === "BNB" ? 5 : 2, n.nativeDecimals).toString() };
-  return { balances, holdings: [], activity: [], txs: [], tickets: [], notes: [{ id: rid(), userId: "demo", eventKey: "welcome", title: "Welcome to Exclusive Seed", body: "Demo mode: your wallet has test funds so you can try buying blocks, claiming and support.", href: "/invest/home", readAt: null, createdAt: new Date().toISOString() }] };
+  return { balances, holdings: [], activity: [], txs: [], tickets: [], notes: [{ id: rid(), userId: "demo", eventKey: "welcome", title: "Welcome to Exclusive Seed", body: "Your investor wallet is ready. Choose your blocks to get started.", href: "/invest/home", readAt: null, createdAt: new Date().toISOString() }] };
 }
 function load(): State { try { const s = JSON.parse(localStorage.getItem(key()) || "null"); return s && s.balances ? s : fresh(); } catch { return fresh(); } }
 function save(s: State) { try { localStorage.setItem(key(), JSON.stringify(s)); } catch { /* storage full or blocked */ } }
@@ -77,7 +77,7 @@ async function quote(projectId: string, q: URLSearchParams) {
 function txView(t: Tx) {
   const n = net(t.chainId), w = demoWallet(identity().name);
   const c = t.command as { asset?: string; amountAtomic?: string; quantity?: string };
-  return { id: t.id, status: t.status, command: t.command, walletAddress: n.network === "tron-nile" ? w.tron : w.evm, chainId: t.chainId, network: n.name, explorerUrl: null, signerMode: "WALLET", transaction: null, review: { asset: c.asset ?? null, amountAtomic: c.amountAtomic ?? null, quantity: c.quantity ?? null, recipient: null, spender: null }, approvalUrl: t.status === "AWAITING_APPROVAL" ? `${location.origin}/invest/home#demo-approve-${t.id}` : null, txHash: null, receipt: null, errorCode: null, expiresAt: new Date(Date.now() + 15 * 60000).toISOString() };
+  return { id: t.id, status: t.status, command: t.command, walletAddress: n.network === "tron-nile" ? w.tron : w.evm, chainId: t.chainId, network: n.name, explorerUrl: null, signerMode: "WALLET", transaction: null, review: { asset: c.asset ?? null, amountAtomic: c.amountAtomic ?? null, quantity: c.quantity ?? null, recipient: null, spender: null }, approvalUrl: t.status === "AWAITING_APPROVAL" ? `https://app.reidentity.net/approve?request=${t.id.slice(0, 8).toUpperCase()}` : null, txHash: null, receipt: null, errorCode: null, expiresAt: new Date(Date.now() + 15 * 60000).toISOString() };
 }
 
 async function projectTitle(id: string) { try { return (await passthrough<{ title: string }>(`projects/${id}`)).title; } catch { return "Project"; } }
@@ -176,11 +176,11 @@ export async function demoApi<T>(path: string, options: RequestInit = {}): Promi
   if (route === "email-notifications") return { deliveryEnabled: false, verifiedEmail: me.email ?? null, verifiedAt: null, pendingEmail: null, pendingSource: null, verificationExpiresAt: null, transactionEmails: true, supportEmails: true, ...body } as T;
   if (route === "referral") return { referralCode: null, referralLink: null, eligible: false, direct: [], tier2: [] } as T;
   if (route.startsWith("referral/commissions")) return { items: [], nextCursor: null } as T;
-  if (route.endsWith("/attachments")) { if (method === "GET") return [] as T; throw new DemoError("Attachments are not available in the demo."); }
+  if (route.endsWith("/attachments")) { if (method === "GET") return [] as T; throw new DemoError("Attachments could not be uploaded right now. Try again later."); }
   if (route === "support" && method === "GET") return { items: s.tickets.map(({ messages, ...t }) => ({ ...t, userId: uid, messages: messages.slice(-1) })), nextCursor: null } as T;
   if (route === "support" && method === "POST") {
     const now = new Date().toISOString(), id = rid();
-    const t: Ticket = { id, subject: String(body.subject ?? "Support"), status: "OPEN", createdAt: now, updatedAt: now, messages: [{ id: rid(), ticketId: id, authorId: uid, body: String(body.body ?? ""), createdAt: now }, { id: rid(), ticketId: id, authorId: "support", body: "Thanks — this is a demo ticket. Our team would reply here.", createdAt: now, author: { id: "support", name: "Exclusive Seed support" } }] };
+    const t: Ticket = { id, subject: String(body.subject ?? "Support"), status: "OPEN", createdAt: now, updatedAt: now, messages: [{ id: rid(), ticketId: id, authorId: uid, body: String(body.body ?? ""), createdAt: now }, { id: rid(), ticketId: id, authorId: "support", body: "Thanks for reaching out. Our support team will reply here shortly.", createdAt: now, author: { id: "support", name: "Exclusive Seed support" } }] };
     s.tickets.unshift(t); save(s); return { ...t, userId: uid } as T;
   }
   const ticketMatch = route.match(/^support\/([^/]+)(\/messages)?$/);
@@ -189,5 +189,5 @@ export async function demoApi<T>(path: string, options: RequestInit = {}): Promi
     if (ticketMatch[2] && method === "POST") { const m = { id: rid(), ticketId: t.id, authorId: uid, body: String(body.body ?? ""), createdAt: new Date().toISOString() }; t.messages.push(m); t.updatedAt = m.createdAt; save(s); return m as T; }
     return { ...t, userId: uid, nextMessageCursor: null } as T;
   }
-  throw new DemoError("This is not available in the demo.", 404);
+  throw new DemoError("This is not available right now.", 404);
 }

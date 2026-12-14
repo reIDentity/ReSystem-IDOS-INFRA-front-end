@@ -18,8 +18,6 @@ import { CopyButton, DataState, InvestorShell, Modal, Panel, Tag } from "./Inves
 import { MultichainReview, type Command } from "./MultichainProduct";
 import { usePlatform, useResource } from "./PlatformProvider";
 import { TokenLogo, WalletBlocks } from "./WalletBlocks";
-import { DEMO_MODE } from "@/lib/demo";
-import { demoDeposit } from "@/lib/platform/demo-engine";
 import "./MultichainWallet.css";
 import "./WalletBlocks.css";
 import "./Dividends.css";
@@ -253,7 +251,6 @@ export function MultichainDeposit() {
                   <code data-deposit-wallet>{network.address}</code>
                   <div className="iv-action-row"><CopyButton value={network.address} /><Tag tone="amber">{meta.short} network only</Tag></div>
                   <small className="iv-add-warning">Choose {meta.short} in your exchange or app. Money sent on another network can be lost.</small>
-                  {DEMO_MODE ? <DemoDepositButton chainId={network.chainId} asset={kind === "USDT" ? "USDT" : "NATIVE"} symbol={kind === "USDT" ? "USDT" : network.native.symbol} onDone={() => void wallet.mutate()} /> : null}
                 </div>
               </div>
             ) : (
@@ -309,12 +306,6 @@ export function MultichainWithdraw() {
       <ComingSoonRow what="Withdrawals on INFRA will be available when INFRA launches." />
     </InvestorShell>
   );
-}
-
-function DemoDepositButton({ chainId, asset, symbol, onDone }: { chainId: number; asset: "USDT" | "NATIVE"; symbol: string; onDone: () => void }) {
-  const { notify } = usePlatform();
-  const amount = asset === "USDT" ? 1000 : symbol === "TRX" ? 5000 : symbol === "BNB" ? 1 : 0.5;
-  return <button type="button" className="iv-button iv-primary demo-deposit" onClick={() => { demoDeposit(chainId, asset, amount); onDone(); notify(`Demo: ${amount.toLocaleString("en-US")} ${symbol} added to your wallet.`, { kind: "success" }); }}>Simulate deposit of {amount.toLocaleString("en-US")} {symbol}</button>;
 }
 
 const INCOME_START = Date.UTC(2027, 1, 20);
