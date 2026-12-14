@@ -102,7 +102,8 @@ export function MultichainProduct({ id }: { id: string }) {
         { key: `${c.chainId}:NATIVE`, chainId: c.chainId, asset: "NATIVE" as Asset, label: `${c.nativeSymbol} on ${where}`, network: c.network, balance: n && coin !== null ? `You have ${units(coin.toString(), n.native.decimals, 4)} ${c.nativeSymbol}` : "Balance unavailable", enough: coin === null ? null : coin > 0n ? null : false, noFee: false, coin: c.nativeSymbol },
       ];
     });
-  const pay = options.find((o) => o.key === payKey) ?? options.find((o) => o.asset === "USDT" && o.enough) ?? options.find((o) => o.asset === "USDT") ?? options[0];
+  const funded = (o: PayOption) => o.enough !== false && !/^You have 0 /.test(o.balance) && o.balance !== "Balance unavailable";
+  const pay = options.find((o) => o.key === payKey) ?? options.find((o) => o.asset === "USDT" && o.enough) ?? options.find(funded) ?? options.find((o) => o.asset === "USDT") ?? options[0];
   const chain: Chain | undefined = live.find((c) => c.chainId === pay?.chainId) ?? live[0];
   const deployment = deployments.find((d) => d.chainId === chain?.chainId);
   const asset: Asset = pay?.asset ?? "USDT";
