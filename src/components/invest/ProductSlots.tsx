@@ -11,6 +11,7 @@ import { minimumBlocks } from "@/lib/platform/portal";
 import { whyBuyFor } from "@/data/project-why-buy";
 import { productForProject } from "@/data/products";
 import { Modal } from "./InvestorUI";
+import { CartItemCheckout } from "./CartCheckout";
 import { useResource } from "./PlatformProvider";
 import "./ProductSlots.css";
 
@@ -155,17 +156,14 @@ export function ProductSlots() {
         <Simulation slots={slots} qty={qty} cartCount={items.length} onCheckout={() => setCheckout(true)} />
       </div>
       {items.length ? <div className="ps-cartbar"><span>{items.map(s => `${s.title} × ${cart[s.id]}`).join("  ·  ")}</span><b>{usd(cartTotal)}</b><button type="button" onClick={() => setCheckout(true)}>Checkout</button></div> : null}
-      {checkout ? <Modal title="Your cart" onClose={() => setCheckout(false)}>
+      {checkout ? <Modal title={`Checkout · ${items.length} ${items.length === 1 ? "project" : "projects"}`} onClose={() => setCheckout(false)}>
         <div className="ps-checkout">
-          {items.length ? items.map((s, i) => <div className={`ps-line ps-${s.tone}`} key={s.id}>
-            <span className="ps-line-n">{i + 1}</span>
-            <div><strong>{s.title}</strong><small>{cart[s.id]} {cart[s.id] === 1 ? "block" : "blocks"} · {s.price ? usd(s.price) : "—"} each</small></div>
-            <b>{s.price ? usd(cart[s.id] * s.price) : "—"}</b>
-            <Link className="ps-buy-btn" href={checkoutHref(s.id, cart[s.id])} onClick={() => { const next = { ...cart }; delete next[s.id]; setCart(next); }}>Pay</Link>
-            <button type="button" className="ps-remove" aria-label={`Remove ${s.title}`} onClick={() => { const next = { ...cart }; delete next[s.id]; setCart(next); }}>×</button>
+          {items.length ? items.map(s => <div key={s.id} className="ps-co-wrap">
+            <CartItemCheckout id={s.id} title={s.title} tone={s.tone} quantity={cart[s.id]} onPaid={() => undefined} />
+            <button type="button" className="ps-remove" aria-label={`Remove ${s.title}`} onClick={() => { const next = { ...cart }; delete next[s.id]; setCart(next); }}>Remove</button>
           </div>) : <p className="iv-muted">Your cart is empty.</p>}
-          {items.length ? <div className="ps-checkout-total"><span>Total</span><b>{usd(cartTotal)}</b></div> : null}
-          <p className="iv-muted">Each project is a separate on-chain purchase, so you pay and approve them one at a time in reID. Choose the coin to pay with on the next screen.</p>
+          {items.length ? <div className="ps-checkout-total"><span>Cart total</span><b>{usd(cartTotal)}</b></div> : null}
+          <p className="iv-muted">Each project is its own on-chain purchase. Pay them here one after the other and approve each in reID; nothing moves until you approve.</p>
         </div>
       </Modal> : null}
     </section>
