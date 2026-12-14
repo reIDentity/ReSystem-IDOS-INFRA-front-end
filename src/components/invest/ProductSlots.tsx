@@ -10,6 +10,7 @@ import { multichainSaleLimit } from "@/lib/platform/multichain-view";
 import { minimumBlocks } from "@/lib/platform/portal";
 import { whyBuyFor } from "@/data/project-why-buy";
 import { productForProject } from "@/data/products";
+import { cardDescription } from "@/data/project-copy";
 import { Modal } from "./InvestorUI";
 import { CartItemCheckout } from "./CartCheckout";
 import { useResource } from "./PlatformProvider";
@@ -21,7 +22,7 @@ export const SLOTS = [
 ] as const;
 export const CART_KEY = "es_cart_v1";
 type Cart = Record<string, number>;
-export type Slot = { id: string; title: string; tone: string; price: number | null; total: number | null; available: number; minimum: number; phase: string; image: string | null; headline: string; tagline: string; open: boolean };
+export type Slot = { category: string | null; description: string; reasons: string[]; id: string; title: string; tone: string; price: number | null; total: number | null; available: number; minimum: number; phase: string; image: string | null; headline: string; tagline: string; open: boolean };
 
 const usd = (n: number) => `${n.toLocaleString("en-US", { maximumFractionDigits: 2 })} USDT`;
 const pct = (part: number, total: number | null) => (total ? `${((part / total) * 100).toLocaleString("en-US", { maximumFractionDigits: 3 })}%` : "—");
@@ -41,6 +42,9 @@ export function useSlot(def: (typeof SLOTS)[number]): Slot {
   const why = whyBuyFor(def.id);
   return {
     id: def.id, title: p?.title || def.title, tone: def.tone, price,
+    category: (p as { category?: string | null } | undefined)?.category ?? productForProject(def.id)?.category ?? null,
+    description: p ? cardDescription(p) : "",
+    reasons: why?.reasons.map(r => r.title) ?? [],
     total: s ? Number(s.maxFractions) : null,
     available: sale ? Number(sale.limit) : 0,
     minimum: minimumBlocks(p),
@@ -67,6 +71,8 @@ function SlotCard({ slot, qty, setQty, inCart, onCart }: { slot: Slot; qty: numb
       </div>
       <div className="ps-body">
         {slot.headline ? <p className="ps-headline">{slot.headline}</p> : null}
+        {slot.description || slot.category ? <p className="ps-desc">{slot.category ? <span className="ps-cat">{slot.category}</span> : null}{slot.description}</p> : null}
+        {slot.reasons.length ? <div className="ps-why"><p>Why buy</p><ul>{slot.reasons.map(r => <li key={r}>{r}</li>)}</ul></div> : null}
         <dl className="ps-facts">
           <div><dt>Price per block</dt><dd>{slot.price ? usd(slot.price) : "—"}</dd></div>
           <div><dt>On sale</dt><dd>{slot.open ? slot.available.toLocaleString("en-US") : "—"}<small> blocks</small></dd></div>

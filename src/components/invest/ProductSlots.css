@@ -173,3 +173,12 @@
 .ps-feat-cta:hover { transform:translateY(-2px); box-shadow:0 24px 44px -18px rgba(0,145,255,1); }
 .ps-feat .ps-sim-hint { border-color:rgba(255,255,255,.18); }
 @media (prefers-reduced-motion: reduce) { .ps-feat-glow, .ps-feat-cta::after, .ps-feat-total strong { animation:none; } }
+/* Merged product info: category, description and why buy */
+.ps-desc { margin:-4px 0 0; font-size:14px; line-height:1.55; color:#667085; }
+.ps-cat { display:inline-block; margin-right:8px; padding:2px 8px; border-radius:999px; background:var(--soft); color:var(--deep, var(--c)); font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; vertical-align:1px; }
+.ps-why { padding:12px 14px; border-radius:14px; background:var(--soft); }
+.ps-why p { margin:0 0 6px; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--c); }
+.ps-why ul { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:6px 14px; }
+.ps-why li { position:relative; padding-left:14px; font-size:13px; line-height:1.4; color:#1f2a37; }
+.ps-why li::before { content:""; position:absolute; left:0; top:.5em; width:6px; height:6px; border-radius:50%; background:var(--c); }
+@media (max-width:520px) { .ps-why ul { grid-template-columns:1fr; } }

@@ -5,7 +5,6 @@ import { Hero } from "../Hero";
 import { HowItWorks } from "../HowItWorks";
 import { LandingData } from "../LandingData";
 import { MotionEffects } from "../MotionEffects";
-import { Products } from "../Products";
 import { ProductSlots } from "./ProductSlots";
 
 /** Step 2 of the site: the former home page, shown inside the signed-in investor's dashboard. */
@@ -17,7 +16,6 @@ export function DashboardLanding() {
         <ProductSlots />
         <HowItWorks />
         <Compare />
-        <Products />
       </LandingData>
       <MotionEffects />
     </section>
