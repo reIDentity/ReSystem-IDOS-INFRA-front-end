@@ -163,6 +163,7 @@ export function MultichainWallet() {
           </div>
         ) : null}
       </Panel>
+      <ActivityPanel />
     </InvestorShell>
   );
 }
@@ -308,7 +309,7 @@ export function MultichainEarnings() {
     return { claimable, claimed, complete };
   })();
   return (
-    <InvestorShell page="earnings" title="My earnings" subtitle="Revenue from the projects you own, paid in USDT on each network">
+    <InvestorShell page="earnings" title="My dividends" subtitle="Revenue from the projects you own, paid in USDT on each network">
       <DataState loading={portfolio.isLoading} error={portfolio.error} onRetry={() => void portfolio.mutate()} />
       {portfolio.data && !portfolio.error ? (
         <div className="iv-mcw-kpis">
@@ -444,12 +445,12 @@ export function MultichainActivityFeed({ limit, network = "", type = "" }: { lim
   );
 }
 
-export function MultichainActivity() {
+export function ActivityPanel() {
   const [network, setNetwork] = useState("");
   const [type, setType] = useState("");
   return (
-    <InvestorShell page="activity" title="Activity" subtitle="Purchases, claims and share transfers on BNB Smart Chain, Ethereum and TRON">
-      <Panel>
+    <>
+      <Panel title="Activity" subtitle="Purchases, claims and share transfers on BNB Smart Chain, Ethereum and TRON" className="iv-wallet-activity">
         <div className="iv-mcw-filters">
           <label>
             Network
@@ -477,6 +478,14 @@ export function MultichainActivity() {
         <MultichainActivityFeed key={`${network}-${type}`} network={network} type={type} />
       </Panel>
       <ComingSoonRow what="INFRA activity will appear here when INFRA launches." />
+    </>
+  );
+}
+
+export function MultichainActivity() {
+  return (
+    <InvestorShell page="activity" title="Activity" subtitle="Purchases, claims and share transfers">
+      <ActivityPanel />
     </InvestorShell>
   );
 }

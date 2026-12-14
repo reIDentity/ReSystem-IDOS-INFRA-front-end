@@ -893,3 +893,8 @@ textarea.iv-input { resize:vertical; }
 .iv-reid-mobile-qr { text-align:center; margin:16px 0; }
 .iv-reid-mobile-qr img { display:block; max-width:100%; height:auto; margin:12px auto; border-radius:12px; background:#fff; }
 .iv-reid-mobile-qr strong { display:inline-block; letter-spacing:.08em; }
+
+/* 14 Dec: page headings removed visually (identity already shows in the header); kept for screen readers. */
+.iv-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.investor-app .iv-header { margin-bottom: 24px; }
+.iv-wallet-activity { margin-top: 24px; }
