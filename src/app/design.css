@@ -440,3 +440,8 @@ input[type="range"].range-lime { background: linear-gradient(to right,#0091ff va
 .dashboard-landing .hero-heading { font-size: clamp(30px, 5vw, 56px); }
 .dashboard-landing .hero-infra { font-size: min(96px, calc((100vw - 80px) / 9.6)); }
 .dashboard-landing > section, .dashboard-landing section { padding-left: 0 !important; padding-right: 0 !important; }
+
+/* 14 Dec: dashboard home rhythm — buy first, then product cards, how it works, comparison; even spacing */
+.dashboard-landing #where, .dashboard-landing #how-it-works, .dashboard-landing #advantages { margin-top: 64px !important; }
+.dashboard-landing .ps-section { margin-top: 48px; }
+@media (max-width: 767px) { .dashboard-landing #where, .dashboard-landing #how-it-works, .dashboard-landing #advantages { margin-top: 44px !important; } }
