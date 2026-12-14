@@ -27,6 +27,12 @@ function TokenLogo({ symbol }: { symbol: string }) {
   return <img className="iv-wb-logo" src={`${ICON_SET}${s}.svg`} alt="" width={32} height={32} loading="lazy" onError={() => setFailed(true)} />;
 }
 export { TokenLogo };
+// Default tokens shown in every block (verified on each testnet); more can be imported.
+const DEFAULT_TOKENS: Record<string, Token[]> = {
+  "bsc-testnet": [{ network: "bsc-testnet", contract: "0x64544969ed7ebf5f083679233325356ebe738930", symbol: "USDC", name: "USD Coin", decimals: 18 }],
+  sepolia: [{ network: "sepolia", contract: "0x1c7d4b196cb0c7b01d743fbc6116a902379c7238", symbol: "USDC", name: "USD Coin", decimals: 6 }],
+  "tron-nile": [{ network: "tron-nile", contract: "TEMVynQpntMqkPxP6wXTW2K7e4sM3cRmWz", symbol: "USDC", name: "USD Coin", decimals: 6 }],
+};
 const STABLE = /^(USDT|USDC|BUSD|DAI|FDUSD|TUSD|USDD)$/i;
 const jsonFetch = async <T,>(url: string): Promise<T> => { const r = await fetch(url); const j = await r.json(); if (!r.ok) throw new Error(j.error || "Request failed"); return j as T; };
 const toNumber = (atomic: string | null | undefined, decimals: number) => (atomic && /^[0-9]+$/.test(atomic) ? Number(units(atomic, decimals, Math.min(decimals, 8)).replace(/,/g, "")) : null);
@@ -50,23 +56,25 @@ function saveTokens(network: string, address: string, tokens: Token[]) { try { w
 
 function useImported(network: Network) {
   const stored = useSWR(["local-tokens", network.network, network.address], () => loadTokens(network.network, network.address), { revalidateOnFocus: false });
-  const tokens = stored.data ?? [];
+  const defaults = DEFAULT_TOKENS[network.network] ?? [];
+  const imported = (stored.data ?? []).filter(t => !defaults.some(d => d.contract.toLowerCase() === t.contract.toLowerCase()));
+  const tokens = [...defaults, ...imported];
   const key = tokens.length ? ["tokens", network.network, network.address, tokens.map(t => t.contract).join(",")] : null;
   const balances = useSWR(key, () => Promise.all(tokens.map(t => jsonFetch<Token>(`/api/public/token?network=${network.network}&contract=${encodeURIComponent(t.contract)}&owner=${encodeURIComponent(network.address)}`).then(x => x.balanceAtomic).catch(() => undefined))), { refreshInterval: 60000 });
-  const withBalances = tokens.map((t, i) => ({ ...t, balanceAtomic: balances.data?.[i] }));
-  const update = (next: Token[]) => { saveTokens(network.network, network.address, next); void stored.mutate(next, { revalidate: false }); };
-  return { tokens: withBalances, add: (t: Token) => update([...tokens.filter(x => x.contract.toLowerCase() !== t.contract.toLowerCase()), t]), remove: (c: string) => update(tokens.filter(x => x.contract !== c)) };
+  const withBalances = tokens.map((t, i) => ({ ...t, balanceAtomic: balances.data?.[i], fixed: defaults.includes(t) }));
+  const update = (next: Token[]) => { const own = next.filter(t => !defaults.includes(t)); saveTokens(network.network, network.address, own); void stored.mutate(own, { revalidate: false }); };
+  return { tokens: withBalances, add: (t: Token) => update([...imported.filter(x => x.contract.toLowerCase() !== t.contract.toLowerCase()), t]), remove: (c: string) => update(imported.filter(x => x.contract !== c)) };
 }
 
 type Row = { key: string; symbol: string; name: string; amount: string; usd: number | null; contract?: string };
-function rowsFor(network: Network, imported: Token[], prices?: Prices): Row[] {
+function rowsFor(network: Network, imported: (Token & { fixed?: boolean })[], prices?: Prices): Row[] {
   const nativeQty = toNumber(network.native.balanceAtomic, network.native.decimals);
   const usdtQty = toNumber(network.usdt.balanceAtomic, network.usdt.decimals);
   const np = priceOf(network.native.symbol, prices) ?? priceOf(LOOK[network.network]?.mark || "", prices);
   return [
-    { key: "native", symbol: network.native.symbol, name: "Network coin", amount: tokenAmount(network.native.balanceAtomic, network.native.decimals), usd: nativeQty !== null && np !== null ? nativeQty * np : null },
+    { key: "native", symbol: network.native.symbol, name: ({ BNB: "BNB", TBNB: "BNB", ETH: "Ether", TRX: "TRON" } as Record<string, string>)[network.native.symbol.toUpperCase()] ?? "Network coin", amount: tokenAmount(network.native.balanceAtomic, network.native.decimals), usd: nativeQty !== null && np !== null ? nativeQty * np : null },
     { key: "usdt", symbol: "USDT", name: "Tether USD", amount: tokenAmount(network.usdt.balanceAtomic, network.usdt.decimals), usd: usdtQty !== null && prices ? usdtQty * prices.USDT : null },
-    ...imported.map(t => { const q = toNumber(t.balanceAtomic, t.decimals), p = priceOf(t.symbol, prices); return { key: t.contract, contract: t.contract, symbol: t.symbol, name: t.name, amount: tokenAmount(t.balanceAtomic, t.decimals), usd: q !== null && p !== null ? q * p : null }; }),
+    ...imported.map(t => { const q = toNumber(t.balanceAtomic, t.decimals), p = priceOf(t.symbol, prices); return { key: t.contract, contract: t.fixed ? undefined : t.contract, symbol: t.symbol, name: t.name, amount: tokenAmount(t.balanceAtomic, t.decimals), usd: q !== null && p !== null ? q * p : null }; }),
   ];
 }
 const sum = (rows: Row[]) => rows.reduce((s, r) => s + (r.usd ?? 0), 0);
