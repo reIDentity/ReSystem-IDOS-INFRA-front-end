@@ -459,3 +459,5 @@ input[type="range"].range-lime { background: linear-gradient(to right,#0091ff va
   .comparison-tag { justify-self:start; font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; background:#f2f4f7; color:#475467; }
   .comparison-tag-a { background:#0091ff; color:#fff; }
 }
+.dashboard-landing { max-width:100%; overflow-x:clip; }
+.investor-app .iv-content { min-width:0; max-width:100%; }

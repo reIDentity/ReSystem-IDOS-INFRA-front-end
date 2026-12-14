@@ -29,3 +29,5 @@
 .sim-cta:hover { transform:translateY(-2px); box-shadow:0 14px 28px -14px #0091ff; }
 .sim-note { margin:0; font-size:12px; line-height:1.55; color:rgba(255,255,255,.65); }
 @media (max-width:960px) { .sim { grid-template-columns:1fr; padding:16px; } }
+.sim, .sim > *, .sim-tiles > *, .sim-own { min-width:0; max-width:100%; }
+.sim-tabs { max-width:100%; overflow-x:auto; scrollbar-width:none; }

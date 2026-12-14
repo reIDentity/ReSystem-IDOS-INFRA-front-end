@@ -191,3 +191,22 @@
 .ps-filter em { font-style:normal; font-size:11px; font-weight:700; min-width:18px; height:18px; padding:0 5px; border-radius:999px; display:grid; place-items:center; background:#eaf5ff; color:#0069c7; }
 .ps-filter button[aria-selected="true"] em { background:rgba(255,255,255,.18); color:#fff; }
 .ps-empty { grid-column:1 / -1; margin:0; padding:28px; border-radius:20px; border:1px dashed #d0d7e2; background:#fff; color:#667085; text-align:center; }
+/* Never wider than the screen: grid children may shrink, tabs scroll inside */
+.ps-section, .ps-section > *, .ps-layout > *, .ps-cards > * { min-width:0; max-width:100%; }
+.ps-filter { width:auto; justify-self:start; }
+@media (max-width:760px) {
+  .ps-title { align-items:flex-start; }
+  .ps-title h2 { font-size:26px; }
+  .ps-cart-pill { padding:8px 12px; font-size:13px; }
+  .ps-filter { justify-self:stretch; }
+  .ps-media { aspect-ratio:16/10; }
+  .ps-media-title h3 { font-size:24px; }
+  .ps-body { padding:14px; }
+  .ps-facts { gap:6px; } .ps-facts div { padding:8px; } .ps-facts dd { font-size:13px; }
+  .ps-picks { gap:4px; } .ps-picks button { font-size:15px; padding:8px 2px; } .ps-picks button small { font-size:9px; }
+  .ps-stepper { flex-wrap:wrap; }
+  .ps-actions { grid-template-columns:1fr 1fr; }
+  .ps-sim { padding:18px; }
+  .ps-feat-hero { gap:12px; padding:14px; } .ps-feat-ring { width:84px; height:84px; }
+  .ps-cartbar { padding:10px 10px 10px 14px; gap:10px; } .ps-cartbar span { font-size:12px; }
+}
