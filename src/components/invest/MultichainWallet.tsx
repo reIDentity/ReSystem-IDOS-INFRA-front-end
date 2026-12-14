@@ -503,33 +503,12 @@ export function MultichainActivity() {
 
 export function MultichainHome() {
   const { user } = usePlatform();
-  const wallet = useWallet();
-  const portfolio = useResource<MultichainPortfolioResponse>("multichain/portfolio", 30000);
-  const w = wallet.error ? undefined : wallet.data;
-  const items = portfolio.error ? undefined : portfolio.data?.items;
-  const shares = items ? totalShares(items) : undefined;
-  const claimable = items?.reduce((sum, h) => sum + h.chains.reduce((s, c) => s + (usdtSix(c.claimableAtomic, c.usdtDecimals) ?? 0n), 0n), 0n);
-  const cards = [
-    { title: "Wallet balance", value: w ? amount(w.usdtTotalAtomic, w.usdtTotalDecimals, "USDT") : "—", note: w && !w.complete ? "Some networks could not be read" : "USDT across all networks", href: "/invest/wallet" },
-    { title: "Available to claim", value: claimable === undefined ? "—" : `${units(claimable.toString(), 6)} USDT`, note: "Claim on each network", href: "/invest/earnings" },
-    { title: "Shares held", value: shares === undefined ? "—" : shares, note: items ? `${items.length} ${items.length === 1 ? "project" : "projects"}` : "Across all projects", href: "/invest/wallet" },
-  ];
   return (
-    <InvestorShell page="home" title={`Welcome back, ${user.name.split(/\s+/)[0]}`} subtitle="Your reID wallet and shares on BNB Smart Chain, Ethereum and TRON">
-      <div className="iv-mcw-kpis">
-        {cards.map((card) => (
-          <Link key={card.title} href={card.href} className="iv-panel iv-mcw-kpi">
-            <p className="iv-eyebrow">{card.title}</p>
-            <strong>{card.value}</strong>
-            <small>{card.note}</small>
-          </Link>
-        ))}
-      </div>
-      <DataState loading={wallet.isLoading || portfolio.isLoading} error={wallet.error || portfolio.error} onRetry={() => { void wallet.mutate(); void portfolio.mutate(); }} />
+    <InvestorShell page="home" title={`Welcome back, ${user.name.split(/\s+/)[0]}`} subtitle="Explore Exclusive Seed">
       <DashboardLanding />
       <Panel title="Recent activity">
         <MultichainActivityFeed limit={5} />
-        <Link className="iv-button iv-small" href="/invest/activity">
+        <Link className="iv-button iv-small" href="/invest/wallet">
           See all activity
         </Link>
       </Panel>
