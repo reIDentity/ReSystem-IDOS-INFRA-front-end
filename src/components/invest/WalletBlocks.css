@@ -89,3 +89,11 @@
 .iv-dashboard-project .iv-dashboard-buy .iv-pay-add { padding:0; background:none; color:#0069c7 !important; font-size:13px; }
 .iv-dashboard-project .iv-dashboard-buy .iv-eyebrow { color:#667085; margin:0; }
 @media (max-width:767px) { .iv-dashboard-project .iv-dashboard-buy .iv-pay-options { grid-template-columns:1fr; } }
+.iv-dashboard-project .iv-dashboard-buy dl { margin:6px 0 0; }
+.iv-dashboard-project .iv-dashboard-buy dl > div { margin-bottom:8px; font-size:14px; }
+.iv-dashboard-project .iv-dashboard-buy dt { color:#667085; } .iv-dashboard-project .iv-dashboard-buy dd { color:#061b2e; font-weight:600; }
+.iv-dashboard-project .iv-dashboard-buy .iv-order-total { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; padding-top:14px; border-top:1px solid #e4eaf4; }
+.iv-dashboard-project .iv-dashboard-buy .iv-order-total > span { color:#667085; font-size:13px; font-weight:600; }
+.iv-dashboard-project .iv-dashboard-buy .iv-order-total > div { display:grid; justify-items:end; text-align:right; gap:2px; }
+.iv-dashboard-project .iv-dashboard-buy .iv-order-total strong { color:#061b2e; font-size:clamp(22px,2.4vw,30px); line-height:1.2; }
+.iv-dashboard-project .iv-dashboard-buy .iv-order-total small, .iv-dashboard-project .iv-dashboard-buy > small, .iv-dashboard-project .iv-dashboard-buy .iv-muted { color:#667085; font-size:12px; line-height:1.6; margin:0; }

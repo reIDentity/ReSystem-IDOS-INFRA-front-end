@@ -150,7 +150,7 @@ export function MultichainProduct({ id }: { id: string }) {
       <DataState loading={project.isLoading || supply.isLoading} error={project.error || supply.error} onRetry={() => { void project.mutate(); void supply.mutate(); }} />
       <div className={`iv-product-detail iv-pd-page ${styles.content}`}>
         <DashboardProjectStory id={id} buy={{ qty: valid ? Number(quantity) : 0, onQty: (n) => setQuantity(String(n)), panel: (
-              <div className={`iv-order-summary iv-dashboard-buy ${styles.orderSummary}`}>
+              <div className="iv-order-summary iv-dashboard-buy">
                 {comingSoon ? null : <>
                 <div className="iv-block-controls">
                   <div>
