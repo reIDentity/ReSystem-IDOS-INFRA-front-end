@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { notFound, permanentRedirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
+import { REID_SESSION_COOKIES } from "@/lib/site-access";
 import { PublicProject } from "@/components/invest/PublicProject";
 import { getPublicProject } from "@/lib/platform/public-project-server";
 import { projectArtworkUrl } from "@/lib/platform/media";
@@ -32,5 +34,8 @@ export default async function Page({ params }: Props) {
   const found = await getPublicProject(slug);
   if (!found) notFound();
   if (`/projects/${slug}` !== found.canonical) permanentRedirect(found.canonical);
+  // Signed-in investors see projects inside their dashboard, never the public page.
+  const jar = await cookies();
+  if (REID_SESSION_COOKIES.some(name => jar.get(name)?.value)) redirect(`/invest/products/${found.project.id}`);
   return <PublicProject key={found.project.id} id={found.project.id} initialProject={found.project} />;
 }
