@@ -7,6 +7,8 @@ import { useEffect, useState } from "react";
 import useSWRInfinite from "swr/infinite";
 import type { MultichainActivityResponse, MultichainPortfolioResponse, MultichainWalletResponse, ProjectPage } from "@/lib/platform/api.generated";
 import { projectArtworkUrl } from "@/lib/platform/media";
+import useSWR from "swr";
+import { productForProject, products } from "@/data/products";
 import { api } from "@/lib/platform/client";
 import { units } from "@/lib/platform/money";
 import { formatShares, totalShares, unitsPerBlockOf } from "@/lib/platform/portal";
@@ -112,13 +114,20 @@ function NetworkCard({ network }: { network: Network }) {
   );
 }
 
+function ShareThumb({ src, fallback, title }: { src: string | null; fallback: string | null; title: string }) {
+  const [failed, setFailed] = useState(false);
+  const shown = failed ? fallback : src;
+  return <span className="iv-share-thumb">{shown ? <Image src={shown} alt="" width={112} height={112} unoptimized={shown.startsWith("/api/")} onError={() => setFailed(true)} /> : <span>{title.slice(0, 2).toUpperCase()}</span>}</span>;
+}
 const NET_COIN: Record<string, string> = { "bsc-testnet": "BNB", sepolia: "ETH", "tron-nile": "TRX" };
 function SharesPanel({ holdings, loading, error, onRetry }: { holdings: Holding[]; loading: boolean; error: unknown; onRetry: () => void }) {
   const projects = useResource<ProjectPage>(holdings.length ? "projects" : null, 0);
-  const art = (id: string) => {
-    const project = projects.data?.items.find((p) => p.id === id);
-    const image = project?.media?.find((m) => m.mimeType.startsWith("image/") && /^[a-zA-Z0-9]{32,120}$/.test(m.cid));
-    return image ? projectArtworkUrl(id, image.cid) : null;
+  const catalogue = useSWR<{ items: { project: { id: string; media?: { cid: string; mimeType: string }[] } }[] }>(holdings.length ? "/api/public/catalogue" : null, (url: string) => fetch(url).then((r) => r.json()), { revalidateOnFocus: false });
+  const art = (id: string, title: string) => {
+    const media = projects.data?.items.find((p) => p.id === id)?.media ?? catalogue.data?.items?.find((row) => row.project.id === id)?.project.media;
+    const image = media?.find((m) => m.mimeType.startsWith("image/") && /^[a-zA-Z0-9]{32,120}$/.test(m.cid));
+    const brand = productForProject(id) ?? products.find((p) => p.name.toLowerCase() === title.toLowerCase());
+    return { src: image ? projectArtworkUrl(id, image.cid, "icon") : brand?.image ?? null, fallback: brand?.image ?? null };
   };
   const total = holdings.reduce((sum, h) => sum + h.chains.reduce((s, c) => s + Number(formatShares(c.shares, unitsPerBlockOf(h)).replace(/,/g, "")) || 0, 0), 0);
   return (
@@ -132,12 +141,12 @@ function SharesPanel({ holdings, loading, error, onRetry }: { holdings: Holding[
           <ul className="iv-shares-list">
             {holdings.flatMap((h) =>
               h.chains.map((c) => {
-                const src = art(h.projectId);
+                const pic = art(h.projectId, h.title);
                 const count = formatShares(c.shares, unitsPerBlockOf(h));
                 return (
                   <li key={`${h.projectId}-${c.chainId}`}>
                     <Link href={`/invest/products/${h.projectId}`} className="iv-share-card">
-                      <span className="iv-share-thumb">{src ? <Image src={src} alt="" width={112} height={112} unoptimized /> : <span>{h.title.slice(0, 2).toUpperCase()}</span>}</span>
+                      <ShareThumb src={pic.src} fallback={pic.fallback} title={h.title} />
                       <span className="iv-share-info"><strong>{h.title}</strong><small><TokenLogo symbol={NET_COIN[c.network] ?? "?"} />{networkName(c.network)}</small></span>
                       <span className="iv-share-count"><b>{count}</b><small>{count === "1" ? "share" : "shares"}</small></span>
                     </Link>
