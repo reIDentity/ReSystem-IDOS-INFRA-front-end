@@ -129,3 +129,9 @@
 .ps-co-foot .ps-buy-btn { min-height:44px; border-radius:12px; padding:0 18px; }
 .ps-co-foot .ps-buy-btn:disabled { background:#cfe3fb; cursor:default; transform:none; box-shadow:none; }
 @media (max-width:560px) { .ps-co-pay { grid-template-columns:1fr; } }
+/* Checkout popup fits its content without sideways scrolling */
+.iv-modal:has(.ps-checkout) { width:min(640px, calc(100vw - 24px)); max-width:none; overflow-x:hidden; }
+.ps-checkout { min-width:0 !important; max-width:none; width:100%; }
+.ps-co, .ps-co-pay label { min-width:0; }
+.ps-co-foot { flex-wrap:wrap; }
+.ps-co-foot .ps-buy-btn { margin-left:auto; }
