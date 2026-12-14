@@ -305,9 +305,62 @@ export function MultichainWithdraw() {
   );
 }
 
+const INCOME_START = Date.UTC(2027, 1, 20);
+
+function HoldingCard({ h, onClaim }: { h: Holding; onClaim: (command: Command, network: string) => void }) {
+  const project = useResource<{ id: string; media?: { cid: string; mimeType: string }[] }>(`projects/${h.projectId}`, 0);
+  const supply = useResource<{ maxFractions: string; phases: { status: string; priceUsdtMicros: string }[] }>(`projects/${h.projectId}/supply`, 60000);
+  const perBlock = unitsPerBlockOf(h);
+  const owned = Number(formatShares(h.totalShares, perBlock).replace(/,/g, "")) || 0;
+  const s = supply.error ? undefined : supply.data;
+  const price = s?.phases.find((p) => p.status === "ACTIVE")?.priceUsdtMicros;
+  const total = s ? Number(s.maxFractions) : null;
+  const media = (project.error ? undefined : project.data)?.media?.find((m) => m.mimeType.startsWith("image/") && /^[a-zA-Z0-9]{32,120}$/.test(m.cid));
+  const brand = productForProject(h.projectId) ?? products.find((p) => p.name.toLowerCase() === h.title.toLowerCase());
+  const image = media ? projectArtworkUrl(h.projectId, media.cid, "card") : brand?.image ?? null;
+  const shown = Math.min(owned, 40);
+  const claimable = h.chains.reduce((t, c) => t + (usdtSix(c.claimableAtomic, c.usdtDecimals) ?? 0n), 0n);
+  return (
+    <article className="iv-hold">
+      <div className="iv-hold-media">{image ? <Image src={image} alt="" fill sizes="(max-width: 900px) 100vw, 560px" unoptimized={image.startsWith("/api/")} /> : null}
+        <div><p>{h.chains.length} {h.chains.length === 1 ? "network" : "networks"}</p><h3>{h.title}</h3></div>
+        <Link href={`/invest/products/${h.projectId}`} className="iv-hold-link">View project ↗</Link>
+      </div>
+      <div className="iv-hold-body">
+        <div className="iv-hold-stats">
+          <div><small>You own</small><strong>{owned.toLocaleString("en-US")} {owned === 1 ? "block" : "blocks"}</strong></div>
+          <div><small>Share of project</small><strong>{total ? `${((owned / total) * 100).toLocaleString("en-US", { maximumFractionDigits: 3 })}%` : "—"}</strong></div>
+          <div><small>Value at today&apos;s price</small><strong>{price ? `${(owned * Number(price) / 1e6).toLocaleString("en-US", { maximumFractionDigits: 2 })} USDT` : "—"}</strong></div>
+        </div>
+        <div className="iv-hold-blocks" aria-label={`${owned} blocks owned`}>
+          {Array.from({ length: shown }, (_, i) => <i key={i} style={{ animationDelay: `${i * 25}ms` }} />)}
+          {owned > shown ? <span>+{(owned - shown).toLocaleString("en-US")}</span> : null}
+        </div>
+        <ul className="iv-hold-nets">
+          {h.chains.map((c) => {
+            const can = atomic(c.claimableAtomic) ? BigInt(c.claimableAtomic) : 0n;
+            const coin = c.network === "bsc-testnet" ? "BNB" : c.network === "sepolia" ? "ETH" : "TRX";
+            return (
+              <li key={c.chainId}>
+                <TokenLogo symbol={coin} />
+                <div><b>{networkName(c.network)}</b><small>{formatShares(c.shares, perBlock)} shares</small></div>
+                <div className="iv-hold-amt"><small>Claimable</small><b>{amount(c.claimableAtomic, c.usdtDecimals, "USDT")}</b></div>
+                <div className="iv-hold-amt"><small>Claimed</small><b>{amount(c.claimedAtomic, c.usdtDecimals, "USDT")}</b></div>
+                <button type="button" className="iv-button iv-small iv-primary" disabled={can === 0n} onClick={() => onClaim({ type: "CLAIM", projectId: h.projectId, chainId: c.chainId }, networkName(c.network))}>Claim</button>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="iv-hold-note">{claimable > 0n ? "Revenue is ready to claim on the networks above." : "Income from this project starts on 20 Feb 2027 and is paid for life."}</p>
+      </div>
+    </article>
+  );
+}
+
 export function MultichainEarnings() {
   const portfolio = useResource<MultichainPortfolioResponse>("multichain/portfolio", 30000);
   const [claim, setClaim] = useState<{ command: Command; network: string } | null>(null);
+  const [now] = useState(() => Date.now());
   const items = portfolio.error ? [] : (portfolio.data?.items ?? []);
   const totals = (() => {
     let claimable = 0n,
@@ -323,62 +376,32 @@ export function MultichainEarnings() {
       }
     return { claimable, claimed, complete };
   })();
+  const blocks = items.reduce((t, h) => t + (Number(formatShares(h.totalShares, unitsPerBlockOf(h)).replace(/,/g, "")) || 0), 0);
+  const days = Math.max(0, Math.ceil((INCOME_START - now) / 86400000));
   return (
     <InvestorShell page="earnings" title="My dividends" subtitle="Revenue from the projects you own, paid in USDT on each network">
       <DataState loading={portfolio.isLoading} error={portfolio.error} onRetry={() => void portfolio.mutate()} />
       {portfolio.data && !portfolio.error ? (
-        <div className="iv-mcw-kpis">
-          <Panel>
-            <p className="iv-eyebrow">Available to claim</p>
-            <strong>{units(totals.claimable.toString(), 6)} USDT</strong>
-          </Panel>
-          <Panel>
-            <p className="iv-eyebrow">Claimed so far</p>
-            <strong>{units(totals.claimed.toString(), 6)} USDT</strong>
-          </Panel>
+        <section className="iv-div-hero">
+          <div className="iv-div-hero-main">
+            <p>Your holdings</p>
+            <strong>{blocks.toLocaleString("en-US")} <span>{blocks === 1 ? "block" : "blocks"}</span></strong>
+            <small>in {items.length} {items.length === 1 ? "project" : "projects"} · 1 block = 1 share</small>
+          </div>
+          <div className="iv-div-hero-grid">
+            <div><small>Available to claim</small><b>{units(totals.claimable.toString(), 6)} USDT</b></div>
+            <div><small>Claimed so far</small><b>{units(totals.claimed.toString(), 6)} USDT</b></div>
+            <div className="iv-div-count"><small>Income starts</small><b>{days > 0 ? `in ${days.toLocaleString("en-US")} days` : "Live"}</b><span>20 Feb 2027 · lifelong</span></div>
+          </div>
           {!totals.complete ? <p className="iv-muted">Some amounts could not be read right now, so these totals may be incomplete.</p> : null}
-        </div>
+        </section>
       ) : null}
       {portfolio.data && !portfolio.error && items.length === 0 ? (
         <p className="iv-empty">
-          You don’t own any shares yet, so there is nothing to claim. <Link href="/invest/explore">Explore projects</Link>
+          You don’t own any shares yet, so there is nothing to claim. <Link href="/invest/home">Choose your blocks</Link>
         </p>
       ) : null}
-      {items.map((h: Holding) => (
-        <Panel key={h.projectId} title={h.title} subtitle={`${formatShares(h.totalShares, unitsPerBlockOf(h))} shares across ${h.chains.length} ${h.chains.length === 1 ? "network" : "networks"}`}>
-          <div className="iv-table-scroll">
-            <table className="iv-mcw-table">
-              <thead>
-                <tr>
-                  <th>Network</th>
-                  <th>Shares</th>
-                  <th>Claimable</th>
-                  <th>Claimed so far</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {h.chains.map((c) => {
-                  const claimable = atomic(c.claimableAtomic) ? BigInt(c.claimableAtomic) : 0n;
-                  return (
-                    <tr key={c.chainId}>
-                      <td>{networkName(c.network)}</td>
-                      <td>{formatShares(c.shares, unitsPerBlockOf(h))}</td>
-                      <td>{amount(c.claimableAtomic, c.usdtDecimals, "USDT")}</td>
-                      <td>{amount(c.claimedAtomic, c.usdtDecimals, "USDT")}</td>
-                      <td>
-                        <button type="button" className="iv-button iv-small iv-primary" disabled={claimable === 0n} onClick={() => setClaim({ command: { type: "CLAIM", projectId: h.projectId, chainId: c.chainId }, network: networkName(c.network) })}>
-                          Claim
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </Panel>
-      ))}
+      <div className="iv-hold-grid">{items.map((h: Holding) => <HoldingCard key={h.projectId} h={h} onClaim={(command, network) => setClaim({ command, network })} />)}</div>
       <ComingSoonRow what="Earnings from INFRA projects will appear here when INFRA launches." />
       {claim ? (
         <MultichainReview
