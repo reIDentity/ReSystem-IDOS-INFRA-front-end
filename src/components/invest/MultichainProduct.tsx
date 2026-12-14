@@ -1,5 +1,6 @@
 "use client";
 import { DashboardProjectStory } from "./PublicProject";
+import { TokenLogo } from "./WalletBlocks";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type {
   ChainsResponse,
@@ -164,21 +165,32 @@ export function MultichainProduct({ id }: { id: string }) {
                 {!valid ? <p className="iv-form-error" role="alert">Enter a whole share quantity greater than zero.</p> : !minimumOk ? <p className="iv-form-error" role="alert">{phaseRemaining !== null && phaseRemaining < BigInt(minBlocks) ? `Only ${units(String(phaseRemaining), 0)} shares remain in this phase, so this purchase must be exactly ${units(String(phaseRemaining), 0)}.` : `The minimum purchase for this project is ${minBlocks} ${minBlocks === 1 ? "share" : "shares"}.`}</p> : saleLimit !== null && saleLimit > 0n && !allowed ? <p className="iv-form-error">Choose up to {units(String(saleLimit), 0)} shares.</p> : null}
                 </>}
                 {comingSoon ? null : <>
-                <p className="iv-eyebrow">PAY WITH</p>
+                <div className="iv-checkout-pay">
+                <p className="iv-eyebrow">Pay from your wallet</p>
                 {options.length ? (
                   <div className="iv-pay-options" role="radiogroup" aria-label="Pay with">
-                    {options.map((o) => (
-                      <label key={o.key} className={pay?.key === o.key ? "is-selected" : ""}>
-                        <input type="radio" name="pay-with" checked={pay?.key === o.key} onChange={() => setPayKey(o.key)} />
-                        <span><strong>{o.label}</strong><small>{o.balance}</small></span>
-                        {o.enough === false ? <Link href={`/invest/deposit?network=${o.network}${o.asset === "NATIVE" ? "&asset=fee" : ""}`} className="iv-pay-add">Add money</Link> : null}
-                      </label>
-                    ))}
+                    {options.map((o) => {
+                      const symbol = o.asset === "USDT" ? "USDT" : o.coin;
+                      const network = o.label.split(" on ").slice(1).join(" on ") || o.network;
+                      return (
+                        <label key={o.key} className={`${pay?.key === o.key ? "is-selected" : ""} ${o.enough === false ? "is-short" : ""}`}>
+                          <input type="radio" name="pay-with" checked={pay?.key === o.key} onChange={() => setPayKey(o.key)} />
+                          <TokenLogo symbol={symbol} />
+                          <span><strong>{symbol}</strong><small>{network}</small></span>
+                          <span className="iv-pay-balance"><b>{o.balance.replace(/^You have /, "")}</b>{o.enough === false ? <Link href={`/invest/deposit?network=${o.network}${o.asset === "NATIVE" ? "&asset=fee" : ""}`} className="iv-pay-add">Add money</Link> : <small>Available</small>}</span>
+                        </label>
+                      );
+                    })}
                   </div>
                 ) : (
                   <p className="iv-muted">{wallet.isLoading ? "Checking your balances…" : "No network is selling this project right now."}</p>
                 )}
                 {pay?.asset === "USDT" && pay.noFee ? <p className="iv-pay-note">You also need a little {pay.coin} for the network fee. <Link href={`/invest/deposit?network=${pay.network}&asset=fee`}>Add {pay.coin}</Link></p> : null}
+                </div>
+                </>}
+                <div className="iv-checkout-summary">
+                {comingSoon ? null : <>
+                <p className="iv-eyebrow">Order summary</p>
                 <dl>
                   <div><dt>Shares</dt><dd>{valid ? count(quantity) : "—"}</dd></div>
                   <div><dt>Price per share</dt><dd>{current ? `${units(current.priceUsdtMicros, 6)} USDT` : "—"}</dd></div>
@@ -203,6 +215,7 @@ export function MultichainProduct({ id }: { id: string }) {
                 {comingSoon ? <Tag tone="neutral">{COMING_SOON_LABEL}</Tag> : <button className="iv-button iv-primary iv-full" disabled={!canBuy} onClick={() => chain && q && setCommand({ type: "BUY", projectId: id, chainId: chain.chainId, asset, quantity, amountAtomic: q.costAtomic, ...(referralCode ? { referralCode } : {}) })}>{q && valid ? `Buy ${count(quantity)} ${quantity === "1" ? "share" : "shares"} · ${q.costDisplay} ${q.symbol}` : "Buy shares"}</button>}
                 <p className="iv-muted">{notice === "coming_soon" ? COMING_SOON_NOTICE : saleLimit === 0n ? (current && !anyOpen ? "Sales haven't opened yet." : "There are no shares on sale now.") : notice === "kyc" ? KYC_NOTICE : notice === "hni" ? <>{HNI_NOTICE} <Link className="iv-text-link" href="/invest/support">Contact support</Link> to join the waitlist.</> : "You'll approve the payment in your reID app. The first USDT payment on a network asks you to approve twice."}</p>
                 <small>Returns depend on future revenue. Review the exact transaction before signing.</small>
+                </div>
               </div>
         ) }} />
 

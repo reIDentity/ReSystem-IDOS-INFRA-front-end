@@ -20,3 +20,32 @@
 .iv-dashboard-project .iv-dashboard-buy .iv-order-total > div { display:grid; justify-items:end; text-align:right; gap:2px; }
 .iv-dashboard-project .iv-dashboard-buy .iv-order-total strong { color:#061b2e; font-size:clamp(22px,2.4vw,30px); line-height:1.2; }
 .iv-dashboard-project .iv-dashboard-buy .iv-order-total small, .iv-dashboard-project .iv-dashboard-buy > small, .iv-dashboard-project .iv-dashboard-buy .iv-muted { color:#667085; font-size:12px; line-height:1.6; margin:0; }
+
+/* Wallet + checkout layout */
+.iv-dashboard-project .iv-dashboard-buy { grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr); align-items:start; gap:20px; padding:0; border:0; background:none; }
+.iv-dashboard-project .iv-dashboard-buy > .iv-form-error { grid-column:1 / -1; }
+.iv-checkout-pay, .iv-checkout-summary { display:grid; gap:12px; padding:20px; border-radius:20px; background:#fff; border:1px solid #e4eaf4; min-width:0; }
+.iv-checkout-summary { position:sticky; top:16px; box-shadow:0 18px 40px -30px rgba(6,27,46,.45); }
+.iv-dashboard-project .iv-dashboard-buy .iv-eyebrow { font-family:inherit; letter-spacing:0; text-transform:none; font-size:14px; font-weight:700; color:#061b2e; }
+.iv-dashboard-project .iv-dashboard-buy .iv-pay-options { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:0; }
+.iv-dashboard-project .iv-dashboard-buy .iv-pay-options label { display:flex; align-items:center; gap:10px; padding:12px; border-radius:16px; border:1.5px solid #e4eaf4; background:#fff; color:#061b2e; cursor:pointer; position:relative; transition:border-color .2s, box-shadow .2s, transform .15s; }
+.iv-dashboard-project .iv-dashboard-buy .iv-pay-options label:hover { border-color:#9cc9ff; transform:translateY(-1px); }
+.iv-dashboard-project .iv-dashboard-buy .iv-pay-options label.is-selected { border-color:#0091ff; background:#f4f9ff; box-shadow:0 0 0 3px rgba(0,145,255,.14); }
+.iv-dashboard-project .iv-dashboard-buy .iv-pay-options label.is-short:not(.is-selected) { background:#fafbfc; }
+.iv-dashboard-project .iv-dashboard-buy .iv-pay-options label.is-short .iv-wb-logo { filter:grayscale(.6); opacity:.7; }
+.iv-dashboard-project .iv-dashboard-buy .iv-pay-options input { position:absolute; opacity:0; pointer-events:none; }
+.iv-dashboard-project .iv-dashboard-buy .iv-pay-options .iv-wb-logo, .iv-dashboard-project .iv-dashboard-buy .iv-pay-options .iv-wb-mark { width:34px; height:34px; }
+.iv-dashboard-project .iv-dashboard-buy .iv-pay-options label > span:not(.iv-pay-balance) { flex:1; display:grid; gap:1px; min-width:0; }
+.iv-dashboard-project .iv-dashboard-buy .iv-pay-options strong { font-size:15px; color:#061b2e; }
+.iv-dashboard-project .iv-dashboard-buy .iv-pay-options small { font-size:12px; color:#667085; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.iv-pay-balance { display:grid; justify-items:end; text-align:right; gap:1px; }
+.iv-pay-balance b { font-size:13px; color:#061b2e; white-space:nowrap; }
+.iv-dashboard-project .iv-dashboard-buy .iv-pay-add { padding:0; background:none; color:#0069c7 !important; font-size:12px; font-weight:600; }
+.iv-dashboard-project .iv-dashboard-buy .iv-pay-note { margin:0; padding:10px 12px; border-radius:12px; background:#fff7ed; color:#9a3412; font-size:13px; }
+.iv-dashboard-project .iv-dashboard-buy .iv-pay-note a { color:#9a3412; font-weight:700; }
+.iv-checkout-summary .iv-order-total { margin:0; }
+.iv-checkout-summary .iv-order-total strong { font-family:inherit; }
+.iv-checkout-summary .iv-button.iv-primary { width:100%; min-height:52px; border-radius:16px; font-size:16px; }
+.iv-checkout-summary .iv-button.iv-primary:disabled { background:#cfe3fb; color:#fff; box-shadow:none; }
+@media (max-width:899px) { .iv-dashboard-project .iv-dashboard-buy { grid-template-columns:1fr; } .iv-checkout-summary { position:static; } }
+@media (max-width:520px) { .iv-dashboard-project .iv-dashboard-buy .iv-pay-options { grid-template-columns:1fr; } }
