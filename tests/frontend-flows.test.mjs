@@ -270,9 +270,9 @@ test('multichain earnings total claimable and claimed USDT and claim only networ
   const { mod, claims } = multichainFixture({ 'multichain/portfolio': multichainPortfolio });
   const view = render(React.createElement(mod.MultichainEarnings));
   const statement = view.container.querySelector('.es-statement').textContent;
-  assert.match(statement, /Ready to claim1\.5 USDT/);
-  assert.match(statement, /Claimed 0\.25 USDT/);
-  assert.ok(view.getAllByText('1.5 USDT').length >= 1);
+  assert.match(statement, /Ready to claim\$1\.50/);
+  assert.match(statement, /Claimed \$0\.25/);
+  assert.ok(view.getAllByText('$1.50').length >= 1);
   const buttons = view.getAllByRole('button', { name: 'Claim' });
   assert.equal(buttons[0].disabled, false);
   fireEvent.click(buttons[0]);

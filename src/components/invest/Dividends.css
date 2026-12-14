@@ -162,3 +162,4 @@
 .es-detail-sub { margin:-8px 0 0; font-size:13px; color:#667085; } .es-detail-sub a { color:#0069c7; font-weight:600; }
 .es-detail .es-tile-facts { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .es-detail .es-cert-ledger { padding:0; } .es-detail .es-cert-div { padding:14px; border-radius:16px; border:1px solid #eef1f6; }
+.es-coin { font-weight:500; color:#667085; font-size:11px; }

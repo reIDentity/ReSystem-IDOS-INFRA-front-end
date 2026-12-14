@@ -309,9 +309,22 @@ export function MultichainWithdraw() {
 }
 
 const INCOME_START = Date.UTC(2027, 1, 20);
+type UsdPrices = Record<string, number>;
+const usd = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+function useUsdPrices(): UsdPrices {
+  const r = useSWR<UsdPrices>("/api/public/prices", (u: string) => fetch(u).then((x) => (x.ok ? x.json() : {})), { revalidateOnFocus: false, refreshInterval: 60000 });
+  return r.data ?? {};
+}
+/** USD value of an on-chain amount (USDT counts as dollars; coins at the live price). */
+function usdValue(atomicValue: string | null | undefined, decimals: number | null | undefined, symbol: string | null | undefined, prices: UsdPrices): number | null {
+  if (!atomic(atomicValue) || decimals === null || decimals === undefined || !symbol) return null;
+  const n = Number(units(atomicValue, decimals, 8).replace(/,/g, ""));
+  const p = symbol === "USDT" ? 1 : prices[symbol.toUpperCase().replace(/^TBNB$/, "BNB")];
+  return p ? n * p : null;
+}
 const shortDate = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
-function Certificate({ h, buys, claims, onClaim, holder }: { h: Holding; buys: Activity[]; claims: Activity[]; onClaim: (command: Command, network: string) => void; holder: string }) {
+function Certificate({ h, buys, claims, onClaim, holder, prices }: { h: Holding; buys: Activity[]; claims: Activity[]; onClaim: (command: Command, network: string) => void; holder: string; prices: UsdPrices }) {
   const project = useResource<{ id: string; media?: { cid: string; mimeType: string }[] }>(`projects/${h.projectId}`, 0);
   const supply = useResource<{ maxFractions: string; phases: { status: string; priceUsdtMicros: string }[] }>(`projects/${h.projectId}/supply`, 60000);
   const perBlock = unitsPerBlockOf(h);
@@ -323,8 +336,7 @@ function Certificate({ h, buys, claims, onClaim, holder }: { h: Holding; buys: A
   const brand = productForProject(h.projectId) ?? products.find((p) => p.name.toLowerCase() === h.title.toLowerCase());
   const image = media ? projectArtworkUrl(h.projectId, media.cid, "card") : brand?.image ?? null;
   const serial = `ES-${h.projectId.replace(/-/g, "").slice(0, 8).toUpperCase()}`;
-  const paidUsdt = buys.reduce((t, b) => t + (b.symbol === "USDT" && atomic(b.amountAtomic) && b.decimals !== null ? Number(units(b.amountAtomic, b.decimals, 6).replace(/,/g, "")) : 0), 0);
-  const otherPaid = buys.filter((b) => b.symbol && b.symbol !== "USDT").map((b) => amount(b.amountAtomic, b.decimals ?? 0, b.symbol ?? ""));
+  const invested = buys.reduce((t, b) => t + (usdValue(b.amountAtomic, b.decimals, b.symbol, prices) ?? 0), 0);
   const first = buys.length ? buys[buys.length - 1].at : null;
     const [open, setOpen] = useState(false);
   const claimable = h.chains.reduce((t, c) => t + (usdtSix(c.claimableAtomic, c.usdtDecimals) ?? 0n), 0n);
@@ -335,7 +347,7 @@ function Certificate({ h, buys, claims, onClaim, holder }: { h: Holding; buys: A
       <time dateTime={b.at}>{shortDate(b.at)}</time>
       <span className="es-dots" />
       <span>{n} {n === "1" ? "block" : "blocks"}</span>
-      <b>{b.symbol ? <TokenLogo symbol={b.symbol} /> : null}{atomic(b.amountAtomic) && b.decimals !== null ? amount(b.amountAtomic, b.decimals, b.symbol ?? "") : "—"}</b>
+      <b>{b.symbol ? <TokenLogo symbol={b.symbol} /> : null}{(() => { const v = usdValue(b.amountAtomic, b.decimals, b.symbol, prices); return v !== null ? usd(v) : "—"; })()}{b.symbol && b.symbol !== "USDT" && atomic(b.amountAtomic) && b.decimals !== null ? <small className="es-coin"> {amount(b.amountAtomic, b.decimals, b.symbol)}</small> : null}</b>
       {b.explorerUrl ? <a href={b.explorerUrl} target="_blank" rel="noopener noreferrer" aria-label="View transaction"><ArrowUpRight className="ext-arrow" size={14} strokeWidth={2.4} aria-hidden="true" /></a> : <span />}
     </li>;
   })}</ol> : <p className="es-empty">Purchases will be listed here.</p>;
@@ -352,8 +364,8 @@ function Certificate({ h, buys, claims, onClaim, holder }: { h: Holding; buys: A
       </div>
       <dl className="es-tile-facts">
         <div><dt>Share</dt><dd>{total ? `${((owned / total) * 100).toLocaleString("en-US", { maximumFractionDigits: 3 })}%` : "—"}</dd></div>
-        <div><dt>Value today</dt><dd>{price ? `${(owned * Number(price) / 1e6).toLocaleString("en-US", { maximumFractionDigits: 2 })} USDT` : "—"}</dd></div>
-        <div><dt>Ready to claim</dt><dd className={claimable > 0n ? "es-up" : ""}>{units(claimable.toString(), 6)} USDT</dd></div>
+        <div><dt>Value today</dt><dd>{price ? usd(owned * Number(price) / 1e6) : "—"}</dd></div>
+        <div><dt>Ready to claim</dt><dd className={claimable > 0n ? "es-up" : ""}>{usd(Number(units(claimable.toString(), 6, 6).replace(/,/g, "")))}</dd></div>
       </dl>
       <div className="es-tile-actions">
         <button type="button" className="es-tile-more" onClick={() => setOpen(true)}>Details</button>
@@ -364,7 +376,7 @@ function Certificate({ h, buys, claims, onClaim, holder }: { h: Holding; buys: A
           <p className="es-detail-sub">Held by {holder}{first ? ` · since ${shortDate(first)}` : ""} · <Link href={`/invest/products/${h.projectId}`}>Open project <ArrowUpRight className="ext-arrow" size={14} strokeWidth={2.4} aria-hidden="true" /></Link></p>
           <dl className="es-tile-facts">
             <div><dt>Blocks</dt><dd>{owned.toLocaleString("en-US")}</dd></div>
-            <div><dt>Invested</dt><dd>{paidUsdt ? `${paidUsdt.toLocaleString("en-US", { maximumFractionDigits: 2 })} USDT` : otherPaid.join(" + ") || "—"}{paidUsdt && otherPaid.length ? ` + ${otherPaid.join(" + ")}` : ""}</dd></div>
+            <div><dt>Invested</dt><dd>{buys.length ? usd(invested) : "—"}</dd></div>
           </dl>
           <div className="es-cert-ledger"><p>Purchase history</p>{ledger}</div>
           <div className="es-cert-div">
@@ -375,13 +387,13 @@ function Certificate({ h, buys, claims, onClaim, holder }: { h: Holding; buys: A
                 <div key={c.chainId} className="es-cert-pay">
                   <TokenLogo symbol={NET_COIN[c.network] ?? "?"} />
                   <div><b>{networkName(c.network)}</b><small>{formatShares(c.shares, perBlock)} shares on this network</small></div>
-                  <div><small>Ready to claim</small><b>{amount(c.claimableAtomic, c.usdtDecimals, "USDT")}</b></div>
-                  <div><small>Claimed</small><b>{amount(c.claimedAtomic, c.usdtDecimals, "USDT")}</b></div>
+                  <div><small>Ready to claim</small><b>{usd(usdValue(c.claimableAtomic, c.usdtDecimals, "USDT", prices) ?? 0)}</b></div>
+                  <div><small>Claimed</small><b>{usd(usdValue(c.claimedAtomic, c.usdtDecimals, "USDT", prices) ?? 0)}</b></div>
                   <button type="button" className="iv-button iv-small iv-primary" disabled={can === 0n} onClick={() => { setOpen(false); onClaim({ type: "CLAIM", projectId: h.projectId, chainId: c.chainId }, networkName(c.network)); }}>Claim</button>
                 </div>
               );
             })}
-            {claims.length ? <ul className="es-claims">{claims.map((c) => <li key={c.id}><time dateTime={c.at}>{shortDate(c.at)}</time><span>{networkName(c.network)}</span><b>+{atomic(c.amountAtomic) && c.decimals !== null ? amount(c.amountAtomic, c.decimals, c.symbol ?? "USDT") : "—"}</b></li>)}</ul> : null}
+            {claims.length ? <ul className="es-claims">{claims.map((c) => <li key={c.id}><time dateTime={c.at}>{shortDate(c.at)}</time><span>{networkName(c.network)}</span><b>+{usd(usdValue(c.amountAtomic, c.decimals, c.symbol ?? "USDT", prices) ?? 0)}</b></li>)}</ul> : null}
           </div>
         </div>
       </Modal> : null}
@@ -415,14 +427,15 @@ export function MultichainEarnings() {
   })();
   const blocksOf = (h: Holding) => Number(formatShares(h.totalShares, unitsPerBlockOf(h)).replace(/,/g, "")) || 0;
   const blocks = items.reduce((t, h) => t + blocksOf(h), 0);
-  const invested = buys.reduce((t, b) => t + (b.symbol === "USDT" && atomic(b.amountAtomic) && b.decimals !== null ? Number(units(b.amountAtomic, b.decimals, 6).replace(/,/g, "")) : 0), 0);
+  const prices = useUsdPrices();
+  const invested = buys.reduce((t, b) => t + (usdValue(b.amountAtomic, b.decimals, b.symbol, prices) ?? 0), 0);
   const firstBuy = buys.length ? Date.parse(buys[buys.length - 1].at) : now;
   const span = Math.max(1, INCOME_START - firstBuy);
   const progress = Math.min(100, Math.max(2, ((now - firstBuy) / span) * 100));
   const days = Math.max(0, Math.ceil((INCOME_START - now) / 86400000));
   const tones = ["#0091ff", "#7c5cff", "#12b76a", "#f79009", "#ee46bc"];
   return (
-    <InvestorShell page="earnings" title="My dividends" subtitle="Revenue from the projects you own, paid in USDT on each network">
+    <InvestorShell page="earnings" title="My dividends" subtitle="Revenue from the projects you own, shown in US dollars">
       <DataState loading={portfolio.isLoading} error={portfolio.error} onRetry={() => void portfolio.mutate()} />
       {portfolio.data && !portfolio.error ? (
         <section className="es-statement">
@@ -430,8 +443,8 @@ export function MultichainEarnings() {
             <div className="es-st-id"><small>Portfolio statement</small><span>{user.name} · as of {shortDate(new Date(now).toISOString())}</span></div>
             <div className="es-st-figs">
               <div><small>Blocks held</small><strong>{blocks.toLocaleString("en-US")}</strong><span>in {items.length} {items.length === 1 ? "project" : "projects"}</span></div>
-              <div><small>Invested</small><strong>{invested ? invested.toLocaleString("en-US", { maximumFractionDigits: 2 }) : "—"}<em> USDT</em></strong><span>{buys.length} {buys.length === 1 ? "purchase" : "purchases"}</span></div>
-              <div><small>Ready to claim</small><strong>{units(totals.claimable.toString(), 6)}<em> USDT</em></strong><span>Claimed {units(totals.claimed.toString(), 6)} USDT</span></div>
+              <div><small>Invested</small><strong>{buys.length ? usd(invested) : "—"}</strong><span>{buys.length} {buys.length === 1 ? "purchase" : "purchases"}</span></div>
+              <div><small>Ready to claim</small><strong>{usd(Number(units(totals.claimable.toString(), 6, 6).replace(/,/g, "")))}</strong><span>Claimed {usd(Number(units(totals.claimed.toString(), 6, 6).replace(/,/g, "")))}</span></div>
             </div>
           </div>
           {items.length ? <div className="es-ribbon" aria-label="Ownership by project">
@@ -453,7 +466,7 @@ export function MultichainEarnings() {
           You don’t own any shares yet, so there is nothing to claim. <Link href="/invest/home">Choose your blocks</Link>
         </p>
       ) : null}
-      <div className="es-tiles">{items.map((h: Holding) => <Certificate key={h.projectId} h={h} holder={user.name} buys={buys.filter((b) => b.projectId === h.projectId)} claims={claims.filter((c) => c.projectId === h.projectId)} onClaim={(command, network) => setClaim({ command, network })} />)}</div>
+      <div className="es-tiles">{items.map((h: Holding) => <Certificate key={h.projectId} h={h} prices={prices} holder={user.name} buys={buys.filter((b) => b.projectId === h.projectId)} claims={claims.filter((c) => c.projectId === h.projectId)} onClaim={(command, network) => setClaim({ command, network })} />)}</div>
       <ComingSoonRow what="Earnings from INFRA projects will appear here when INFRA launches." />
       {claim ? (
         <MultichainReview
