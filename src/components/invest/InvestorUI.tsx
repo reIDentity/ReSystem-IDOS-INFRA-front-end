@@ -91,9 +91,17 @@ function PublicDataState({ loading, error, empty, onRetry, children }: DataState
   if (empty) return <p className="iv-empty">{children || "No records yet."}</p>;
   return null;
 }
-// A real form navigation: no prefetch or warm-up can start a second sign-in and invalidate this one.
+// Reconnect clears the stale session, then signs in again through the entry screen's working
+// reID flow (QR / browser approval on desktop), returning to the same page afterwards.
 function ReconnectButton() {
-  return <form method="get" action="/api/auth/reid/start" className="iv-reconnect" onSubmit={e => { const next = e.currentTarget.elements.namedItem("next") as HTMLInputElement | null; if (next) next.value = window.location.pathname + window.location.search; }}><input type="hidden" name="next" defaultValue="/invest/home" /><button type="submit" className="iv-button iv-small iv-primary">Reconnect with reID</button></form>;
+  const [busy, setBusy] = useState(false);
+  async function reconnect(form: HTMLFormElement) {
+    setBusy(true);
+    try { await api("auth/logout", { method: "POST" }); } catch { /* an expired session is already gone */ }
+    (form.elements.namedItem("next") as HTMLInputElement).value = window.location.pathname + window.location.search;
+    form.submit();
+  }
+  return <form method="get" action="/access" className="iv-reconnect" onSubmit={e => { e.preventDefault(); void reconnect(e.currentTarget); }}><input type="hidden" name="next" defaultValue="/invest/home" /><button type="submit" className="iv-button iv-small iv-primary" disabled={busy}>{busy ? "Reconnecting…" : "Reconnect with reID"}</button></form>;
 }
 function PrivateDataState({ loading, error, empty, onRetry, children }: DataStateProps) {
   const { live } = usePlatform();
