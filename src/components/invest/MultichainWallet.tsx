@@ -12,7 +12,9 @@ import { formatShares, totalShares, unitsPerBlockOf } from "@/lib/platform/porta
 import { CopyButton, DataState, InvestorShell, Panel, Tag } from "./InvestorUI";
 import { MultichainReview, type Command } from "./MultichainProduct";
 import { usePlatform, useResource } from "./PlatformProvider";
+import { TokenLogo, WalletBlocks } from "./WalletBlocks";
 import "./MultichainWallet.css";
+import "./WalletBlocks.css";
 
 type Network = MultichainWalletResponse["networks"][number];
 type Activity = MultichainActivityResponse["items"][number];
@@ -119,16 +121,7 @@ export function MultichainWallet() {
       <DataState loading={wallet.isLoading} error={wallet.error} onRetry={() => void wallet.mutate()} />
       {w ? (
         <>
-          <Panel className="iv-mcw-summary">
-            <p className="iv-eyebrow">USDT across all networks</p>
-            <strong>{amount(w.usdtTotalAtomic, w.usdtTotalDecimals, "USDT")}</strong>
-            <p className="iv-muted">{w.complete ? "Balances read from reID just now." : "Some networks could not be read, so this total may be incomplete."} Network coins are shown on each network and are not converted.</p>
-          </Panel>
-          <div className="iv-mcw-grid">
-            {w.networks.map((network) => (
-              <NetworkCard key={network.chainId} network={network} />
-            ))}
-          </div>
+          <WalletBlocks wallet={w} />
           <ComingSoonRow what="INFRA wallet balances will appear here when INFRA launches." />
         </>
       ) : null}
@@ -391,7 +384,7 @@ function ActivityRow({ item }: { item: Activity }) {
       </div>
       <div>
         {item.quantity ? <span>{formatShares(item.quantity, unitsPerBlockOf(item))} {formatShares(item.quantity, unitsPerBlockOf(item)) === "1" ? "share" : "shares"}</span> : null}
-        {value ? <span>{value}</span> : null}
+        {value ? <span className={`iv-mcw-amount ${item.type === "CLAIM" ? "is-in" : item.type === "BUY" ? "is-out" : ""}`}><TokenLogo symbol={item.symbol!} />{item.type === "CLAIM" ? "+" : item.type === "BUY" ? "−" : ""}{value}</span> : null}
       </div>
       <div>
         <Tag tone={STATUS_TONE[item.status] ?? "neutral"}>{item.status === "confirmed" ? "Confirmed" : item.status === "pending" ? "Pending" : "Failed"}</Tag>

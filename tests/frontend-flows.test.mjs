@@ -248,16 +248,19 @@ const multichainPortfolio = { wallet, tronWallet: 'TSyntheticTron', items: [{ pr
   { chainId: 3448148188, network: 'tron-nile', contract: 'Tc', shares: '1', claimableAtomic: '0', claimedAtomic: '250000', usdtDecimals: 6 },
 ] }] };
 
-test('multichain wallet shows the reID USDT total, each network, unavailable networks and INFRA as coming soon', () => {
+test('multichain wallet shows a total balance with a USD/USDT switch, a wallet block per network with its tokens, and INFRA as coming soon', () => {
   const { mod } = multichainFixture({ 'multichain/wallet': multichainWallet, 'multichain/portfolio': multichainPortfolio });
   const view = render(React.createElement(mod.MultichainWallet));
-  assert.ok(view.getByText('5.5 USDT'));
+  assert.ok(view.getByText(/Total balance/));
+  assert.ok(view.getByRole('button', { name: 'USD' }));
+  assert.ok(view.getByRole('button', { name: 'USDT' }));
   assert.ok(view.getByText(/may be incomplete/));
-  assert.ok(view.getByText('2 USDT'));
-  assert.ok(view.getByText('3.5 USDT'));
+  assert.ok(view.getAllByText('2').length);
+  assert.ok(view.getAllByText('3.5').length);
+  assert.equal(view.getAllByRole('button', { name: '+ Import token' }).length, 3);
   assert.ok(view.getByText('TSyntheticTron'));
   assert.equal(view.getAllByText('Unavailable').length, 1);
-  assert.ok(view.getByText(/reID could not read this network/));
+  assert.ok(view.getByText(/Could not read right now/));
   assert.ok(view.getByText(/INFRA wallet balances will appear here/));
   assert.equal(view.container.querySelectorAll('tbody tr').length, 2);
   assert.ok(view.getAllByRole('link', { name: 'Deposit' }).some(link => link.getAttribute('href') === '/invest/deposit?network=tron-nile'));
