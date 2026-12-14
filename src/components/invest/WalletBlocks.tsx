@@ -145,13 +145,17 @@ export function WalletBlocks({ wallet }: { wallet: Wallet }) {
   const p = prices.data;
   const overall = wallet.networks.reduce((s, n) => s + (totals[n.network] ?? 0), 0);
   return <>
-    <section className="iv-panel iv-wb-summary">
-      <div className="iv-wb-summary-top">
-        <p className="iv-eyebrow">Total balance · all networks</p>
-        <div className="iv-wb-switch" role="group" aria-label="Show balance in">{(["USD", "USDT"] as const).map(c => <button key={c} aria-pressed={currency === c} onClick={() => setCurrency(c)}>{c}</button>)}</div>
+    <section className="iv-wb-summary">
+      <div className="iv-wb-summary-main">
+        <div className="iv-wb-summary-label"><span>Total balance</span><div className="iv-wb-switch" role="group" aria-label="Show balance in">{(["USD", "USDT"] as const).map(c => <button key={c} aria-pressed={currency === c} onClick={() => setCurrency(c)}>{c}</button>)}</div></div>
+        <strong>{p ? money(overall, currency, p) : prices.error ? "Prices unavailable" : "…"}</strong>
+        <small>{p ? `${currency === "USD" ? `≈ ${money(overall, "USDT", p)}` : `≈ ${money(overall, "USD", p)}`} · Updated ${new Date(p.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "Fetching live prices"}{wallet.complete ? "" : " · Some networks could not be read"}</small>
+        <div className="iv-action-row"><Link className="iv-button iv-primary" href="/invest/deposit">Deposit</Link><Link className="iv-button" href="/invest/withdraw">Withdraw</Link></div>
       </div>
-      <strong>{p ? money(overall, currency, p) : prices.error ? "Prices unavailable" : "Loading…"}</strong>
-      <p className="iv-muted">{p ? `Includes coins and tokens on every network. Prices from ${p.source}, updated ${new Date(p.updatedAt).toLocaleTimeString()}.` : "Fetching live prices…"}{wallet.complete ? "" : " Some networks could not be read, so this total may be incomplete."}</p>
+      <div className="iv-wb-split">
+        <div className="iv-wb-bar" aria-hidden="true">{wallet.networks.map(n => <i key={n.network} className={`iv-wb-${LOOK[n.network]?.tone}`} style={{ flexGrow: overall > 0 ? (totals[n.network] ?? 0) : 1 }} />)}</div>
+        <ul>{wallet.networks.map(n => <li key={n.network} className={`iv-wb-${LOOK[n.network]?.tone}`}><span><i />{LOOK[n.network]?.label ?? n.name}</span><b>{p ? money(totals[n.network] ?? 0, currency, p) : "—"}</b><small>{overall > 0 ? `${Math.round(((totals[n.network] ?? 0) / overall) * 100)}%` : "0%"}</small></li>)}</ul>
+      </div>
     </section>
     <div className="iv-wb-grid">{wallet.networks.map(n => <NetworkBlock key={n.chainId} network={n} prices={p} currency={currency} onTotal={onTotal} />)}</div>
   </>;

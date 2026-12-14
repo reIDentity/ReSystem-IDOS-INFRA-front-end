@@ -254,7 +254,7 @@ test('multichain wallet shows a total balance with a USD/USDT switch, a wallet b
   assert.ok(view.getByText(/Total balance/));
   assert.ok(view.getByRole('button', { name: 'USD' }));
   assert.ok(view.getByRole('button', { name: 'USDT' }));
-  assert.ok(view.getByText(/may be incomplete/));
+  assert.ok(view.getByText(/Some networks could not be read/));
   assert.ok(view.getAllByText('2').length);
   assert.ok(view.getAllByText('3.5').length);
   assert.equal(view.getAllByRole('button', { name: '+ Import token' }).length, 3);
