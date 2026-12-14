@@ -41,7 +41,7 @@ export function InvestorShell({ title, subtitle, children, page = "" }: { title:
     if (!anchor) return;
     try {
       const url = new URL(anchor.getAttribute("href") || "", window.location.href);
-      if (url.origin === window.location.origin) platform.prefetch?.(routeResources(url.pathname + url.search));
+      if (url.origin === window.location.origin && !url.pathname.startsWith("/api/")) platform.prefetch?.(routeResources(url.pathname + url.search));
     } catch { /* A malformed link cannot interrupt navigation or the current view. */ }
   }
   const initials = platform.user.name.split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join("").toUpperCase();
@@ -91,12 +91,16 @@ function PublicDataState({ loading, error, empty, onRetry, children }: DataState
   if (empty) return <p className="iv-empty">{children || "No records yet."}</p>;
   return null;
 }
+// A real form navigation: no prefetch or warm-up can start a second sign-in and invalidate this one.
+function ReconnectButton() {
+  return <form method="get" action="/api/auth/reid/start" className="iv-reconnect" onSubmit={e => { const next = e.currentTarget.elements.namedItem("next") as HTMLInputElement | null; if (next) next.value = window.location.pathname + window.location.search; }}><input type="hidden" name="next" defaultValue="/invest/home" /><button type="submit" className="iv-button iv-small iv-primary">Reconnect with reID</button></form>;
+}
 function PrivateDataState({ loading, error, empty, onRetry, children }: DataStateProps) {
   const { live } = usePlatform();
   const { available: feedbackAvailable } = useActionFeedback();
   useFeedbackMessage(live && error ? error instanceof Error ? error.message : "Data is temporarily unavailable." : "");
   if (!live) return <p className="iv-empty">Connect the platform service to load verified financial data.</p>;
-  if (error) return <div className="iv-form-error" role={feedbackAvailable ? undefined : "alert"}><p>{error instanceof Error ? error.message : "Data is temporarily unavailable."}</p><div className="iv-action-row">{onRetry ? <button className="iv-button iv-small" onClick={onRetry}>Retry</button> : null}<Link href="/api/auth/reid/start">Reconnect with reID</Link></div></div>;
+  if (error) return <div className="iv-form-error" role={feedbackAvailable ? undefined : "alert"}><p>{error instanceof Error ? error.message : "Data is temporarily unavailable."}</p><div className="iv-action-row">{onRetry ? <button className="iv-button iv-small" onClick={onRetry}>Retry</button> : null}<ReconnectButton /></div></div>;
   if (loading) return <div className="iv-loading-state" role="status"><span className="iv-skeleton" />Loading verified data…</div>;
   if (empty) return <p className="iv-empty">{children || "No records yet."}</p>;
   return null;
