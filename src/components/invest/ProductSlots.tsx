@@ -114,8 +114,8 @@ function Simulation({ slots, qty, cartCount, onCheckout }: { slots: Slot[]; qty:
   const rows = shown.map(s => ({ s, n: qty[s.id] ?? s.minimum, cost: s.price ? (qty[s.id] ?? s.minimum) * s.price : 0 }));
   const total = rows.reduce((a, r) => a + r.cost, 0), blocks = rows.reduce((a, r) => a + r.n, 0);
   return (
-    <aside className="ps-sim" aria-label="Investment simulation">
-      <div className="ps-sim-head"><h3>Your simulation</h3>
+    <aside className="ps-sim" aria-label="Your investment">
+      <div className="ps-sim-head"><h3>Your investment</h3>
         <div className="ps-tabs" role="tablist">{[{ id: "both", title: "Both" }, ...slots].map(t => <button type="button" role="tab" key={t.id} aria-selected={view === t.id} onClick={() => setView(t.id)}>{t.title}</button>)}</div>
       </div>
       <div className="ps-sim-total">
@@ -130,7 +130,7 @@ function Simulation({ slots, qty, cartCount, onCheckout }: { slots: Slot[]; qty:
         <div className="ps-tile ps-green"><small>Income period</small><strong>Lifelong</strong></div>
       </div>
       {cartCount ? <button type="button" className="ps-sim-cta" onClick={onCheckout}>Checkout cart · {cartCount} {cartCount === 1 ? "item" : "items"}</button> : <p className="ps-sim-hint">Add to cart to buy both projects together.</p>}
-      <p className="ps-sim-note">A simulation of what you would own. Income comes from future project revenue from 20 Feb 2027; returns are not guaranteed.</p>
+      <p className="ps-sim-note">What you would own. Income comes from future project revenue from 20 Feb 2027; returns are not guaranteed.</p>
     </aside>
   );
 }
