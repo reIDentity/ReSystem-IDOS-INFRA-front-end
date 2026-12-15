@@ -48,7 +48,7 @@ const STATUS: Record<string, string> = {
   CREATED: "Ready for your review",
   SUBMITTING: "Sending to reID",
   AWAITING_APPROVAL: "Waiting for your approval in reID",
-  BROADCAST: "Sent to the network",
+  BROADCAST: "Received · processing on-chain",
   CONFIRMED: "Confirmed",
   INDEXED: "Confirmed and recorded",
   REJECTED: "Rejected in reID",
@@ -371,8 +371,16 @@ export function MultichainReview({ command, network, onClose }: { command: Comma
           <ReidApprovalQr url={url} />
           <a className="iv-button iv-primary" href={url} target="_blank" rel="noopener noreferrer" onClick={DEMO_MODE && id ? (e) => { e.preventDefault(); void demoApprove(id); } : undefined}>Continue in your browser</a>
         </div>
-      ) : status === "BROADCAST" || status === "SUBMITTING" ? (
-        <p className="iv-muted" role="status">Processing. This usually takes under a minute.</p>
+      ) : status === "BROADCAST" ? (
+        <div className="iv-flow-processing" role="status" aria-live="polite">
+          <span className="iv-flow-spinner" aria-hidden="true" />
+          <div>
+            <strong>{command.type === "BUY" ? "We received your funds" : command.type === "APPROVE_USDT" ? "We received your approval" : "We received your claim"}</strong>
+            <p>{command.type === "BUY" ? "Your purchase is now processing on-chain. This usually takes under a minute, and your shares will appear in your reID wallet automatically." : command.type === "APPROVE_USDT" ? "It's now processing on-chain. Your purchase continues automatically once it's confirmed." : "It's now processing on-chain. Your revenue will arrive in your reID wallet automatically."}</p>
+          </div>
+        </div>
+      ) : status === "SUBMITTING" ? (
+        <p className="iv-muted" role="status">Sending your request to reID…</p>
       ) : (
         <p className="iv-muted" role="status">Getting things ready…</p>
       )}

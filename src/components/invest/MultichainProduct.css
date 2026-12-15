@@ -25,3 +25,9 @@
 .iv-flow-steps li.is-failed > span { background:#f04438; color:#fff; }
 .iv-flow-approve, .iv-flow-done, .iv-flow-error { display:grid; gap:12px; justify-items:start; }
 .iv-flow-error p { margin:0; color:#b42318; }
+.iv-flow-processing { display:flex; align-items:flex-start; gap:14px; padding:14px 16px; border:1px solid #b3d9ff; border-radius:14px; background:#f2f8ff; }
+.iv-flow-processing strong { display:block; color:#101828; font-size:15px; }
+.iv-flow-processing p { margin:4px 0 0; color:#475467; font-size:14px; line-height:1.45; }
+.iv-flow-spinner { flex:none; width:22px; height:22px; margin-top:1px; border:3px solid #cfe6ff; border-top-color:#0091ff; border-radius:50%; animation:iv-flow-spin .9s linear infinite; }
+@keyframes iv-flow-spin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .iv-flow-spinner { animation-duration:2.4s; } }
