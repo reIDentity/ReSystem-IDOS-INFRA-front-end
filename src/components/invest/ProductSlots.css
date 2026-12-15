@@ -248,3 +248,7 @@
 .ps-sim.ps-feat { top:auto; }
 .ps-cards .ps-body { display:flex; flex-direction:column; }
 .ps-cards .ps-actions { margin-top:auto; }
+/* View product: centred call to action under Add to cart / Buy now. */
+.ps-cards .ps-view { align-self:center; display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; font-size:13px; font-weight:700; color:var(--c); text-decoration:none; transition:gap .2s, background .2s; }
+.ps-cards .ps-view:hover { gap:9px; background:var(--soft); }
+.ps-cards .ps-view:focus-visible { outline:2px solid var(--c); outline-offset:2px; }

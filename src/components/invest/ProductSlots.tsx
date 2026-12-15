@@ -98,7 +98,7 @@ function SlotCard({ slot, qty, setQty, inCart, onCart }: { slot: Slot; qty: numb
             <Link className="ps-buy-btn" href={checkoutHref(slot.id, qty)}>Buy now →</Link>
           </div>
         </> : <p className="ps-closed">Purchases are not open right now.</p>}
-        <Link className="ps-more" href={`/invest/products/${slot.id}`}>Product details and why buy</Link>
+        <Link className="ps-more ps-view" href={`/invest/products/${slot.id}`} aria-label={`View ${slot.title} product details`}>View product <span aria-hidden="true">→</span></Link>
       </div>
     </article>
   );
