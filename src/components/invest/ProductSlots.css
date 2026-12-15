@@ -243,3 +243,8 @@
 .ps-cards .ps-pay b { font-size:18px; }
 .ps-cards .ps-cart-btn, .ps-cards .ps-buy-btn { min-height:40px; border-radius:12px; }
 .ps-cards .ps-more { font-size:12px; }
+/* Product cards and Your investment panel share one top and bottom edge. */
+.ps-layout { align-items:stretch; }
+.ps-sim.ps-feat { top:auto; }
+.ps-cards .ps-body { display:flex; flex-direction:column; }
+.ps-cards .ps-actions { margin-top:auto; }
