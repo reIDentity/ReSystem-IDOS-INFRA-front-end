@@ -168,18 +168,15 @@ test('the autonomous preview and bounded celebratory illustration never assert a
   assert.match(preview.textContent, /no investment has been made/);
   assert.equal(preview.querySelector('a').getAttribute('href'), href([alpha, beta, gamma][f.selectedIndex()]));
   f.untilPhase('ready');
-  assert.match(preview.textContent, /Review and approve/);
-  assert.match(preview.textContent, /only after confirmation on the network/);
+  // The Review and approve card was removed: the project preview stays until the popup closes.
+  assert.match(preview.textContent, /View this project/);
+  assert.doesNotMatch(preview.textContent, /Review and approve|Your next step/);
   assert.doesNotMatch(preview.textContent, /You're in|You’re in|unlocked|Thanks for investing|Guaranteed/i);
-  assert.equal(f.view.container.querySelectorAll('.hero-showcase-confetti > i').length, 48);
+  assert.equal(f.view.container.querySelectorAll('.hero-showcase-confetti').length, 0);
   assert.equal(f.view.container.querySelectorAll('.hero-showcase-cursor').length, 1);
   assert.equal(f.view.container.querySelectorAll('.hero-showcase-ripple').length, 1);
-  assert.equal(f.view.container.querySelector('.hero-showcase-confetti').getAttribute('aria-hidden'), 'true');
   f.advance(4000);
-  assert.equal(f.view.container.querySelectorAll('.hero-showcase-confetti > i').length, 0);
   assertCurrentLink(f);
-  f.untilPhase('ready');
-  assert.equal(f.view.container.querySelectorAll('.hero-showcase-confetti > i').length, 48, 'successive cycles replace, rather than accumulate, particles');
 });
 
 test('hidden tabs, offscreen content and hover freeze poses without a wall-clock catch-up on resume', () => {
@@ -263,7 +260,7 @@ test('a visibility or OS preference change immediately before a due RAF prevents
 
 test('changing to reduced motion during the walkthrough closes its animated overlay and removes particles', () => {
   const f = showcase(); f.untilPhase('ready');
-  assert.equal(f.view.container.querySelectorAll('.hero-showcase-confetti > i').length, 48);
+  assert.equal(f.view.container.querySelectorAll('.hero-showcase-confetti > i').length, 0);
   f.refresh({ reduced: true });
   assert.equal(f.frames.size, 0);
   assert.equal(f.stage().dataset.phase, 'swipe');
@@ -332,7 +329,7 @@ test('portrait and landscape layout follow orientation, resizing without duplica
 test('changing orientation during Ready resets the walkthrough without leaving a stale overlay or particles', () => {
   const f = showcase(); f.untilPhase('ready');
   const selected = f.activeTitle();
-  assert.equal(f.view.container.querySelectorAll('.hero-showcase-confetti > i').length, 48);
+  assert.equal(f.view.container.querySelectorAll('.hero-showcase-confetti > i').length, 0);
   f.resize(900, 1200);
   assert.equal(f.view.getByRole('region', { name: /Invest early/ }).dataset.layout, 'mobile');
   assert.equal(f.stage().dataset.phase, 'swipe');
@@ -346,7 +343,7 @@ test('changing orientation during Ready resets the walkthrough without leaving a
 test('empty and failed catalogue refreshes during Ready clear all overlay effects before any recovery', () => {
   for (const failed of [false, true]) {
     const f = showcase(); f.untilPhase('ready');
-    assert.equal(f.view.container.querySelectorAll('.hero-showcase-confetti > i').length, 48);
+    assert.equal(f.view.container.querySelectorAll('.hero-showcase-confetti > i').length, 0);
     f.refresh({ projects: failed ? null : [], error: failed });
     assert.equal(f.stage().dataset.phase, 'swipe');
     assert.equal(f.view.container.querySelectorAll('.hero-showcase-confetti > i').length, 0);

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-import { ArrowLeft, ArrowRight, Check, Pause, Play, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Pause, Play, ArrowUpRight } from "lucide-react";
 import { useInView, usePrefersReducedMotion } from "@/hooks/motion";
 import { catalogueProjectPath } from "@/lib/platform/public-project";
 import { projectArtworkUrl } from "@/lib/platform/media";
@@ -215,11 +215,9 @@ export function HeroVisual() {
         const button = previewLink.current.getBoundingClientRect(), canvas = stage.current.getBoundingClientRect();
         previewTarget.current = [(button.left + button.width * .55 - canvas.left) / layout.scale, (button.top + button.height * .55 - canvas.top) / layout.scale];
       }}>
-        {view.phase !== "ready" ? <div className="hero-showcase-detail"><div className="hero-showcase-thumb"><ProjectArtwork row={picked} /></div><div>{statusLabels(picked).map(label => <span key={label} className="hero-showcase-tag">{label}</span>)}<h3>{picked.project.title}</h3><p>Explore its allocation and prices. Connect with reID when you’re ready to invest.</p><a ref={previewLink} className="hero-showcase-preview-link" href={catalogueProjectPath(picked.project, catalogue)} tabIndex={overlay ? 0 : -1}>View this project <ArrowRight size={24} aria-hidden="true" /></a></div></div>
-          : <div className="hero-showcase-ready"><div className="hero-showcase-trophy" aria-hidden="true">✦</div><h3>Your next step:<br /><span>Review and approve</span></h3><p>You choose the amount and approve in reID. An investment is complete only after confirmation on the network.</p><div className="hero-showcase-perks">{["Exact quote", "reID approval", "Chain confirmation"].map(text => <div key={text}><Check size={28} aria-hidden="true" />{text}</div>)}</div><a href={catalogueProjectPath(picked.project, catalogue)} className="hero-showcase-next">Explore {picked.project.title} →</a></div>}
+        <div className="hero-showcase-detail"><div className="hero-showcase-thumb"><ProjectArtwork row={picked} /></div><div>{statusLabels(picked).map(label => <span key={label} className="hero-showcase-tag">{label}</span>)}<h3>{picked.project.title}</h3><p>Explore its allocation and prices. Connect with reID when you’re ready to invest.</p><a ref={previewLink} className="hero-showcase-preview-link" href={catalogueProjectPath(picked.project, catalogue)} tabIndex={overlay ? 0 : -1}>View this project <ArrowRight size={24} aria-hidden="true" /></a></div></div>
         <small>Illustration only · no investment has been made.</small>
       </section>}
-      {picked && view.phase === "ready" && <div className="hero-showcase-confetti" aria-hidden="true">{Array.from({ length: 48 }, (_, index) => <i key={index} style={{ "--x": `${(index * 137.5) % 100}%`, "--drift": `${((index * 47) % 300) - 150}px`, "--fall": `${cfg.H + 80}px`, "--spin": `${360 + (index * 97) % 720}deg`, "--delay": `${(index % 8) * 55}ms`, "--duration": `${2200 + (index % 7) * 150}ms`, background: ["#0091ff", "#21b8e6", "#ff7ab6", "#ffd23f", "#4ade80", "#a78bfa"][index % 6] } as CSSProperties} />)}</div>}
       <div className="hero-showcase-ripple" ref={ripple} aria-hidden="true" />
       <svg className="hero-showcase-cursor" ref={cursor} viewBox="0 0 24 24" aria-hidden="true">{Array.from({ length: 8 }, (_, index) => <circle key={index} className="hero-showcase-spark" cx="6" cy="10" r="2.4" fill={["#0091ff", "#21b8e6", "#ff7ab6", "#ffd23f"][index % 4]} style={{ "--spark-y": `${(index % 5 - 2) * 5}px`, "--spark-delay": `${index * 70}ms` } as CSSProperties} />)}<path d="M4 2l15 11.5-6.6.9 3.9 7.6-3 1.5-3.9-7.7L4 20.5z" fill="#0b2559" stroke="#fff" strokeWidth="1.3" strokeLinejoin="round" /></svg>
       <div className="hero-showcase-foot">Choose a project. Review every approval.</div>
