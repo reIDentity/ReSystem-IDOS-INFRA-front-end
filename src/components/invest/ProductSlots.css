@@ -19,6 +19,7 @@
 .ps-body h3 { margin:-6px 0 0; font-size:24px; color:var(--ink); letter-spacing:-.02em; }
 .ps-headline { margin:0; color:var(--muted); font-size:14px; line-height:1.5; }
 .ps-facts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:0; }
+.ps-facts.has-roi { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .ps-facts div { padding:10px; border-radius:14px; background:#f7f9fc; min-width:0; }
 .ps-facts dt { font-size:11px; color:var(--muted); } .ps-facts dd { margin:2px 0 0; font-weight:700; color:var(--ink); font-size:14px; overflow-wrap:anywhere; } .ps-facts small { font-weight:500; color:var(--muted); font-size:11px; }
 .ps-supply { height:8px; border-radius:999px; background:#d7dde8; display:flex; justify-content:flex-end; overflow:hidden; }

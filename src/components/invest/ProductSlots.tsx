@@ -7,7 +7,7 @@ import type { ProjectSupplyResponse } from "@/lib/platform/api.generated";
 import type { Project } from "@/lib/platform/types";
 import { projectArtworkUrl } from "@/lib/platform/media";
 import { multichainSaleLimit } from "@/lib/platform/multichain-view";
-import { minimumBlocks } from "@/lib/platform/portal";
+import { indicativeYieldLabel, minimumBlocks } from "@/lib/platform/portal";
 import { whyBuyFor } from "@/data/project-why-buy";
 import { categories, productForProject } from "@/data/products";
 import { cardDescription } from "@/data/project-copy";
@@ -22,7 +22,7 @@ export const SLOTS = [
 ] as const;
 export const CART_KEY = "es_cart_v1";
 type Cart = Record<string, number>;
-export type Slot = { category: string | null; description: string; reasons: string[]; id: string; title: string; tone: string; price: number | null; total: number | null; available: number; minimum: number; phase: string; image: string | null; headline: string; tagline: string; open: boolean };
+export type Slot = { category: string | null; description: string; reasons: string[]; id: string; title: string; tone: string; price: number | null; total: number | null; available: number; minimum: number; roi: string | null; phase: string; image: string | null; headline: string; tagline: string; open: boolean };
 
 const usd = (n: number) => `${n.toLocaleString("en-US", { maximumFractionDigits: 2 })} USDT`;
 const pct = (part: number, total: number | null) => (total ? `${((part / total) * 100).toLocaleString("en-US", { maximumFractionDigits: 3 })}%` : "—");
@@ -48,6 +48,7 @@ export function useSlot(def: (typeof SLOTS)[number]): Slot {
     total: s ? Number(s.maxFractions) : null,
     available: sale ? Number(sale.limit) : 0,
     minimum: minimumBlocks(p),
+    roi: indicativeYieldLabel(p),
     phase: sale?.current?.name || "Seed",
     image: media ? projectArtworkUrl(def.id, media.cid, "card") : productForProject(def.id)?.image ?? (def.title === "IDOS" ? "/images/reid.jpg" : "/images/infra-global.jpg"),
     headline: why?.pitch?.headline ?? "",
@@ -73,10 +74,11 @@ function SlotCard({ slot, qty, setQty, inCart, onCart }: { slot: Slot; qty: numb
         {slot.headline ? <p className="ps-headline">{slot.headline}</p> : null}
         {slot.description || slot.category ? <p className="ps-desc">{slot.category ? <span className="ps-cat">{slot.category}</span> : null}{slot.description}</p> : null}
         {slot.reasons.length ? <div className="ps-why"><p>Why buy</p><ul>{slot.reasons.map(r => <li key={r}>{r}</li>)}</ul></div> : null}
-        <dl className="ps-facts">
+        <dl className={`ps-facts${slot.roi ? " has-roi" : ""}`}>
           <div><dt>Price per block</dt><dd>{slot.price ? usd(slot.price) : "—"}</dd></div>
           <div><dt>On sale</dt><dd>{slot.open ? slot.available.toLocaleString("en-US") : "—"}<small> blocks</small></dd></div>
           <div><dt>Minimum</dt><dd>{min}<small> {min === 1 ? "block" : "blocks"}</small></dd></div>
+          {slot.roi ? <div><dt>Expected ROI</dt><dd>{slot.roi}<small> a year</small></dd></div> : null}
         </dl>
         <div className="ps-supply" aria-label={`${sold ?? "—"} blocks sold, ${slot.available} on sale`}><span style={{ width: `${openShare}%` }} /></div>
         <div className="ps-supply-key"><span>Sold {sold !== null ? sold.toLocaleString("en-US") : "—"}</span><span>On sale {slot.available.toLocaleString("en-US")}</span></div>
