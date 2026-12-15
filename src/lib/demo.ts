@@ -2,14 +2,14 @@
  * DEMO MODE — simulates reID sign-in, reID creation and every investor action (buy, claim,
  * deposit, support) while the reID SDK Connect login is being fixed.
  *
- * The real reID code is untouched. To go back to it, set NEXT_PUBLIC_DEMO_MODE=false in
- * Vercel (Production) and redeploy — or change the default below to `false`.
+ * Off by default: the real reID sign-in is used. To turn the simulation on again, set
+ * NEXT_PUBLIC_DEMO_MODE=true in Vercel (Production) and redeploy.
  */
 function demoFlag(): string | undefined {
   // Next.js inlines this value at build time; outside Next (unit tests) there is no `process`, so demo is off.
   try { return process.env.NEXT_PUBLIC_DEMO_MODE; } catch { return "false"; }
 }
-export const DEMO_MODE = demoFlag() !== "false";
+export const DEMO_MODE = demoFlag() === "true";
 export const DEMO_COOKIE = "resystem_demo_session";
 
 export type DemoIdentity = { name: string; email?: string };
