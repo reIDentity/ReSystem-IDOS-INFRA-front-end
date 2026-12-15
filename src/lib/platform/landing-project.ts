@@ -1,5 +1,6 @@
 import type { ProjectResponse, ProjectChainResponse } from "./api.generated";
 import { percentage } from "./money";
+import { indicativeYieldLabel } from "./portal";
 import { readRevenueSeries, revenueMoney } from "./revenue-values";
 
 const uint = (value: unknown): value is string => typeof value === "string" && /^(0|[1-9][0-9]{0,77})$/.test(value) && BigInt(value) < 2n ** 256n;
@@ -30,6 +31,11 @@ export function publishedLandingProject(id: string | undefined, value: unknown):
 export function landingProjectStats(project: ProjectResponse | null, chain: unknown, revenue: unknown, timestamp?: number) {
   const result = { revenue: "—", sold: "—", yieldPace: "—", sale: null as "Open" | "Closed" | null, stage: null as string | null, revenueTitle: "Verified monthly revenue is unavailable.", yieldTitle: "Verified yield pace is unavailable.", soldTitle: "Verified fractions sold are unavailable." };
   if (!project) return result;
+  const expected = project.deploymentMode === "MULTICHAIN" ? indicativeYieldLabel(project) : null;
+  if (expected) {
+    result.yieldPace = expected;
+    result.yieldTitle = "Expected yearly return entered by the project operator; an estimate, not guaranteed.";
+  }
   // Public reads arrive after hydration; static empty cards do not read request-time APIs.
   const now = timestamp ?? Date.now();
   const c = chain && typeof chain === "object" ? chain as ProjectChainResponse : null;

@@ -26,6 +26,19 @@ export function totalShares(items: readonly ({ totalShares: string } & Record<st
   return formatShares(sum.toString(), scale);
 }
 
+/**
+ * The expected yearly return staff entered, as investors read it: "10–30%", "12.5%" for one figure, or null when none is set.
+ * INFRA projects publish one on-chain figure, which may be above 100%. Anything malformed shows as not set.
+ */
+export function indicativeYieldLabel(project: { deploymentMode?: string | null; indicativeYieldBps?: number | null; indicativeYieldMaxBps?: number | null } | null | undefined): string | null {
+  const limit = project?.deploymentMode === "MULTICHAIN" ? 10_000 : Number.MAX_SAFE_INTEGER;
+  const valid = (bps: number | null | undefined): bps is number => typeof bps === "number" && Number.isSafeInteger(bps) && bps >= 0 && bps <= limit;
+  const low = project?.indicativeYieldBps, high = project?.indicativeYieldMaxBps;
+  if (!valid(low)) return null;
+  if (high === null || high === undefined) return `${units(String(low), 2)}%`;
+  return valid(high) && high > low ? `${units(String(low), 2)}–${units(String(high), 2)}%` : null;
+}
+
 /** A project's minimum order in blocks (default 1), as staff set it on the admin's Portal tab. */
 export function minimumBlocks(project: { minBlocks?: number | null } | null | undefined): number {
   const value = project?.minBlocks;
