@@ -216,3 +216,30 @@
 .ps-filter button { flex:0 0 auto; min-width:max-content; scroll-snap-align:start; }
 .ps-filter em { flex:none; }
 @media (max-width:760px) { .ps-filter { padding:4px; } .ps-filter button { padding:8px 14px; font-size:13px; } }
+
+/* Compact product cards: same details, about the height of the Your investment panel. */
+.ps-cards .ps-media { aspect-ratio:16/4; }
+.ps-cards .ps-media-title { bottom:10px; left:14px; right:14px; }
+.ps-cards .ps-media-title h3 { font-size:22px; }
+.ps-cards .ps-badge { top:10px; left:10px; padding:4px 9px; font-size:11px; }
+.ps-cards .ps-body { gap:8px; padding:14px; }
+.ps-cards .ps-headline { font-size:14px; line-height:1.4; }
+.ps-cards .ps-desc { margin:0; font-size:13px; line-height:1.45; }
+.ps-cards .ps-why { padding:9px 12px; border-radius:12px; }
+.ps-cards .ps-why p { margin:0 0 4px; font-size:10px; }
+.ps-cards .ps-why ul { gap:3px 12px; }
+.ps-cards .ps-why li { font-size:12px; line-height:1.35; padding-left:12px; }
+.ps-cards .ps-why li::before { width:5px; height:5px; }
+.ps-cards .ps-facts.has-roi { grid-template-columns:repeat(auto-fit,minmax(84px,1fr)); gap:6px; }
+.ps-cards .ps-facts div { padding:7px 9px; border-radius:11px; }
+.ps-cards .ps-facts dt { font-size:10px; } .ps-cards .ps-facts dd { font-size:13px; margin-top:1px; }
+.ps-cards .ps-supply { height:6px; }
+.ps-cards .ps-supply-key { margin-top:-4px; font-size:11px; }
+.ps-cards .ps-label { margin:0; font-size:13px; }
+.ps-cards .ps-picks button { padding:6px 4px; border-radius:11px; font-size:14px; gap:1px; }
+.ps-cards .ps-stepper { padding:6px 8px; border-radius:13px; }
+.ps-cards .ps-stepper button, .ps-cards .ps-stepper input { height:32px; border-radius:10px; }
+.ps-cards .ps-stepper button { width:32px; font-size:16px; } .ps-cards .ps-stepper input { width:52px; }
+.ps-cards .ps-pay b { font-size:18px; }
+.ps-cards .ps-cart-btn, .ps-cards .ps-buy-btn { min-height:40px; border-radius:12px; }
+.ps-cards .ps-more { font-size:12px; }
