@@ -59,7 +59,7 @@ export function InvestorPortfolio() {
       <DataState loading={portfolio.isLoading} error={portfolio.error} onRetry={() => void portfolio.mutate()} />
       <section className="dp-section" aria-label="Your projects">
         <div className="dp-head"><h2>Your projects</h2><Link href="/invest/projects">Explore more →</Link></div>
-        {portfolio.data && !owned.length ? <div className="dp-empty"><p>You don’t own any blocks yet. Start with one block in any project.</p><Link className="iv-button iv-primary" href="/invest/projects">Explore projects</Link></div> : null}
+        {portfolio.data && !owned.length ? <p className="pf-empty">You don’t own any blocks yet. Start with one block in any project below.</p> : null}
         <div className="pf-grid">
           {rows.map(({ h, slot, n, value: v }) => {
             const share = slot?.total ? (n / slot.total) * 100 : null;
@@ -84,14 +84,7 @@ export function InvestorPortfolio() {
           })}
         </div>
       </section>
-      {notOwned.length ? <section className="dp-section" aria-label="Projects you don’t own yet">
-        <div className="dp-head"><h2>Add to your portfolio</h2></div>
-        <div className="pf-mini-grid">{notOwned.map(x => <div className="pf-mini" key={x.id}>
-          <div className="dp-thumb">{x.image ? <Image src={x.image} alt="" fill sizes="80px" unoptimized={x.image.startsWith("/api/") || x.image.endsWith(".svg")} /> : null}</div>
-          <div className="dp-info"><strong>{x.title}</strong><span>{x.price ? `${x.price.toLocaleString("en-US")} USDT per block` : "—"}</span><Link href={`/invest/products/${x.id}`}>View project</Link></div>
-          {x.open ? <button type="button" className="iv-button iv-primary" onClick={() => addMore(x)}>{cart[x.id] ? `In cart · ${cart[x.id]}` : "Add 1 block"}</button> : null}
-        </div>)}</div>
-      </section> : null}
+
     </InvestorShell>
   );
 }

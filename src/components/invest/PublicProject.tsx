@@ -10,7 +10,6 @@ import { projectContributionPath, PublicProjectError, publicSale, readPublicChai
 import { multichainNetworks, multichainSaleLimit, multichainState, phasedView } from "@/lib/platform/multichain-view";
 import { COMING_SOON_LABEL, COMING_SOON_NOTICE, isComingSoon, minimumBlocks } from "@/lib/platform/portal";
 import { ActionFeedbackProvider } from "../ActionFeedback";
-import { ProjectAllocation } from "./ProjectAllocation";
 import { DataState, InvestorLogo } from "./InvestorUI";
 import Image from "next/image";
 import { projectArtworkUrl } from "@/lib/platform/media";
@@ -75,9 +74,6 @@ function ProjectPage({ id, initialProject, buy }: { id: string; initialProject?:
           <p className={simple.lead}>{p.description || "Project information is temporarily unavailable."}</p>
         </section>
 
-        <section className={`${simple.card} es-pp-alloc`} aria-label="Share allocation">
-          <ProjectAllocation total={total} issued={supply?.totalSupply} remaining={supply?.remainingSupply} phased={multichain || !!p.businessOpportunity} view={view} saleLimit={split} comingSoon={comingSoon} publicView={!buy} />
-        </section>
 
         {why && <section id="product" className={`${simple.card} ${simple.pitch}`} aria-label={`${p.title} project brief`}>
           <span className={simple.eyebrow}>Project brief</span>
@@ -96,7 +92,7 @@ function ProjectPage({ id, initialProject, buy }: { id: string; initialProject?:
         <section id="invest" className={simple.card} aria-label="Buy blocks">
           <h2>{comingSoon ? COMING_SOON_LABEL : "Buy blocks"}</h2>
           {!comingSoon && view?.current?.whitelist && <p className={simple.phase}>{seedLabel(view.current.name)} · Early access · Sign in to check early-access eligibility.</p>}
-          {comingSoon ? <p className={simple.notice}>{COMING_SOON_NOTICE}</p> : price && available ? <BlockCalculator id={p.id} price={price} reaedPrice={reaedPrice} available={available} minimum={minimumBlocks(p)} buy={buy} /> : <>{price || reaedPrice ? <div className="es-pp-price"><span>Price per block</span><strong>{price ? `${units(price.toString(), 6)} USDT` : "—"}</strong>{reaedPrice ? <small>or {units(reaedPrice, 18)} reAED</small> : null}</div> : null}<p className={simple.notice}>{limit === null ? "Checking what is on sale…" : "Purchases are not open right now. Please check back soon."}</p>{buy ? null : <Link className={`iv-button iv-primary ${simple.cta}`} href={signIn} prefetch={false}>Invest now<span aria-hidden="true">→</span></Link>}</>}
+          {comingSoon ? <p className={simple.notice}>{COMING_SOON_NOTICE}</p> : price && available ? <BlockCalculator id={p.id} price={price} reaedPrice={reaedPrice} available={available} totalBlocks={totalBlocks} minimum={minimumBlocks(p)} buy={buy} /> : <>{price || reaedPrice ? <div className="es-pp-price"><span>Price per block</span><strong>{price ? `${units(price.toString(), 6)} USDT` : "—"}</strong>{reaedPrice ? <small>or {units(reaedPrice, 18)} reAED</small> : null}</div> : null}<p className={simple.notice}>{limit === null ? "Checking what is on sale…" : "Purchases are not open right now. Please check back soon."}</p>{buy ? null : <Link className={`iv-button iv-primary ${simple.cta}`} href={signIn} prefetch={false}>Invest now<span aria-hidden="true">→</span></Link>}</>}
         </section>
 
         {(networks?.length || documents.length || p.contractAddress) ? <details className={simple.card}>
@@ -122,7 +118,7 @@ function pctOf(part: bigint, total: bigint) { return total > 0n ? `${(Number((pa
 const PAGE_PICTURE: Record<string, string> = PROJECT_PICTURE;
 
 /** Price per block, how many blocks, the total, then add to cart (payment happens in the cart). */
-function BlockCalculator({ id, price, reaedPrice, available, minimum, buy }: { id: string; price: bigint; reaedPrice?: string | null; available: bigint; minimum: number; buy?: DashboardBuy }) {
+function BlockCalculator({ id, price, reaedPrice, available, totalBlocks, minimum, buy }: { id: string; price: bigint; reaedPrice?: string | null; available: bigint; totalBlocks: bigint | null; minimum: number; buy?: DashboardBuy }) {
   const max = available > 100000n ? 100000 : Number(available);
   const min = Math.min(Math.max(1, minimum), max);
   const [ownQty, setOwnQty] = useState(min);
@@ -133,6 +129,13 @@ function BlockCalculator({ id, price, reaedPrice, available, minimum, buy }: { i
   const href = `/invest?next=${encodeURIComponent(`/invest/products/${id}?qty=${qty}#invest`)}`;
   return <div className={simple.calc}>
     <div className="es-pp-price"><span>Price per block</span><strong>{usd(1)} USDT</strong>{reaedPrice ? <small>or {units(reaedPrice, 18)} reAED</small> : null}{min > 1 ? <small>Minimum {min} blocks</small> : null}</div>
+    {totalBlocks && totalBlocks > 0n ? (() => { const sold = totalBlocks - available; const soldPct = Number((sold * 1000n) / totalBlocks) / 10; return <div className="es-alloc" aria-label="Share allocation">
+      <div className="es-alloc-bar" role="img" aria-label={`${formatCount(sold)} sold out, ${formatCount(available)} on sale now, of ${formatCount(totalBlocks)} blocks`}>
+        <span className="es-alloc-sold" style={{ width: `${Math.min(97, Math.max(3, soldPct))}%` }}><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1Zm2 0h6V7a3 3 0 0 0-6 0v3Z" /></svg><b>Sold out · {formatCount(sold)}</b></span>
+        <span className="es-alloc-open"><b>On sale · {formatCount(available)}</b></span>
+      </div>
+      <div className="es-alloc-key"><span><i className="is-sold" />Sold out {formatCount(sold)} · {soldPct.toLocaleString("en-US", { maximumFractionDigits: 1 })}%</span><span><i />On sale now {formatCount(available)}</span><span className="es-alloc-total">{formatCount(totalBlocks)} blocks in total</span></div>
+    </div>; })() : null}
     <h3 className={simple.pickTitle}>How many blocks do you want?</h3>
     <div className={simple.picks} role="group" aria-label="Choose number of blocks">
       {picks.map(n => <button type="button" key={n} aria-pressed={qty === n} className={qty === n ? simple.on : ""} onClick={() => set(n)}><strong>{n} block{n === 1 ? "" : "s"}</strong><span>{usd(n)} USDT</span></button>)}

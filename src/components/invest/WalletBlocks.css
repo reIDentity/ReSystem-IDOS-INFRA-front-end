@@ -179,3 +179,21 @@
 .iv-wb-tabs button { padding:9px; border-radius:999px; font-weight:700; font-size:14px; color:#475569; }
 .iv-wb-tabs button[aria-selected="true"] { background:#fff; color:#0f172a; box-shadow:0 1px 4px rgba(15,23,42,.12); }
 .iv-wb-qr-box .iv-wb-qr { width:180px; height:180px; }
+/* Wallet · Your shares */
+.iv-wallet-split { align-items:stretch; }
+.iv-wallet-split > .iv-shares-panel { display:flex; flex-direction:column; }
+.iv-shares-hero { position:relative; display:flex; align-items:center; justify-content:space-between; gap:12px; margin:12px 0 12px; padding:18px 20px; border-radius:18px; overflow:hidden; color:#fff; background:radial-gradient(120% 140% at 0% 0%,#3b82f6 0%,#1e3a8a 60%,#0f1d4d 100%); }
+.iv-shares-hero small { display:block; color:#bfdbfe; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
+.iv-shares-hero strong { display:block; margin-top:4px; font-size:36px; font-weight:800; line-height:1; animation:ivCount .8s cubic-bezier(.16,1,.3,1); }
+.iv-shares-hero span { display:block; margin-top:6px; color:#dbeafe; font-size:13px; }
+.iv-shares-art { flex:0 0 120px; height:80px; animation:ivFloat 4s ease-in-out infinite; }
+.iv-shares-list .iv-share-card { transition:transform .2s, box-shadow .2s, border-color .2s; }
+.iv-shares-list .iv-share-card:hover { transform:translateY(-2px); box-shadow:0 10px 24px -16px rgba(15,23,42,.35); border-color:#bfdbfe; }
+.iv-share-go { margin-left:8px; color:#94a3b8; font-size:22px; line-height:1; }
+.iv-shares-foot { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:auto; padding-top:14px; }
+.iv-shares-foot .iv-button { justify-content:center; min-height:44px; }
+.iv-shares-foot .iv-button:not(.iv-primary) { border:1px solid #dbe2ec; background:#fff; }
+@keyframes ivCount { from { opacity:0; transform:translateY(8px); } }
+@keyframes ivFloat { 50% { transform:translateY(-5px); } }
+@media (max-width:640px) { .iv-shares-art { flex-basis:84px; height:56px; } .iv-shares-hero strong { font-size:30px; } }
+@media (prefers-reduced-motion: reduce) { .iv-shares-art, .iv-shares-hero strong { animation:none; } }

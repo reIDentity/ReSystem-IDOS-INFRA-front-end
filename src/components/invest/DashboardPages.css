@@ -84,3 +84,19 @@
   .pf-mini { flex-wrap:wrap; }
   .pf-mini .iv-button { width:100%; justify-content:center; }
 }
+/* Portfolio alignment pass */
+.pf-hero { align-items:stretch; }
+.pf-hero-main { display:flex; flex-direction:column; min-width:0; }
+.pf-hero-main .pf-alloc { margin-top:auto; }
+.pf-hero-main > span { margin-bottom:22px; }
+.pf-hero-side { grid-template-rows:1fr 1fr; }
+.pf-stat { display:flex; flex-direction:column; justify-content:center; }
+.pf-grid { grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); align-items:stretch; }
+.pf-card { display:flex; flex-direction:column; }
+.pf-card .pf-body { flex:1; grid-template-rows:auto auto 1fr auto; }
+.pf-card .pf-actions { align-self:end; }
+.pf-actions .iv-button:not(.iv-primary) { border:1px solid #dbe2ec; background:#fff; color:#0f172a; }
+.pf-card-new { border-style:dashed; border-color:#cbd5e1; background:#fcfdff; }
+.pf-card-new .pf-chip { background:#0f172a; color:#fff; }
+.pf-empty { margin:0 0 12px; color:#475569; font-size:14px; }
+@media (min-width:1100px) { .pf-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }

@@ -130,3 +130,28 @@
 .es-own-card dd.is-up { color:#15803d; }
 .es-own-note { color:#64748b; font-size:12px; text-align:center; }
 @media (max-width:640px) { .es-own { padding:14px; } .es-own-head strong { font-size:22px; } }
+/* Compact share allocation inside Buy blocks */
+.es-alloc { margin:14px 0 4px; }
+.es-alloc-bar { display:flex; gap:4px; height:38px; border-radius:12px; overflow:hidden; }
+.es-alloc-bar > span { display:flex; align-items:center; gap:6px; min-width:0; padding:0 12px; color:#fff; font-size:13px; white-space:nowrap; overflow:hidden; }
+.es-alloc-bar b { overflow:hidden; text-overflow:ellipsis; font-weight:700; }
+.es-alloc-sold { flex:0 0 auto; background:repeating-linear-gradient(135deg,#475569 0 8px,#3b4758 8px 16px); }
+.es-alloc-open { flex:1 1 auto; background:var(--iv-accent); }
+.es-alloc-key { display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:8px; color:#475569; font-size:13px; }
+.es-alloc-key i { display:inline-block; width:10px; height:10px; margin-right:6px; border-radius:3px; background:var(--iv-accent); vertical-align:-1px; }
+.es-alloc-key i.is-sold { background:#475569; }
+.es-alloc-total { margin-left:auto; color:#64748b; }
+@media (max-width:640px) {
+  .es-alloc-bar { height:30px; border-radius:10px; }
+  .es-alloc-bar b { display:none; }
+  .es-alloc-total { margin-left:0; width:100%; }
+}
+/* Allocation bar motion: fills in, then a soft sheen runs over what is on sale */
+.es-alloc-sold { animation:esGrow 1.1s cubic-bezier(.16,1,.3,1) both; transform-origin:left; }
+.es-alloc-open { position:relative; animation:esFade .6s .5s both; }
+.es-alloc-open:after { content:""; position:absolute; inset:0; background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.35) 45%,transparent 70%); transform:translateX(-100%); animation:esSheen 2.8s 1.2s ease-in-out infinite; }
+.es-alloc-key { animation:esFade .6s .8s both; }
+@keyframes esGrow { from { transform:scaleX(0); } }
+@keyframes esFade { from { opacity:0; } }
+@keyframes esSheen { 60%, 100% { transform:translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .es-alloc-sold, .es-alloc-open, .es-alloc-open:after, .es-alloc-key { animation:none; } }

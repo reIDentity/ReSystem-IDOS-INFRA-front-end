@@ -133,13 +133,16 @@ function SharesPanel({ holdings, loading, error, onRetry }: { holdings: Holding[
   };
   const total = holdings.reduce((sum, h) => sum + h.chains.reduce((s, c) => s + Number(formatShares(c.shares, unitsPerBlockOf(h)).replace(/,/g, "")) || 0, 0), 0);
   return (
-    <Panel className="iv-shares-panel" title="Your shares" subtitle="Shares you hold in each project">
+    <Panel className="iv-shares-panel" title="Your shares" subtitle="Blocks you hold in each project">
       <DataState loading={loading} error={error} empty={!loading && !error && holdings.length === 0} onRetry={onRetry}>
         You don’t hold any shares yet. <Link href="/invest/home">See projects</Link>
       </DataState>
       {holdings.length ? (
         <>
-          <div className="iv-shares-total"><strong>{total.toLocaleString("en-US")}</strong><span>shares in {holdings.length} {holdings.length === 1 ? "project" : "projects"}</span></div>
+          <div className="iv-shares-hero">
+            <div><small>Blocks you own</small><strong>{total.toLocaleString("en-US")}</strong><span>in {holdings.length} {holdings.length === 1 ? "project" : "projects"} · Private Seed</span></div>
+            <svg className="iv-shares-art" viewBox="0 0 120 80" aria-hidden="true">{[0, 1, 2].map(i => <g key={i} transform={`translate(${14 + i * 30},${34 - i * 10})`}><polygon points="0,10 18,0 36,10 18,20" fill="#93c5fd" opacity={0.9 - i * 0.15} /><polygon points="0,10 18,20 18,40 0,30" fill="#2563eb" opacity={0.9 - i * 0.15} /><polygon points="36,10 18,20 18,40 36,30" fill="#1d4ed8" opacity={0.9 - i * 0.15} /></g>)}</svg>
+          </div>
           <ul className="iv-shares-list">
             {holdings.flatMap((h) =>
               h.chains.map((c) => {
@@ -150,13 +153,14 @@ function SharesPanel({ holdings, loading, error, onRetry }: { holdings: Holding[
                     <Link href={`/invest/products/${h.projectId}`} className="iv-share-card">
                       <ShareThumb src={pic.src} fallback={pic.fallback} title={h.title} />
                       <span className="iv-share-info"><strong>{h.title}</strong><small><TokenLogo symbol={NET_COIN[c.network] ?? "?"} />{networkName(c.network)}</small></span>
-                      <span className="iv-share-count"><b>{count}</b><small>{count === "1" ? "share" : "shares"}</small></span>
+                      <span className="iv-share-count"><b>{count}</b><small>{count === "1" ? "block" : "blocks"}</small></span><span className="iv-share-go" aria-hidden="true">›</span>
                     </Link>
                   </li>
                 );
               }),
             )}
           </ul>
+          <div className="iv-shares-foot"><Link className="iv-button" href="/invest/portfolio">My portfolio</Link><Link className="iv-button iv-primary" href="/invest/projects">+ Buy more blocks</Link></div>
         </>
       ) : null}
     </Panel>
