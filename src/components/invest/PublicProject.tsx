@@ -16,6 +16,7 @@ import { projectArtworkUrl } from "@/lib/platform/media";
 import { units } from "@/lib/platform/money";
 import { whyBuyFor } from "@/data/project-why-buy";
 import { productForProject } from "@/data/products";
+import { PROJECT_PICTURE } from "@/data/project-pictures";
 import simple from "./PublicProjectSimple.module.css";
 import "./ProductDetail.css";
 import "./DashboardProject.css";
@@ -68,7 +69,7 @@ function ProjectPage({ id, initialProject, buy }: { id: string; initialProject?:
           </div>
           {buy ? <nav className="es-pp-nav" aria-label="Project sections"><a href="#product">Project brief</a><a href="#why-buy">Why buy</a><a className="es-pp-nav-cta" href="#invest">{comingSoon ? "Coming soon" : "Invest now"}<span aria-hidden="true">→</span></a></nav> : null}
         </section>
-        {picture ? <figure className="es-pp-picture"><Image src={picture} alt={p.title} width={1200} height={560} unoptimized={picture.startsWith("/api/")} loading="eager" /></figure> : null}
+        {picture ? <figure className="es-pp-picture"><Image src={picture} alt={p.title} width={1200} height={560} unoptimized={picture.startsWith("/api/") || picture.endsWith(".svg")} loading="eager" /></figure> : null}
         <section className={`${simple.card} es-pp-text`} aria-label={`About ${p.title}`}>
           <p className={simple.lead}>{p.description || "Project information is temporarily unavailable."}</p>
         </section>
@@ -123,7 +124,7 @@ function ProjectPage({ id, initialProject, buy }: { id: string; initialProject?:
 function formatCount(value: bigint) { return value.toLocaleString("en-US"); }
 function pctOf(part: bigint, total: bigint) { return total > 0n ? `${(Number((part * 1000n) / total) / 10).toLocaleString("en-US", { maximumFractionDigits: 1 })}%` : "—"; }
 /** Pictures chosen for the project page where the uploaded artwork does not show what the product is. */
-const PAGE_PICTURE: Record<string, string> = { "ec716296-1b87-4df7-aa87-8e645ceffbee": "/images/infra-global-network.svg" };
+const PAGE_PICTURE: Record<string, string> = PROJECT_PICTURE;
 
 /** Price per block, how many blocks, the total, then add to cart (payment happens in the cart). */
 function BlockCalculator({ id, price, reaedPrice, available, minimum, buy }: { id: string; price: bigint; reaedPrice?: string | null; available: bigint; minimum: number; buy?: DashboardBuy }) {

@@ -11,6 +11,7 @@ import { indicativeYieldLabel, minimumBlocks } from "@/lib/platform/portal";
 import { whyBuyFor } from "@/data/project-why-buy";
 import { categories, productForProject } from "@/data/products";
 import { cardDescription } from "@/data/project-copy";
+import { PROJECT_PICTURE } from "@/data/project-pictures";
 import { Modal } from "./InvestorUI";
 import { CartItemCheckout } from "./CartCheckout";
 import { useResource } from "./PlatformProvider";
@@ -51,7 +52,7 @@ export function useSlot(def: (typeof SLOTS)[number]): Slot {
     minimum: minimumBlocks(p),
     roi: indicativeYieldLabel(p),
     phase: sale?.current?.name || "Seed",
-    image: media ? projectArtworkUrl(def.id, media.cid, "card") : productForProject(def.id)?.image ?? (def.title === "IDOS" ? "/images/reid.jpg" : "/images/infra-global.jpg"),
+    image: PROJECT_PICTURE[def.id] ?? (media ? projectArtworkUrl(def.id, media.cid, "card") : productForProject(def.id)?.image ?? (def.title === "IDOS" ? "/images/reid.jpg" : "/images/infra-global.jpg")),
     headline: why?.pitch?.headline ?? "",
     tagline: why?.tagline ?? "",
     open: !!(sale && sale.limit > 0n && price),
@@ -67,8 +68,8 @@ function SlotCard({ slot, qty, setQty, inCart, onCart }: { slot: Slot; qty: numb
   return (
     <article className={`ps-card ps-${slot.tone}`}>
       <div className="ps-media">
-        {slot.image ? <Image src={slot.image} alt="" fill sizes="(max-width: 900px) 100vw, 520px" unoptimized={slot.image.startsWith("/api/")} /> : null}
-        <span className="ps-badge"><i />{slot.open ? `${slot.phase} · open to whitelisted investors` : "Not on sale right now"}</span>
+        {slot.image ? <Image src={slot.image} alt="" fill sizes="(max-width: 900px) 100vw, 520px" unoptimized={slot.image.startsWith("/api/") || slot.image.endsWith(".svg")} /> : null}
+        <span className="ps-badge"><i />{slot.open ? <>{slot.phase}<span className="ps-badge-more"> · open to whitelisted investors</span></> : "Not on sale right now"}</span>
         <div className="ps-media-title"><p className="ps-tag">{slot.tagline}</p><h3>{slot.title}</h3></div>
       </div>
       <div className="ps-body">
@@ -79,7 +80,7 @@ function SlotCard({ slot, qty, setQty, inCart, onCart }: { slot: Slot; qty: numb
           <div><dt>Price per block</dt><dd>{slot.price ? usd(slot.price) : "—"}</dd></div>
           <div><dt>On sale</dt><dd>{slot.open ? slot.available.toLocaleString("en-US") : "—"}<small> blocks</small></dd></div>
           <div><dt>Minimum</dt><dd>{min}<small> {min === 1 ? "block" : "blocks"}</small></dd></div>
-          {slot.roi ? <div><dt>Expected ROI</dt><dd>{slot.roi}<small> a year</small></dd></div> : null}
+          {slot.roi ? <div><dt>Estimated ROI</dt><dd>{slot.roi}<small> a year</small></dd></div> : null}
         </dl>
         <div className="ps-supply" aria-label={`${sold ?? "—"} blocks sold, ${slot.available} on sale`}><span style={{ width: `${openShare}%` }} /></div>
         <div className="ps-supply-key"><span>Sold {sold !== null ? sold.toLocaleString("en-US") : "—"}</span><span>On sale {slot.available.toLocaleString("en-US")}</span></div>
@@ -99,7 +100,7 @@ function SlotCard({ slot, qty, setQty, inCart, onCart }: { slot: Slot; qty: numb
             <Link className="ps-buy-btn" href={checkoutHref(slot.id, qty)}>Buy now →</Link>
           </div>
         </> : <p className="ps-closed">Purchases are not open right now.</p>}
-        <Link className="ps-more ps-view" href={`/invest/products/${slot.id}`} aria-label={`View ${slot.title} product details`}>View product <span aria-hidden="true">→</span></Link>
+        <div className="ps-links"><Link className="ps-more ps-view" href={`/invest/products/${slot.id}`} aria-label={`View ${slot.title} product details`}>View product <span aria-hidden="true">→</span></Link><Link className="ps-more ps-updates" href={`/invest/updates#updates-${slot.id}`} aria-label={`Live updates for ${slot.title}`}><i aria-hidden="true" />Live updates <span aria-hidden="true">→</span></Link></div>
       </div>
     </article>
   );
@@ -123,10 +124,14 @@ function Simulation({ slots, qty, cartCount, onCheckout }: { slots: Slot[]; qty:
   const rows = shown.map(s => ({ s, n: qty[s.id] ?? s.minimum, cost: s.price ? (qty[s.id] ?? s.minimum) * s.price : 0 }));
   const total = rows.reduce((a, r) => a + r.cost, 0), blocks = rows.reduce((a, r) => a + r.n, 0);
   const max = Math.max(...rows.map(r => r.cost), 1);
+  // Indicative yield range set by staff (e.g. "10–30%"); an estimate only, never a promise.
+  const range = (roi: string | null) => { const m = roi?.match(/(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)/) ?? roi?.match(/(\d+(?:\.\d+)?)/); return m ? [Number(m[1]), Number(m[2] ?? m[1])] : null; };
+  const est = rows.reduce<[number, number] | null>((acc, r) => { const y = range(r.s.roi); if (!y) return acc; const [lo, hi] = acc ?? [0, 0]; return [lo + r.cost * y[0] / 100, hi + r.cost * y[1] / 100]; }, null);
+  const money = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: n < 100 ? 2 : 0 });
   return (
-    <aside className="ps-sim ps-feat" aria-label="Your investment">
+    <aside className="ps-sim ps-feat" aria-label="Your revenue calculator">
       <div className="ps-feat-glow" aria-hidden="true" />
-      <div className="ps-sim-head"><p className="ps-feat-kicker"><i />Your investment</p>
+      <div className="ps-sim-head"><p className="ps-feat-kicker"><i />Your revenue calculator</p>
         <div className="ps-tabs" role="tablist">{[{ id: "both", title: "Both" }, ...slots].map(t => <button type="button" role="tab" key={t.id} aria-selected={view === t.id} onClick={() => setView(t.id)}>{t.title}</button>)}</div>
       </div>
       <div className="ps-feat-hero">
@@ -138,12 +143,16 @@ function Simulation({ slots, qty, cartCount, onCheckout }: { slots: Slot[]; qty:
         <div className="ps-feat-bar"><em style={{ width: `${Math.max(4, (r.cost / max) * 100)}%` }} /></div>
         <small>{r.n} {r.n === 1 ? "block" : "blocks"} · {pct(r.n, r.s.total)} of {r.s.title}</small>
       </li>)}</ul>
+      {est ? <div className="ps-feat-est">
+        <div><small>Estimated income · per year</small><b>{money(est[0])} – {money(est[1])} USDT</b></div>
+        <div><small>About per month</small><b>{money(est[0] / 12)} – {money(est[1] / 12)} USDT</b></div>
+      </div> : null}
       <div className="ps-feat-income">
         <div><span aria-hidden="true">◷</span><p><small>Income starts</small><b>20 Feb 2027</b></p></div>
         <div><span aria-hidden="true">∞</span><p><small>Paid</small><b>Lifelong</b></p></div>
       </div>
       {cartCount ? <button type="button" className="ps-feat-cta" onClick={onCheckout}><span>Checkout cart</span><em>{cartCount} {cartCount === 1 ? "item" : "items"} →</em></button> : <p className="ps-sim-hint">Add to cart to buy both projects together.</p>}
-      <p className="ps-sim-note">What you would own. Income comes from future project revenue from 20 Feb 2027; returns are not guaranteed.</p>
+      <p className="ps-sim-note">Estimate based on the estimated ROI range for each project. Income comes from future project revenue from 20 Feb 2027; returns are not guaranteed.</p>
     </aside>
   );
 }

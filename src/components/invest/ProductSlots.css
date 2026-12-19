@@ -283,3 +283,29 @@
   .ps-cards .ps-cart-btn, .ps-cards .ps-buy-btn { min-height:38px; font-size:13px; padding:0 8px; }
   .ps-cards .ps-more { font-size:12px; }
 }
+.ps-links { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 18px; }
+.ps-updates { display:inline-flex; align-items:center; gap:6px; }
+.ps-updates i { width:7px; height:7px; border-radius:50%; background:#22c55e; box-shadow:0 0 0 3px rgba(34,197,94,.18); }
+.dp-section[id^="updates-"] { scroll-margin-top:90px; }
+/* Phones: shorter cards */
+@media (max-width:760px) {
+  .ps-cards .ps-badge-more, .ps-cards .ps-headline, .ps-cards .ps-supply, .ps-cards .ps-label, .ps-cards .ps-picks { display:none !important; }
+  .ps-cards .ps-tag { display:none; }
+  .ps-cards .ps-media { aspect-ratio:16/11; }
+  .ps-cards .ps-facts > div:nth-child(n+2) { display:none !important; }
+  .ps-cards .ps-facts { grid-template-columns:1fr !important; }
+  .ps-cards .ps-facts > div { display:flex; justify-content:space-between; align-items:baseline; gap:6px; padding:7px 9px; }
+  .ps-cards .ps-stepper { display:grid !important; grid-template-columns:30px 1fr 30px; align-items:center; gap:6px; padding:6px; }
+  .ps-cards .ps-stepper input { width:100%; }
+  .ps-cards .ps-pay { grid-column:1 / -1; display:flex; justify-content:space-between; align-items:baseline; }
+  .ps-cards .ps-pay small { font-size:11px; }
+  .ps-cards .ps-pay b { font-size:14px; }
+  .ps-cards .ps-cart-btn, .ps-cards .ps-buy-btn { min-height:36px !important; border-radius:12px; font-size:13px; }
+  .ps-cards .ps-links { flex-direction:column; gap:4px; }
+  .ps-cards .ps-more { font-size:12px; }
+}
+.ps-feat-est { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:4px 0 12px; }
+.ps-feat-est > div { padding:12px 14px; border-radius:14px; background:rgba(34,197,94,.1); border:1px solid rgba(34,197,94,.28); }
+.ps-feat-est small { display:block; color:#86efac; font-size:11px; font-weight:600; }
+.ps-feat-est b { display:block; margin-top:4px; color:#fff; font-size:17px; font-weight:800; }
+@media (max-width:520px) { .ps-feat-est { grid-template-columns:1fr; } }

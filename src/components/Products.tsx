@@ -11,6 +11,7 @@ import { Reveal } from "./Reveal";
 import { useInView } from "@/hooks/motion";
 import { categories, orderedCatalogue, productForProject, projectCategory } from "@/data/products";
 import { cardDescription } from "@/data/project-copy";
+import { PROJECT_PICTURE } from "@/data/project-pictures";
 import { projectArtworkUrl } from "@/lib/platform/media";
 import { catalogueProjectPath, publicProjectPath } from "@/lib/platform/public-project";
 
@@ -20,7 +21,7 @@ function ProductCard({ row, publicPath }: { row: LandingProject; publicPath?: st
   const product = productForProject(project.id);
   const image = project.media?.find(m => m.mimeType.startsWith("image/") && /^[a-zA-Z0-9]{32,120}$/.test(m.cid));
   const publicArtwork = image ? projectArtworkUrl(project.id, image.cid) : null;
-  const artwork = publicArtwork && publicArtwork !== failedArtwork ? publicArtwork : product?.image;
+  const artwork = PROJECT_PICTURE[project.id] ?? (publicArtwork && publicArtwork !== failedArtwork ? publicArtwork : product?.image);
   const badge = project.deploymentMode === "MULTICHAIN" ? stats.stage ?? "Checking sales…" : "INFRA · coming soon";
   const live = stats.stage === "Pre-sale open" || stats.stage === "Public sale open";
   return (
@@ -39,7 +40,7 @@ function ProductCard({ row, publicPath }: { row: LandingProject; publicPath?: st
           {artwork && (
             <Image
               src={artwork}
-              unoptimized={artwork === publicArtwork}
+              unoptimized={artwork === publicArtwork || artwork.endsWith(".svg")}
               onError={publicArtwork ? () => setFailedArtwork(publicArtwork) : undefined}
               alt=""
               fill
@@ -67,7 +68,7 @@ function ProductCard({ row, publicPath }: { row: LandingProject; publicPath?: st
             <dd className="font-display text-[15px] font-bold text-ink" title={stats.revenueTitle} aria-label={stats.revenue === "—" ? "Unavailable" : undefined}>{stats.revenue}</dd>
           </div>
           <div>
-            <dt className="text-[11px] whitespace-nowrap text-muted">Yield pace</dt>
+            <dt className="text-[11px] whitespace-nowrap text-muted">Estimated ROI</dt>
             <dd className="font-display text-[15px] font-bold text-forest" title={stats.yieldTitle} aria-label={stats.yieldPace === "—" ? "Unavailable" : undefined}>{stats.yieldPace}</dd>
           </div>
           <div>

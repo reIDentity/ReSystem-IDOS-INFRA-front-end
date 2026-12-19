@@ -64,7 +64,7 @@ export function ProjectOverview({ project, state, saleLimit, supplyTotal, native
   const pricingFacts = [
     { Icon: Check, title: "Clear pricing", text: "See the exact quote before you buy." },
     { Icon: Grid2X2, title: "Whole shares", text: "Choose a quantity that fits your investment." },
-    { Icon: ChartNoAxesCombined, title: "Future returns", text: "Project value and indicative yield do not guarantee a return." },
+    { Icon: ChartNoAxesCombined, title: "Future returns", text: "Project value and estimated ROI do not guarantee a return." },
   ];
   return <div className={styles.overview}>
     <section className={styles.hero} aria-label="Project introduction">

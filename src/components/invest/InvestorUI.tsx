@@ -56,7 +56,7 @@ export function InvestorShell({ title, subtitle, children, page = "" }: { title:
   const initials = platform.user.name.split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join("").toUpperCase();
   // Two flows: the Exclusive Seed site (promote and purchase) and My dashboard (manage what you own).
   const site = SITE_PAGES.includes(page) || path.includes("/products/");
-  const nav = site ? [["Home", "home"], ["Projects", "explore"]] : [["Portfolio", "portfolio"], ["Projects", "projects"], ["My dividends", "earnings"], ["Project updates", "updates"], ["Wallet", "wallet"], ["Support", "support"]];
+  const nav = site ? [["Home", "home"], ["Projects", "explore"], ["Wallet", "wallet"]] : [["Portfolio", "portfolio"], ["Projects", "projects"], ["My dividends", "earnings"], ["Project updates", "updates"], ["Wallet", "wallet"], ["Support", "support"]];
   const active = path.includes("/products/") ? "explore" : page === "cart" ? "" : ["deposit", "withdraw", "marketplace", "activity"].includes(page) ? "wallet" : page;
   const cart = useSWR(CART_COUNT_KEY, readCartCount, { revalidateOnFocus: true });
   const cartCount = cart.data ?? 0;

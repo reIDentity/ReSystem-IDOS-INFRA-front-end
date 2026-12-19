@@ -235,21 +235,26 @@ export function MultichainProduct({ id }: { id: string }) {
         ) }} />
 
         {owned && holding ? (
-          <Panel title="Your shares on each network" subtitle={portfolio.data?.tronWallet ? `EVM ${portfolio.data.wallet} · TRON ${portfolio.data.tronWallet}` : undefined}>
-            <table className="iv-mc-table">
-              <thead><tr><th>Network</th><th>Shares</th><th>Revenue to claim</th><th /></tr></thead>
-              <tbody>
-                {holding.chains.map((h) => (
-                  <tr key={h.chainId}>
-                    <td>{chains.data?.chains.find((c) => c.chainId === h.chainId)?.name ?? h.network}</td>
-                    <td>{shares(h.shares)}</td>
-                    <td>{validAtomic(h.claimableAtomic) ? `${units(h.claimableAtomic, h.usdtDecimals)} USDT` : "—"}</td>
-                    <td>{validAtomic(h.claimableAtomic) && BigInt(h.claimableAtomic) > 0n ? <button type="button" className="iv-button" onClick={() => setCommand({ type: "CLAIM", projectId: id, chainId: h.chainId })}>Claim</button> : null}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Panel>
+          <section className="es-own" aria-label="Your shares on each network">
+            <div className="es-own-head">
+              <div><small>You own</small><strong>{shares(holding.totalShares)} {holding.totalShares === "1" ? "block" : "blocks"}</strong>{current ? <span>≈ ${(Number(shares(holding.totalShares).replace(/,/g, "")) * Number(current.priceUsdtMicros) / 1e6).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} at Seed price</span> : null}</div>
+              <Link className="iv-button" href="/invest/portfolio">My portfolio →</Link>
+            </div>
+            <div className="es-own-grid">
+              {holding.chains.map((h) => {
+                const c = chains.data?.chains.find((x) => x.chainId === h.chainId);
+                const claim = validAtomic(h.claimableAtomic) ? Number(units(h.claimableAtomic, h.usdtDecimals, 6).replace(/,/g, "")) : 0;
+                const wallet = h.network.startsWith("tron") ? portfolio.data?.tronWallet : portfolio.data?.wallet;
+                return (
+                  <article className="es-own-card" key={h.chainId}>
+                    <div className="es-own-net"><TokenLogo symbol={c?.nativeSymbol ?? "?"} /><div><b>{plainNetwork(h.network, c?.name ?? h.network)}</b>{wallet ? <small className="mono">{wallet.slice(0, 6)}…{wallet.slice(-4)}</small> : null}</div></div>
+                    <dl><div><dt>Blocks</dt><dd>{shares(h.shares)}</dd></div><div><dt>Ready to claim</dt><dd className={claim > 0 ? "is-up" : ""}>${claim.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</dd></div></dl>
+                    {claim > 0 ? <button type="button" className="iv-button iv-primary iv-full" onClick={() => setCommand({ type: "CLAIM", projectId: id, chainId: h.chainId })}>Claim</button> : <small className="es-own-note">Income starts 20 Feb 2027</small>}
+                  </article>
+                );
+              })}
+            </div>
+          </section>
         ) : null}
       </div>
       {command ? (

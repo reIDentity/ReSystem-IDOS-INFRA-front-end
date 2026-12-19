@@ -129,7 +129,7 @@ export function Calculator() {
               <div className="flex items-center justify-between">
                 <p className="font-display text-[12px] font-bold">Confirmed revenue · 12 days</p>
                 <p className="text-[11px] text-muted">
-                  {product?.stats.yieldPace ?? "—"} indicative yield
+                  {product?.stats.yieldPace ?? "—"} estimated ROI
                 </p>
               </div>
               <div className="calculator-bars mt-3 flex min-h-[170px] flex-1 items-end gap-1.5" role="img" aria-label={chart.length ? "Confirmed daily project revenue; USDT equivalent" : "Confirmed revenue history unavailable"} aria-describedby="calculator-data-note">

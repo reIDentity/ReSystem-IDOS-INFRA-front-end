@@ -112,3 +112,21 @@
 /* Six block options: one row of 6 on desktop, 3 + 3 on tablets and phones */
 [role="group"][aria-label="Choose number of blocks"] { display:grid !important; grid-template-columns:repeat(6,minmax(0,1fr)) !important; gap:10px; }
 @media (max-width:900px) { [role="group"][aria-label="Choose number of blocks"] { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:8px; } }
+.es-own { margin-top:16px; padding:20px; border-radius:20px; background:#fff; border:1px solid #e6e9f0; }
+.es-own-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+.es-own-head small { display:block; color:#64748b; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; }
+.es-own-head strong { display:block; margin-top:4px; color:#0f172a; font-size:26px; font-weight:800; }
+.es-own-head span { color:#475569; font-size:14px; }
+.es-own-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; }
+.es-own-card { display:grid; gap:12px; padding:16px; border-radius:16px; background:#f8fafc; border:1px solid #e6e9f0; min-width:0; }
+.es-own-net { display:flex; align-items:center; gap:10px; }
+.es-own-net .iv-wb-logo, .es-own-net .iv-wb-mark { width:32px; height:32px; }
+.es-own-net b { display:block; color:#0f172a; font-size:15px; }
+.es-own-net small { color:#64748b; font-size:12px; }
+.es-own-card dl { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0; }
+.es-own-card dl > div { padding:10px; border-radius:12px; background:#fff; border:1px solid #eef1f6; }
+.es-own-card dt { color:#64748b; font-size:11px; font-weight:600; }
+.es-own-card dd { margin:3px 0 0; color:#0f172a; font-size:18px; font-weight:800; }
+.es-own-card dd.is-up { color:#15803d; }
+.es-own-note { color:#64748b; font-size:12px; text-align:center; }
+@media (max-width:640px) { .es-own { padding:14px; } .es-own-head strong { font-size:22px; } }

@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 import useSWR from "swr";
 import type { MultichainPortfolioResponse } from "@/lib/platform/api.generated";
 import { units } from "@/lib/platform/money";
@@ -21,51 +22,76 @@ function useCart() {
   return { cart, set };
 }
 
-/** My dashboard · Portfolio: a recap of what you own, with a quick way to add more blocks. */
+/** My dashboard · Portfolio: value summary, allocation, each project owned, and projects not owned yet. */
+const INCOME_START = Date.UTC(2027, 1, 20);
 export function InvestorPortfolio() {
   const portfolio = useResource<MultichainPortfolioResponse>("multichain/portfolio", 30000);
   const a = useSlot(SLOTS[0]), b = useSlot(SLOTS[1]);
   const slots = [a, b];
   const { cart, set } = useCart();
+  const [now] = useState(() => Date.now());
   const items = portfolio.error ? [] : (portfolio.data?.items ?? []);
   const owned = items.filter(h => /^[0-9]+$/.test(h.totalShares) && BigInt(h.totalShares) > 0n);
   const blocks = (h: (typeof items)[number]) => Number(formatShares(h.totalShares, unitsPerBlockOf(h)).replace(/,/g, "")) || 0;
-  const claimable = owned.reduce((t, h) => t + h.chains.reduce((s, c) => s + (c.claimableAtomic && /^[0-9]+$/.test(c.claimableAtomic) ? Number(units(c.claimableAtomic, c.usdtDecimals, 6).replace(/,/g, "")) : 0), 0), 0);
-  const value = owned.reduce((t, h) => t + blocks(h) * (slots.find(s => s.id === h.projectId)?.price ?? 0), 0);
-  const addMore = (slot: Slot) => set({ ...cart, [slot.id]: (cart[slot.id] ?? 0) + slot.minimum });
+  const claimable = owned.reduce((t, h) => t + h.chains.reduce((s2, c) => s2 + (c.claimableAtomic && /^[0-9]+$/.test(c.claimableAtomic) ? Number(units(c.claimableAtomic, c.usdtDecimals, 6).replace(/,/g, "")) : 0), 0), 0);
+  const rows = owned.map(h => { const slot = slots.find(x => x.id === h.projectId); const n = blocks(h); return { h, slot, n, value: n * (slot?.price ?? 0) }; });
+  const value = rows.reduce((t, r) => t + r.value, 0);
+  const totalBlocks = rows.reduce((t, r) => t + r.n, 0);
+  const days = Math.max(0, Math.ceil((INCOME_START - now) / 86400000));
+  const notOwned = slots.filter(x => !owned.some(h => h.projectId === x.id));
+  const addMore = (slot: Slot, n = slot.minimum) => set({ ...cart, [slot.id]: (cart[slot.id] ?? 0) + n });
+  const TONE: Record<string, string> = { violet: "#7c3aed", blue: "#3b82f6" };
   return (
     <InvestorShell page="portfolio" title="Portfolio" subtitle="What you own across Exclusive Seed">
-      <section className="dp-recap" aria-label="Portfolio recap">
-        <div><small>Projects</small><strong>{owned.length}</strong></div>
-        <div><small>Blocks held</small><strong>{owned.reduce((t, h) => t + blocks(h), 0).toLocaleString("en-US")}</strong></div>
-        <div><small>Value at Seed price</small><strong>{usd(value)}</strong></div>
-        <div><small>Ready to claim</small><strong>{usd(claimable)}</strong></div>
+      <section className="pf-hero" aria-label="Portfolio summary">
+        <div className="pf-hero-main">
+          <small>Portfolio value</small>
+          <strong>{usd(value)}</strong>
+          <span>{totalBlocks.toLocaleString("en-US")} {totalBlocks === 1 ? "block" : "blocks"} in {rows.length} {rows.length === 1 ? "project" : "projects"} · at Seed price</span>
+          {value > 0 ? <div className="pf-alloc" aria-label="Allocation by project">{rows.map(r => <i key={r.h.projectId} style={{ flexGrow: r.value || 1, background: TONE[r.slot?.tone ?? "blue"] }} title={r.h.title} />)}</div> : null}
+          {value > 0 ? <ul className="pf-legend">{rows.map(r => <li key={r.h.projectId}><i style={{ background: TONE[r.slot?.tone ?? "blue"] }} />{r.h.title}<b>{Math.round((r.value / value) * 100)}%</b></li>)}</ul> : null}
+        </div>
+        <div className="pf-hero-side">
+          <div className="pf-stat"><small>Ready to claim</small><strong>{usd(claimable)}</strong><Link href="/invest/earnings">{claimable > 0 ? "Claim now →" : "My dividends →"}</Link></div>
+          <div className="pf-stat"><small>Income starts</small><strong>20 Feb 2027</strong><span>{days > 0 ? `in ${days} days · paid for life` : "Paying now"}</span></div>
+        </div>
       </section>
       <DataState loading={portfolio.isLoading} error={portfolio.error} onRetry={() => void portfolio.mutate()} />
       <section className="dp-section" aria-label="Your projects">
         <div className="dp-head"><h2>Your projects</h2><Link href="/invest/projects">Explore more →</Link></div>
-        {portfolio.data && !owned.length ? <div className="dp-empty"><p>You don’t own any blocks yet.</p><Link className="iv-button iv-primary" href="/invest/projects">Explore projects</Link></div> : null}
-        <div className="dp-grid">
-          {owned.map(h => {
-            const slot = slots.find(s => s.id === h.projectId);
-            const n = blocks(h);
+        {portfolio.data && !owned.length ? <div className="dp-empty"><p>You don’t own any blocks yet. Start with one block in any project.</p><Link className="iv-button iv-primary" href="/invest/projects">Explore projects</Link></div> : null}
+        <div className="pf-grid">
+          {rows.map(({ h, slot, n, value: v }) => {
+            const share = slot?.total ? (n / slot.total) * 100 : null;
             return (
-              <article className="dp-card" key={h.projectId}>
-                <div className="dp-thumb">{slot?.image ? <Image src={slot.image} alt="" fill sizes="120px" unoptimized={slot.image.startsWith("/api/")} /> : null}</div>
-                <div className="dp-info">
-                  <strong>{h.title}</strong>
-                  <span>{n.toLocaleString("en-US")} {n === 1 ? "block" : "blocks"}{slot?.price ? ` · ${usd(n * slot.price)}` : ""}</span>
-                  <Link href={`/invest/products/${h.projectId}`}>View project</Link>
+              <article className="pf-card" key={h.projectId}>
+                <div className="pf-cover">{slot?.image ? <Image src={slot.image} alt="" fill sizes="(max-width:760px) 100vw, 520px" unoptimized={slot.image.startsWith("/api/") || slot.image.endsWith(".svg")} /> : null}<span className="pf-chip">{slot?.category ?? "Project"}</span></div>
+                <div className="pf-body">
+                  <div className="pf-title"><h3>{h.title}</h3><Link href={`/invest/updates#updates-${h.projectId}`} className="pf-live"><i />Live updates</Link></div>
+                  <dl className="pf-facts">
+                    <div><dt>Blocks</dt><dd>{n.toLocaleString("en-US")}</dd></div>
+                    <div><dt>Value</dt><dd>{usd(v)}</dd></div>
+                    <div><dt>Your share</dt><dd>{share === null ? "—" : `${share.toLocaleString("en-US", { maximumFractionDigits: 3 })}%`}</dd></div>
+                  </dl>
+                  <div className="pf-actions">
+                    {slot?.open ? <button type="button" className="iv-button iv-primary" onClick={() => addMore(slot)}>+ Buy more</button> : null}
+                    <Link className="iv-button" href={`/invest/products/${h.projectId}`}>View project</Link>
+                  </div>
+                  {cart[h.projectId] ? <Link className="pf-incart" href="/invest/cart">{cart[h.projectId]} {cart[h.projectId] === 1 ? "block" : "blocks"} in cart · Checkout →</Link> : null}
                 </div>
-                {slot?.open ? <div className="dp-buy">
-                  <button type="button" aria-label={`Add ${slot.minimum} more ${h.title} ${slot.minimum === 1 ? "block" : "blocks"} to cart`} onClick={() => addMore(slot)}>+</button>
-                  <small>{cart[h.projectId] ? <Link href="/invest/cart">{cart[h.projectId]} in cart →</Link> : "Buy more"}</small>
-                </div> : null}
               </article>
             );
           })}
         </div>
       </section>
+      {notOwned.length ? <section className="dp-section" aria-label="Projects you don’t own yet">
+        <div className="dp-head"><h2>Add to your portfolio</h2></div>
+        <div className="pf-mini-grid">{notOwned.map(x => <div className="pf-mini" key={x.id}>
+          <div className="dp-thumb">{x.image ? <Image src={x.image} alt="" fill sizes="80px" unoptimized={x.image.startsWith("/api/") || x.image.endsWith(".svg")} /> : null}</div>
+          <div className="dp-info"><strong>{x.title}</strong><span>{x.price ? `${x.price.toLocaleString("en-US")} USDT per block` : "—"}</span><Link href={`/invest/products/${x.id}`}>View project</Link></div>
+          {x.open ? <button type="button" className="iv-button iv-primary" onClick={() => addMore(x)}>{cart[x.id] ? `In cart · ${cart[x.id]}` : "Add 1 block"}</button> : null}
+        </div>)}</div>
+      </section> : null}
     </InvestorShell>
   );
 }
@@ -101,9 +127,9 @@ export function ProjectUpdates() {
     <InvestorShell page="updates" title="Project updates" subtitle="News from the reSystem team about each project">
       <div className="dp-updates">
         {[a, b].map(slot => (
-          <section className="dp-section" key={slot.id} aria-label={`${slot.title} updates`}>
+          <section className="dp-section" id={`updates-${slot.id}`} key={slot.id} aria-label={`${slot.title} updates`}>
             <div className="dp-head">
-              <div className="dp-update-title">{slot.image ? <span className="dp-mini"><Image src={slot.image} alt="" fill sizes="40px" unoptimized={slot.image.startsWith("/api/")} /></span> : null}<h2>{slot.title}</h2></div>
+              <div className="dp-update-title">{slot.image ? <span className="dp-mini"><Image src={slot.image} alt="" fill sizes="40px" unoptimized={slot.image.startsWith("/api/") || slot.image.endsWith(".svg")} /></span> : null}<h2>{slot.title}</h2></div>
               <Link href={`/invest/products/${slot.id}`}>View project →</Link>
             </div>
             <ol className="dp-timeline">
