@@ -30,6 +30,28 @@ export const CART_STORE = "es_cart_v1";
 /** SWR key of the header cart count; ProductSlots revalidates it whenever the cart changes. */
 export const CART_COUNT_KEY = "es_cart_count";
 function readCartCount() { try { const c = JSON.parse(window.localStorage.getItem(CART_STORE) || "{}"); return c && typeof c === "object" ? Object.values(c).filter(v => Number(v) > 0).length : 0; } catch { return 0; } }
+/** Tells the header that blocks were added, so it shows the cart notification. */
+export function announceCart(title: string, quantity: number) {
+  try { window.dispatchEvent(new CustomEvent("es-cart-added", { detail: { title, quantity } })); } catch { /* events unavailable */ }
+}
+
+function CartToast() {
+  const [added, setAdded] = useState<{ title: string; quantity: number; at: number } | null>(null);
+  useEffect(() => {
+    const on = (e: Event) => { const d = (e as CustomEvent<{ title: string; quantity: number }>).detail; if (d) setAdded({ ...d, at: Date.now() }); };
+    window.addEventListener("es-cart-added", on);
+    return () => window.removeEventListener("es-cart-added", on);
+  }, []);
+  useEffect(() => { if (!added) return; const t = window.setTimeout(() => setAdded(null), 6000); return () => window.clearTimeout(t); }, [added]);
+  if (!added) return null;
+  return <div className="iv-cart-toast" role="status" key={added.at}>
+    <span className="iv-cart-toast-ok" aria-hidden="true">✓</span>
+    <div><strong>Added to your cart</strong><small>{added.quantity} {added.quantity === 1 ? "block" : "blocks"} of {added.title}. Nothing is charged until you pay and approve.</small></div>
+    <div className="iv-cart-toast-actions"><Link className="iv-button" href="/invest/cart" onClick={() => setAdded(null)}>View cart</Link><Link className="iv-button iv-primary" href="/invest/cart" onClick={() => setAdded(null)}>Checkout →</Link></div>
+    <button type="button" className="iv-cart-toast-x" aria-label="Close" onClick={() => setAdded(null)}>×</button>
+  </div>;
+}
+
 export function InvestorShell({ title, subtitle, children, page = "" }: { title: string; subtitle: string; children: ReactNode; page?: string; liveData?: boolean; networkBlock?: number | string | null }) {
   const path = usePathname(); const router = useRouter(); const platform = usePlatform();
   const [account, setAccount] = useState(false); const [notifications, setNotifications] = useState(false);
@@ -57,14 +79,14 @@ export function InvestorShell({ title, subtitle, children, page = "" }: { title:
   const initials = platform.user.name.split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join("").toUpperCase();
   // Two flows: the Exclusive Seed site (promote and purchase) and My dashboard (manage what you own).
   const site = SITE_PAGES.includes(page) || path.includes("/products/");
-  const nav = site ? [["Home", "home"], ["Projects", "explore"], ["Wallet", "wallet"], ["Support", "support"], ["My dashboard", "portfolio"]] : [["Portfolio", "portfolio"], ["Projects", "projects"], ["My dividends", "earnings"], ["Project updates", "updates"], ["My shares", "holdings"], ["Support", "help"], ["← Exclusive Seed", "home"]];
+  const nav = site ? [["Home", "home"], ["Projects", "explore"], ["Wallet", "wallet"], ["Support", "support"], ["My dashboard", "portfolio"]] : [["Portfolio", "portfolio"], ["Projects", "projects"], ["My dividends", "earnings"], ["Project updates", "updates"], ["Wallet", "holdings"], ["Support", "help"], ["← Exclusive Seed", "home"]];
   const active = path.includes("/products/") ? "explore" : page === "cart" ? "" : ["deposit", "withdraw", "marketplace", "activity"].includes(page) ? "wallet" : page;
   const cart = useSWR(CART_COUNT_KEY, readCartCount, { revalidateOnFocus: true });
   const cartCount = cart.data ?? 0;
   async function logout() { try { if (platform.live) { await api("auth/logout", { method: "POST" }); router.replace("/invest"); router.refresh(); } else { const form = document.createElement("form"); form.method = "post"; form.action = "/api/auth/reid/logout"; document.body.append(form); form.submit(); } } catch { platform.notify("Sign out could not be confirmed. Please retry."); } }
   return <div className={`investor-app iv-${page}`} onPointerOver={event => warmLink(event.target)} onFocusCapture={event => warmLink(event.target)}><div className="iv-frame">
     <header className={`iv-header ${site ? "iv-site-header" : "iv-dash-header"}`}><Link href={site ? "/invest/home" : "/invest/portfolio"} aria-label={site ? "Exclusive Seed home" : "My dashboard"}><InvestorLogo label={site ? undefined : "My dashboard"} /></Link><nav aria-label={site ? "Exclusive Seed navigation" : "My dashboard navigation"}>{nav.map(([label, slug]) => <Link key={slug} href={`/invest/${slug}`} prefetch={true} aria-current={active === slug ? "page" : undefined}>{label}</Link>)}</nav><div className="iv-account-area" ref={accountArea}>
-      <Link className="iv-cart-link" href="/invest/cart" aria-label={`Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}><ShoppingCart size={18} strokeWidth={2} aria-hidden="true" />{cartCount ? <b>{cartCount}</b> : null}</Link>
+      <CartToast /><Link key={cartCount} className={`iv-cart-link${cartCount ? " iv-cart-bump" : ""}`} href="/invest/cart" aria-label={`Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}><ShoppingCart size={18} strokeWidth={2} aria-hidden="true" />{cartCount ? <b>{cartCount}</b> : null}</Link>
       <button className="iv-notification" aria-label="Notifications" aria-expanded={notifications} onClick={() => { setNotifications(!notifications); setAccount(false); }}><Asset name="5bcd1" width={18} />{updates.data?.items.some(n => !n.readAt) ? <i /> : null}</button>
       <button className="iv-account" aria-expanded={account} onClick={() => { setAccount(!account); setNotifications(false); }}><span className="iv-avatar">{initials}</span><span><strong>{platform.user.name}</strong><small><Asset name="4489b" width={12} />Connected with reID</small></span><Asset name="6b211" width={14} /></button>
       {account ? <div className="iv-popover"><strong>{platform.user.name}</strong><p>BNB · Ethereum · TRON testnets · INFRA coming soon</p><p className="iv-connected-wallet">{platform.user.wallet}</p><p>Verification: {platform.user.kycStatus === "not_requested" ? "Not requested" : platform.user.kycStatus}</p><Link href="/invest/marketplace" onClick={() => setAccount(false)}>Resale marketplace</Link>{platform.portal ? <Link href="/invest/referrals" onClick={() => setAccount(false)}>Referrals</Link> : null}<button className="iv-button iv-primary iv-full" onClick={() => void logout()}>Sign out</button><Link href="/">Back to website</Link></div> : null}

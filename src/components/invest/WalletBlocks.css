@@ -197,3 +197,8 @@
 @keyframes ivFloat { 50% { transform:translateY(-5px); } }
 @media (max-width:640px) { .iv-shares-art { flex-basis:84px; height:56px; } .iv-shares-hero strong { font-size:30px; } }
 @media (prefers-reduced-motion: reduce) { .iv-shares-art, .iv-shares-hero strong { animation:none; } }
+/* Narrow screens: amount and status go under the title so the name never squeezes into one word per line. */
+@media (max-width:767px) {
+  .iv-mcw-activity-row { grid-template-columns:auto minmax(0,1fr); row-gap:6px; }
+  .iv-mcw-activity-row > .iv-act-side { grid-column:2; justify-items:start; text-align:left; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+}

@@ -6,7 +6,7 @@ import useSWR from "swr";
 import type { MultichainPortfolioResponse } from "@/lib/platform/api.generated";
 import { units } from "@/lib/platform/money";
 import { formatShares, unitsPerBlockOf } from "@/lib/platform/portal";
-import { DataState, InvestorShell } from "./InvestorUI";
+import { announceCart, DataState, InvestorShell } from "./InvestorUI";
 import { useResource } from "./PlatformProvider";
 import { CART_KEY, ProductSlots, readCart, SLOTS, useSlot, writeCart, type Slot } from "./ProductSlots";
 import { CartItemCheckout } from "./CartCheckout";
@@ -39,7 +39,7 @@ export function InvestorPortfolio() {
   const totalBlocks = rows.reduce((t, r) => t + r.n, 0);
   const days = Math.max(0, Math.ceil((INCOME_START - now) / 86400000));
   const notOwned = slots.filter(x => !owned.some(h => h.projectId === x.id));
-  const addMore = (slot: Slot, n = slot.minimum) => set({ ...cart, [slot.id]: (cart[slot.id] ?? 0) + n });
+  const addMore = (slot: Slot, n = slot.minimum) => { set({ ...cart, [slot.id]: (cart[slot.id] ?? 0) + n }); announceCart(slot.title, n); };
   const TONE: Record<string, string> = { violet: "#7c3aed", blue: "#3b82f6" };
   return (
     <InvestorShell page="portfolio" title="Portfolio" subtitle="What you own across Exclusive Seed">

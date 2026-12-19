@@ -43,7 +43,7 @@ export function HowItWorks({ split = false }: { split?: boolean }) {
                 <span className="inline-block rounded-md bg-white px-2.5 py-1 font-display text-[11px] font-bold text-ink transition-colors duration-300 group-hover:bg-brand/15">
                   STEP {s.n}
                 </span>
-                <span className="ml-2 text-[11px] font-semibold uppercase tracking-wide text-white/70">{s.phase}</span>
+                <em style={{ display: "block", marginTop: 12, fontStyle: "normal", fontSize: 11, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: "rgba(255,255,255,.72)" }}>{s.phase}</em>
                 <h3 className="mt-5 font-display text-[19px] font-bold">{s.title}</h3>
                 <p className="mt-2 max-w-[290px] text-[14px] leading-snug text-white/80">{s.body}</p>
               </Reveal>

@@ -189,7 +189,7 @@ export function MyShares() {
   const portfolio = useResource<MultichainPortfolioResponse>("multichain/portfolio", 30000);
   const holdings = portfolio.error ? [] : (portfolio.data?.items ?? []);
   return (
-    <InvestorShell page="holdings" title="My shares" subtitle="The shares you own on each network">
+    <InvestorShell page="holdings" title="Wallet" subtitle="Your shares wallet: the blocks you own on each network">
       <SharesPanel holdings={holdings} loading={portfolio.isLoading} error={portfolio.error} onRetry={() => void portfolio.mutate()} />
     </InvestorShell>
   );

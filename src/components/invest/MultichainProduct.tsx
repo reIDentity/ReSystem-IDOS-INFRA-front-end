@@ -21,7 +21,7 @@ import { percentage, safeApproval, shortDisplay, units, validWhole } from "@/lib
 import { publicIpfsUrl } from "@/lib/platform/media";
 import { useActionFeedback } from "../ActionFeedback";
 import { usePlatform, useResource } from "./PlatformProvider";
-import { Asset as AssetIcon, DataState, InvestorShell, Modal, Panel, Tag } from "./InvestorUI";
+import { announceCart, Asset as AssetIcon, DataState, InvestorShell, Modal, Panel, Tag } from "./InvestorUI";
 import { ProjectOverview, SupplyTiles, type ProjectNetwork } from "./ProjectOverview";
 import { isOpen, phasedView } from "@/lib/platform/multichain-view";
 import { ShareAllocation } from "./ShareAllocation";
@@ -168,7 +168,7 @@ export function MultichainProduct({ id }: { id: string }) {
         <DashboardProjectStory id={id} buy={{ qty: valid ? Number(quantity) : 0, onQty: (n) => setQuantity(String(n)), panel: (
               <div className="es-buy-wrap">
               <div className="es-cart-actions">{comingSoon ? null : <div className="es-cart-buttons">
-                <button type="button" className="iv-button iv-full" disabled={!minimumOk || saleLimit === 0n} onClick={() => { addToCart(id, Number(quantity)); setAdded(Number(quantity)); }}>{added === Number(quantity) ? `✓ In cart · ${quantity}` : "Add to cart"}</button>
+                <button type="button" className="iv-button iv-full" disabled={!minimumOk || saleLimit === 0n} onClick={() => { addToCart(id, Number(quantity)); setAdded(Number(quantity)); announceCart(p?.title ?? "this project", Number(quantity)); }}>{added === Number(quantity) ? `✓ In cart · ${quantity}` : "Add to cart"}</button>
                 <button type="button" className="iv-button iv-primary iv-full" disabled={!minimumOk || saleLimit === 0n} onClick={() => setPaying(true)}>Buy now →</button>
               </div>}{added && !comingSoon ? <Link className="es-go-cart" href="/invest/cart">Go to cart →</Link> : null}</div>
               {comingSoon || paying ? <PayFrame modal={!comingSoon} title={`Pay for ${p?.title ?? "this project"}`} onClose={() => setPaying(false)}>
