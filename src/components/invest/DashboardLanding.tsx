@@ -22,7 +22,7 @@ export function DashboardLanding() {
             <p>Private Seed is open only to whitelisted investors, at the lowest price these shares will have. Choose a project below, pick your blocks and add them to your cart.</p>
           </div>
         </Container>
-        <HowItWorks split />
+        <HowItWorks />
         <Compare />
         <Products />
       </LandingData>

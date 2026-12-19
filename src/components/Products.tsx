@@ -9,7 +9,7 @@ import type { LandingProject } from "@/lib/platform/landing-data";
 import { Container } from "./Container";
 import { Reveal } from "./Reveal";
 import { useInView } from "@/hooks/motion";
-import { categories, orderedCatalogue, productForProject, projectCategory } from "@/data/products";
+import { categories, categoryGroup, orderedCatalogue, productForProject, projectCategory } from "@/data/products";
 import { cardDescription } from "@/data/project-copy";
 import { PROJECT_PICTURE } from "@/data/project-pictures";
 import { projectArtworkUrl } from "@/lib/platform/media";
@@ -59,7 +59,7 @@ function ProductCard({ row, publicPath }: { row: LandingProject; publicPath?: st
       </div>
       <div className="product-content flex flex-1 flex-col px-2 pt-3 pb-2">
         <h3 className="font-display text-[20px] leading-tight font-extrabold text-ink">{project.title}</h3>
-        <p className="product-category mt-0.5 text-[14px] text-muted">{projectCategory(row) ?? "Project"}</p>
+        <p className="product-category mt-0.5 text-[14px] text-muted">{categoryGroup(projectCategory(row))}</p>
         <p className="product-description mt-3 min-h-[2.75em] text-[17px] leading-snug text-ink-soft">{cardDescription(project)}</p>
         {whyBuyFor(project.id) && <div className="product-why"><strong>Why buy</strong><ul>{whyBuyFor(project.id)!.reasons.map(r => <li key={r.title}>{r.title}</li>)}</ul></div>}
         <dl className="product-stats mt-3 grid grid-cols-3 gap-1.5 rounded-xl bg-[#f1f4f9] px-3 py-3">
@@ -119,7 +119,7 @@ export function Products() {
   const { projects, loading, error, retry } = useLanding();
   // Brand artwork/categories are presentation metadata only; catalogue membership comes exclusively from published records.
   const ordered = projects ? orderedCatalogue(projects) : [];
-  const visible = active === "All" ? ordered : ordered.filter(row => projectCategory(row) === active);
+  const visible = active === "All" ? ordered : ordered.filter(row => categoryGroup(projectCategory(row)) === active);
   const requestedCategory = useRef<(typeof categories)[number]>("All");
   const [list, pill] = useTabPill(active);
   const [grid, gridIn] = useInView<HTMLDivElement>();
@@ -142,7 +142,7 @@ export function Products() {
         </Reveal>
         <Reveal variant="blur" delay={80}>
           <p className="section-description mt-4 max-w-[820px] text-[21px] leading-snug text-ink-soft">
-            Projects across finance, real-world assets, identity and services, with confirmed revenue you can check before you buy.
+            Tech and finance projects, with confirmed revenue you can check before you buy.
           </p>
         </Reveal>
 

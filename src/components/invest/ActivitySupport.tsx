@@ -13,7 +13,7 @@ import Link from "next/link";
 import "./ActivitySupport.css";
 function cursorPath(path: string, cursor: string | null) { return `${path}${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`; }
 function PageButtons({ cursor, next, change }: { cursor: string | null; next?: string | null; change: (cursor: string | null) => void }) { return <div className="iv-action-row">{cursor ? <button className="iv-button" onClick={() => change(null)}>First page</button> : null}{next ? <button className="iv-button iv-primary" onClick={() => change(next)}>Next page</button> : null}</div>; }
-export function InvestorSupport({ initialTicket }: { initialTicket?: string }) {
+export function InvestorSupport({ initialTicket, page = "support" }: { initialTicket?: string; page?: "support" | "help" }) {
   const { user, live, notify } = usePlatform(); const [cursor, setCursor] = useState<string | null>(null); const tickets = useResource<TicketPage>(cursorPath("support", cursor)); const [selected, setSelected] = useState(initialTicket || ""); const ticketId = selected || tickets.data?.items[0]?.id;
   const activeTicket = useRef<string | undefined>(ticketId); const requestPending = useRef(false);
   useEffect(() => { activeTicket.current = ticketId; return () => { activeTicket.current = undefined; }; }, [ticketId]);
@@ -63,7 +63,7 @@ export function InvestorSupport({ initialTicket }: { initialTicket?: string }) {
     ["Is there a lock period?", "Your shares are transferable. The resale marketplace for BNB Smart Chain, Ethereum and TRON is coming soon; there is no automatic buyback."],
     ["How do I withdraw?", "Your funds stay in your own reID wallet. Open the reID app to send USDT or a network coin to another address; the transfer appears once the network confirms it. Network fees are paid in that network's coin."],
   ];
-  return <InvestorShell page="support" title="Support" subtitle="Tickets, answers and help from our support team">
+  return <InvestorShell page={page} title="Support" subtitle="Tickets, answers and help from our support team">
     <div className="iv-support-layout iv-support-restored"><aside>
       <Panel className="iv-ticket-list"><div className="iv-panel-toolbar"><h2>Your tickets</h2><button className="iv-button iv-dark iv-small" disabled={!live} onClick={() => { setCreate(true); setError(""); }}>New ticket</button></div><DataState loading={tickets.isLoading} error={tickets.error} empty={Boolean(tickets.data && tickets.data.items.length === 0)} onRetry={() => void tickets.mutate()}>No tickets yet. Start a conversation when you need a hand.</DataState>{!tickets.error ? tickets.data?.items.map(t => <button className={`iv-ticket ${t.id === ticketId ? "iv-ticket-active" : ""}`} key={t.id} aria-pressed={t.id === ticketId} onClick={() => { activeTicket.current = t.id; setSelected(t.id); setReply(""); setAttachment(null); setError(""); }}><span><time dateTime={t.updatedAt}>{new Date(t.updatedAt).toLocaleDateString()}</time><Tag tone={t.status === "CLOSED" || t.status === "RESOLVED" ? "neutral" : "blue"}>{t.status.replaceAll("_", " ")}</Tag></span><strong>{t.subject}</strong>{t.messages?.at(-1) ? <p>{t.messages.at(-1)!.body}</p> : null}</button>) : null}<PageButtons cursor={cursor} next={tickets.data?.nextCursor} change={setCursor} /></Panel>
       <Panel className="iv-popular-answers"><h2>Popular answers</h2>{answers.map(([question, answer]) => <details key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</Panel>

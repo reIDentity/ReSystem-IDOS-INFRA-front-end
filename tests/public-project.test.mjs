@@ -104,7 +104,7 @@ test('actual public page shares project details, the sold / available split and 
   const connect = html.match(/href="([^"]*)"[^>]*>Invest now<\/a>/)?.[1];
   assert.equal(connect?.replaceAll('&amp;', '&'), projectContributionPath(id));
   const nav = html.match(/<nav aria-label="Project navigation">([\s\S]*?)<\/nav>/)?.[1] ?? '';
-  assert.deepEqual([...nav.matchAll(/href="([^"]+)"[^>]*>([^<]+)</g)].map(m => [m[2], m[1]]), [['Products', '#product'], ['Why buy', '#why-buy'], ['Buy shares', '#invest']]);
+  assert.deepEqual([...nav.matchAll(/href="([^"]+)"[^>]*>([^<]+)</g)].map(m => [m[2], m[1]]), [['Overview', '#overview'], ['Why buy', '#why-buy'], ['Buy shares', '#invest']]);
   assert.deepEqual(requested, ['public-project', 'public-project-chain']);
 });
 

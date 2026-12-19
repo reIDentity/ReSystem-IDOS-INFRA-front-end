@@ -370,7 +370,7 @@ function shell(portal) {
 test('Referrals is an account-menu item; the site and dashboard navigation tabs are unchanged', () => {
   const view = shell(true);
   const nav = view.getByRole('navigation', { name: 'Exclusive Seed navigation' });
-  assert.deepEqual([...nav.querySelectorAll('a')].map(a => a.textContent), ['Home', 'Projects', 'Wallet']);
+  assert.deepEqual([...nav.querySelectorAll('a')].map(a => a.textContent), ['Home', 'Projects', 'Wallet', 'Support', 'My dashboard']);
   assert.equal(view.getByRole('link', { name: 'My dashboard' }).getAttribute('href'), '/invest/portfolio');
   assert.equal(view.queryByRole('link', { name: 'Referrals' }), null);
   fireEvent.click(view.getByRole('button', { name: /Synthetic QA/ }));

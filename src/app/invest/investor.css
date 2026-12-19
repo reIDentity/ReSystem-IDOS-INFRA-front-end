@@ -963,3 +963,6 @@ textarea.iv-input { resize:vertical; }
   .es-how-grid { grid-template-columns:1fr; gap:14px; margin-top:18px; }
   .es-how-phase { padding:16px; }
 }
+
+/* Site header on phones: five tabs (incl. My dashboard) fit in the grey bar. */
+@media(max-width:480px) { .investor-app .iv-site-header > nav { justify-content:space-between; gap:0; } .investor-app .iv-site-header > nav a { padding:0 7px; font-size:12px; } }

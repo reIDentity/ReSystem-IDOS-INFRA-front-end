@@ -274,7 +274,7 @@ test('multichain wallet shows one overall USD balance, three network buttons tha
   assert.equal(view.getAllByRole('button', { name: '+ Import token' }).length, 1);
   assert.equal(view.queryByText('TSyntheticTron'), null);
   assert.ok(view.getByText(/INFRA wallet balances will appear here/));
-  assert.equal(view.container.querySelectorAll('.iv-share-card').length, 2);
+  assert.equal(view.container.querySelectorAll('.iv-share-card').length, 0); // shares now live in My dashboard → My shares
 });
 
 test('multichain earnings total claimable and claimed USDT and claim only networks with earnings', () => {

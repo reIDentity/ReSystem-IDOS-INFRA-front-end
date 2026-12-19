@@ -24,7 +24,7 @@ export function notificationPath(href: string) {
   return "/invest/activity";
 }
 /** Pages of the Exclusive Seed site; everything else is My dashboard. */
-const SITE_PAGES = ["home", "explore", "product", "cart"];
+const SITE_PAGES = ["home", "explore", "product", "cart", "support", "wallet", "deposit", "withdraw", "activity", "marketplace"];
 /** Same storage key as the cart in ProductSlots; kept here to avoid an import cycle. */
 export const CART_STORE = "es_cart_v1";
 /** SWR key of the header cart count; ProductSlots revalidates it whenever the cart changes. */
@@ -57,14 +57,13 @@ export function InvestorShell({ title, subtitle, children, page = "" }: { title:
   const initials = platform.user.name.split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join("").toUpperCase();
   // Two flows: the Exclusive Seed site (promote and purchase) and My dashboard (manage what you own).
   const site = SITE_PAGES.includes(page) || path.includes("/products/");
-  const nav = site ? [["Home", "home"], ["Projects", "explore"], ["Wallet", "wallet"]] : [["Portfolio", "portfolio"], ["Projects", "projects"], ["My dividends", "earnings"], ["Project updates", "updates"], ["Wallet", "wallet"], ["Support", "support"]];
+  const nav = site ? [["Home", "home"], ["Projects", "explore"], ["Wallet", "wallet"], ["Support", "support"], ["My dashboard", "portfolio"]] : [["Portfolio", "portfolio"], ["Projects", "projects"], ["My dividends", "earnings"], ["Project updates", "updates"], ["My shares", "holdings"], ["Support", "help"], ["← Exclusive Seed", "home"]];
   const active = path.includes("/products/") ? "explore" : page === "cart" ? "" : ["deposit", "withdraw", "marketplace", "activity"].includes(page) ? "wallet" : page;
   const cart = useSWR(CART_COUNT_KEY, readCartCount, { revalidateOnFocus: true });
   const cartCount = cart.data ?? 0;
   async function logout() { try { if (platform.live) { await api("auth/logout", { method: "POST" }); router.replace("/invest"); router.refresh(); } else { const form = document.createElement("form"); form.method = "post"; form.action = "/api/auth/reid/logout"; document.body.append(form); form.submit(); } } catch { platform.notify("Sign out could not be confirmed. Please retry."); } }
   return <div className={`investor-app iv-${page}`} onPointerOver={event => warmLink(event.target)} onFocusCapture={event => warmLink(event.target)}><div className="iv-frame">
     <header className={`iv-header ${site ? "iv-site-header" : "iv-dash-header"}`}><Link href={site ? "/invest/home" : "/invest/portfolio"} aria-label={site ? "Exclusive Seed home" : "My dashboard"}><InvestorLogo label={site ? undefined : "My dashboard"} /></Link><nav aria-label={site ? "Exclusive Seed navigation" : "My dashboard navigation"}>{nav.map(([label, slug]) => <Link key={slug} href={`/invest/${slug}`} prefetch={true} aria-current={active === slug ? "page" : undefined}>{label}</Link>)}</nav><div className="iv-account-area" ref={accountArea}>
-      {site ? <Link className="iv-button iv-primary iv-dash-link" href="/invest/portfolio">My dashboard</Link> : <Link className="iv-button iv-dash-link" href="/invest/home">← Exclusive Seed</Link>}
       <Link className="iv-cart-link" href="/invest/cart" aria-label={`Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}><ShoppingCart size={18} strokeWidth={2} aria-hidden="true" />{cartCount ? <b>{cartCount}</b> : null}</Link>
       <button className="iv-notification" aria-label="Notifications" aria-expanded={notifications} onClick={() => { setNotifications(!notifications); setAccount(false); }}><Asset name="5bcd1" width={18} />{updates.data?.items.some(n => !n.readAt) ? <i /> : null}</button>
       <button className="iv-account" aria-expanded={account} onClick={() => { setAccount(!account); setNotifications(false); }}><span className="iv-avatar">{initials}</span><span><strong>{platform.user.name}</strong><small><Asset name="4489b" width={12} />Connected with reID</small></span><Asset name="6b211" width={14} /></button>

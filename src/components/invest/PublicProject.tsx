@@ -1,7 +1,7 @@
 "use client";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import useSWR from "swr";
 import type { ChainsResponse, ProjectSupplyResponse, SalePhasesResponse } from "@/lib/platform/api.generated";
 import type { Project, ProjectState } from "@/lib/platform/types";
@@ -34,6 +34,14 @@ function ProjectPage({ id, initialProject, buy }: { id: string; initialProject?:
   const shared = useSWR(multichain ? ["public-project-supply", id] : null, () => readPublicProject<ProjectSupplyResponse>(id, "supply"), readOptions);
   const chains = useSWR(multichain ? ["public-chains"] : null, () => readPublicChains<ChainsResponse>(), { ...readOptions, refreshInterval: 0 });
   const [now] = useState(() => Date.now());
+  // The project page is split into tabs: one short section at a time instead of a long one-pager.
+  const [tab, setTab] = useState<Tab>("overview");
+  useEffect(() => {
+    const fromHash = () => { const t = HASH_TAB[window.location.hash.slice(1)]; if (t) setTab(t); };
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
+    return () => window.removeEventListener("hashchange", fromHash);
+  }, []);
   const sharedSupply = shared.error ? undefined : shared.data;
   const infra = publicSale(p, state.error ? undefined : state.data, phases.error ? undefined : phases.data);
   const multichainSale = sharedSupply ? multichainSaleLimit(sharedSupply, now) : null;
@@ -67,48 +75,53 @@ function ProjectPage({ id, initialProject, buy }: { id: string; initialProject?:
             <h1 className={simple.title}>{p.title}</h1>
             <span className={simple.status}><i className={!comingSoon && available ? simple.live : ""} />{comingSoon ? COMING_SOON_LABEL : available ? `${seedLabel(view?.current?.name)} · open to whitelisted investors` : limit === null ? "Availability unverified" : "Purchases closed"}</span>
           </div>
-          {buy ? <nav className="es-pp-nav" aria-label="Project sections"><a href="#product">Project brief</a><a href="#why-buy">Why buy</a><a className="es-pp-nav-cta" href="#invest">{comingSoon ? "Coming soon" : "Invest now"}<span aria-hidden="true">→</span></a></nav> : null}
+          <div className="es-pp-nav" role="tablist" aria-label="Project sections">{TABS.filter(([t]) => t !== "docs" || networks?.length || documents.length || p.contractAddress).map(([t, label]) => <button type="button" role="tab" key={t} aria-selected={tab === t} className={t === "invest" ? "es-pp-nav-cta" : undefined} onClick={() => setTab(t)}>{t === "invest" && comingSoon ? "Coming soon" : label}{t === "invest" ? <span aria-hidden="true">→</span> : null}</button>)}</div>
         </section>
+        <div className="es-pp-tab" hidden={tab !== "overview"}>
         {picture ? <figure className="es-pp-picture"><Image src={picture} alt={p.title} width={1200} height={560} unoptimized={picture.startsWith("/api/") || picture.endsWith(".svg")} loading="eager" /></figure> : null}
         <section className={`${simple.card} es-pp-text`} aria-label={`About ${p.title}`}>
           <p className={simple.lead}>{p.description || "Project information is temporarily unavailable."}</p>
         </section>
 
 
-        {why && <section id="product" className={`${simple.card} ${simple.pitch}`} aria-label={`${p.title} project brief`}>
+        {why?.pitch ? <section id="product" className={`${simple.card} ${simple.pitch}`} aria-label={`${p.title} project brief`}>
           <span className={simple.eyebrow}>Project brief</span>
-          {why.pitch ? <>
-            <h2>{why.pitch.headline}</h2>
-            <p className={simple.pitchLine}>{why.pitch.line}</p>
-            <ol className={simple.flow} aria-label="How value flows">{why.pitch.flow.map(step => <li key={step}>{step}</li>)}</ol>
-            <ul className={simple.points}>{why.pitch.points.map(pt => <li key={pt.title}><strong>{pt.title}</strong><span>{pt.text}</span></li>)}</ul>
-          </> : null}
-          <h3 id="why-buy">Why buy {p.title}</h3>
-          <ul className={simple.reasons}>{why.reasons.map((r, i) => <li key={r.title}><b>{String(i + 1).padStart(2, "0")}</b><strong>{r.title}</strong><span>{r.text}</span></li>)}</ul>
-          <h3>What it does</h3>
-          <ul className={simple.details}>{why.details.map(d => <li key={d.title}><strong>{d.title}</strong><span>{d.text}</span></li>)}</ul>
-        </section>}
+          <h2>{why.pitch.headline}</h2>
+          <p className={simple.pitchLine}>{why.pitch.line}</p>
+          <ol className={simple.flow} aria-label="How value flows">{why.pitch.flow.map(step => <li key={step}>{step}</li>)}</ol>
+        </section> : null}
+        </div>
 
-        <section id="invest" className={simple.card} aria-label="Buy blocks">
+        {why ? <section id="why-buy" hidden={tab !== "why"} className={`${simple.card} ${simple.pitch}`} aria-label={`Why buy ${p.title}`}>
+          <h2>Why buy {p.title}</h2>
+          <ul className={simple.reasons}>{why.reasons.map((r, i) => <li key={r.title}><b>{String(i + 1).padStart(2, "0")}</b><strong>{r.title}</strong><span>{r.text}</span></li>)}</ul>
+        </section> : null}
+
+        <section id="invest" hidden={tab !== "invest"} className={simple.card} aria-label="Buy blocks">
           <h2>{comingSoon ? COMING_SOON_LABEL : "Buy blocks"}</h2>
           {!comingSoon && view?.current?.whitelist && <p className={simple.phase}>{seedLabel(view.current.name)} · Early access · Sign in to check early-access eligibility.</p>}
           {comingSoon ? <p className={simple.notice}>{COMING_SOON_NOTICE}</p> : price && available ? <BlockCalculator id={p.id} price={price} reaedPrice={reaedPrice} available={available} totalBlocks={totalBlocks} minimum={minimumBlocks(p)} buy={buy} /> : <>{price || reaedPrice ? <div className="es-pp-price"><span>Price per block</span><strong>{price ? `${units(price.toString(), 6)} USDT` : "—"}</strong>{reaedPrice ? <small>or {units(reaedPrice, 18)} reAED</small> : null}</div> : null}<p className={simple.notice}>{limit === null ? "Checking what is on sale…" : "Purchases are not open right now. Please check back soon."}</p>{buy ? null : <Link className={`iv-button iv-primary ${simple.cta}`} href={signIn} prefetch={false}>Invest now<span aria-hidden="true">→</span></Link>}</>}
         </section>
 
-        {(networks?.length || documents.length || p.contractAddress) ? <details className={simple.card}>
-          <summary>Contracts and documents</summary>
+        {(networks?.length || documents.length || p.contractAddress) ? <section id="documents" hidden={tab !== "docs"} className={simple.card} aria-label="Contracts and documents">
+          <h2>Contracts and documents</h2>
           {!networks && p.contractAddress && <div className={simple.contract}><span>INFRA network</span><code>{p.contractAddress}</code></div>}
           {networks?.map(n => <div className={simple.contract} key={n.chainId}><span>{n.name}</span><code>{n.contract ?? "—"}</code>{n.explorerUrl && <a href={n.explorerUrl} target="_blank" rel="noopener noreferrer">View <ArrowUpRight className="ext-arrow" size={14} strokeWidth={2.4} aria-hidden="true" /></a>}</div>)}
           {documents.map(m => <a className={simple.doc} href={publicIpfsUrl(m.cid)} target="_blank" rel="noopener noreferrer" key={m.cid}>{m.filename} <ArrowUpRight className="ext-arrow" size={14} strokeWidth={2.4} aria-hidden="true" /></a>)}
-        </details> : null}
+        </section> : null}
+        {tab !== "invest" ? <div className="es-pp-next"><button type="button" className="iv-button iv-primary" onClick={() => setTab("invest")}>{comingSoon ? COMING_SOON_LABEL : "Invest now"}<span aria-hidden="true">→</span></button></div> : null}
       </>}
   </>;
   if (buy) return <div className={`iv-public-project iv-dashboard-project ${simple.page}`}><div className={simple.main}>{body}</div></div>;
   return <div className={`investor-app iv-product iv-public-project ${styles.publicPage} ${simple.page}`}><div className={`iv-frame ${styles.publicFrame}`}>
-    <header className={`iv-header iv-public-header ${styles.publicHeader}`}><Link href="/" aria-label="Exclusive Seed website"><InvestorLogo /></Link><nav aria-label="Project navigation"><a href="#product">Products</a><a href="#why-buy">Why buy</a><a href="#invest">Buy shares</a></nav><Link className="iv-button iv-primary" href={signIn} prefetch={false}>Invest now</Link></header>
+    <header className={`iv-header iv-public-header ${styles.publicHeader}`}><Link href="/" aria-label="Exclusive Seed website"><InvestorLogo /></Link><nav aria-label="Project navigation"><a href="#overview">Overview</a><a href="#why-buy">Why buy</a><a href="#invest">Buy shares</a></nav><Link className="iv-button iv-primary" href={signIn} prefetch={false}>Invest now</Link></header>
     <main className={simple.main}>{body}</main>
   </div></div>;
 }
+
+type Tab = "overview" | "why" | "invest" | "docs";
+const TABS: [Tab, string][] = [["overview", "Overview"], ["why", "Why buy"], ["invest", "Invest now"], ["docs", "Documents"]];
+const HASH_TAB: Record<string, Tab> = { overview: "overview", product: "overview", "why-buy": "why", invest: "invest", documents: "docs" };
 
 /** The current round is the Private Seed; the platform names its phase "Seed". */
 export function seedLabel(name?: string | null) { return !name || /^seed$/i.test(name) ? "Private Seed" : name; }

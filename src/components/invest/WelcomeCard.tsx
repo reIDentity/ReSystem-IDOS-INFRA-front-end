@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import type { MultichainPortfolioResponse } from "@/lib/platform/api.generated";
 import { usePlatform, useResource } from "./PlatformProvider";
 import "./WelcomeCard.css";
@@ -28,7 +27,6 @@ function shouldShow(userId: string): boolean {
 
 export function WelcomeCard() {
   const { user, live } = usePlatform();
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const portfolio = useResource<MultichainPortfolioResponse>(open ? "multichain/portfolio" : null, 0);
@@ -78,7 +76,7 @@ export function WelcomeCard() {
           <li><span>✓</span><b>Wallets connected</b><small>{[short(user.wallet), short(tron)].filter(Boolean).join(" · ")}</small></li>
           <li><span>✓</span><b>Private Seed access</b><small>whitelisted</small></li>
         </ul>
-        <div className="wc-cta"><button type="button" className="wc-primary" onClick={() => { setOpen(false); router.push("/invest/portfolio"); }}>Enter my dashboard</button><button type="button" className="wc-secondary" onClick={() => setOpen(false)}>Close</button></div>
+        <div className="wc-cta"><button type="button" className="wc-primary" onClick={() => setOpen(false)}>Start exploring</button></div>
       </div>
     </div>
   </>;

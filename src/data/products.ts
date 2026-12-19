@@ -18,14 +18,15 @@ export interface Product {
   image?: string;
 }
 
-export const categories: Array<"All" | Category> = [
-  "All",
-  "Finance",
-  "Real-world assets",
-  "Identity",
-  "Services",
-  "Infrastructure",
-];
+/** Filter tabs on the site: only two groups for now. */
+export type ProjectGroup = "Tech" | "Finance";
+const CATEGORY_VALUES: readonly Category[] = ["Finance", "Real-world assets", "Identity", "Services", "Infrastructure"];
+export const categories: Array<"All" | ProjectGroup> = ["All", "Tech", "Finance"];
+
+/** Groups a platform category into Tech or Finance for the site filter and card label. */
+export function categoryGroup(category: Category | null | undefined): ProjectGroup {
+  return category === "Finance" || category === "Real-world assets" ? "Finance" : "Tech";
+}
 
 export const products: Product[] = [
   {
@@ -102,5 +103,5 @@ export function orderedCatalogue(rows: readonly LandingProject[]) {
 
 export function projectCategory(row: LandingProject): Category | null {
   const value = row.project.category;
-  return value && (categories as readonly string[]).includes(value) ? (value as Category) : (productForProject(row.project.id)?.category ?? null);
+  return value && (CATEGORY_VALUES as readonly string[]).includes(value) ? (value as Category) : (productForProject(row.project.id)?.category ?? null);
 }

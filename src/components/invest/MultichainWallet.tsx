@@ -169,9 +169,7 @@ function SharesPanel({ holdings, loading, error, onRetry }: { holdings: Holding[
 
 export function MultichainWallet() {
   const wallet = useWallet();
-  const portfolio = useResource<MultichainPortfolioResponse>("multichain/portfolio", 30000);
   const w = wallet.error ? undefined : wallet.data;
-  const holdings = portfolio.error ? [] : (portfolio.data?.items ?? []);
   return (
     <InvestorShell page="wallet" title="Wallet" subtitle="Your reID wallet on BNB Smart Chain, Ethereum and TRON">
       <DataState loading={wallet.isLoading} error={wallet.error} onRetry={() => void wallet.mutate()} />
@@ -181,10 +179,18 @@ export function MultichainWallet() {
           <ComingSoonRow what="INFRA wallet balances will appear here when INFRA launches." />
         </>
       ) : null}
-      <div className="iv-wallet-split">
-        <SharesPanel holdings={holdings} loading={portfolio.isLoading} error={portfolio.error} onRetry={() => void portfolio.mutate()} />
-        <div><ActivityPanel /></div>
-      </div>
+      <ActivityPanel />
+    </InvestorShell>
+  );
+}
+
+/** My dashboard: the shares you own on each network (the site Wallet keeps coins and activity). */
+export function MyShares() {
+  const portfolio = useResource<MultichainPortfolioResponse>("multichain/portfolio", 30000);
+  const holdings = portfolio.error ? [] : (portfolio.data?.items ?? []);
+  return (
+    <InvestorShell page="holdings" title="My shares" subtitle="The shares you own on each network">
+      <SharesPanel holdings={holdings} loading={portfolio.isLoading} error={portfolio.error} onRetry={() => void portfolio.mutate()} />
     </InvestorShell>
   );
 }
