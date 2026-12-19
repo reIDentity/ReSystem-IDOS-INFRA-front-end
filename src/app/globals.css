@@ -1058,3 +1058,9 @@ button:active > .faq-icon img {
   .product-grid .product-stats dd { font-size:13px !important; }
   .product-grid .product-link { margin-top:10px !important; font-size:12.5px !important; line-height:1.3; gap:6px; }
 }
+@media (max-width:640px) {
+  .product-grid .product-stats { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:6px !important; padding:8px !important; }
+  .product-grid .product-stats > div { display:block !important; min-width:0; }
+  .product-grid .product-stats dt { font-size:9.5px !important; white-space:normal !important; line-height:1.2; }
+  .product-grid .product-stats dd { margin-top:2px; font-size:12px !important; white-space:nowrap; }
+}

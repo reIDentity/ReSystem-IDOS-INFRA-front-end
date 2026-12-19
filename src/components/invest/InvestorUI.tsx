@@ -8,6 +8,7 @@ import { Logo } from "@/components/Logo";
 import { ShoppingCart } from "lucide-react";
 import useSWR from "swr";
 import { usePlatform, useResource } from "./PlatformProvider";
+import { WelcomeCard } from "./WelcomeCard";
 import { routeResources } from "@/lib/platform/read-ahead";
 import { api } from "@/lib/platform/client";
 import type { NotificationPage } from "@/lib/platform/api.generated";
@@ -73,6 +74,7 @@ export function InvestorShell({ title, subtitle, children, page = "" }: { title:
     <h1 className="iv-sr-only">{title}</h1>{subtitle ? <p className="iv-sr-only">{subtitle}</p> : null}
     {!platform.live ? <div className="iv-service-banner" role="status">Read-only reID connection. The platform backend is not configured. Financial data and actions are unavailable.</div> : null}
     <main className="iv-content">{children}</main>
+    <WelcomeCard />
   </div></div>;
 }
 export function Panel({ children, className = "", title, subtitle }: { children: ReactNode; className?: string; title?: string; subtitle?: string }) { return <section className={`iv-panel ${className}`}>{title ? <h2>{title}</h2> : null}{subtitle ? <p className="iv-muted iv-panel-subtitle">{subtitle}</p> : null}{children}</section>; }
