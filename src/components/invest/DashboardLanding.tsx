@@ -18,8 +18,8 @@ export function DashboardLanding() {
           <div className="es-intro">
             <p className="es-intro-kicker">You are in Exclusive Seed</p>
             <h2>An early, private opportunity to own part of the technology behind the reSystem ecosystem</h2>
-            <p>Each project here is a working product: digital identity, payments, wallets and blockchain infrastructure. You buy blocks (1 block = 1 share) during the Seed phase, before the projects open to everyone. As the projects run and earn inside the ecosystem, shareholders receive their part of the revenue, paid in USD, from 20 February 2027.</p>
-            <p>Seed is open only to whitelisted investors, at the lowest price these shares will have. Choose a project below, pick your blocks and add them to your cart.</p>
+            <p>Each project here is a working product: digital identity, payments, wallets and blockchain infrastructure. You buy blocks (1 block = 1 share) during the Private Seed round, before the projects open to everyone. As the projects run and earn inside the ecosystem, shareholders receive their part of the revenue, paid in USD, from 20 February 2027.</p>
+            <p>Private Seed is open only to whitelisted investors, at the lowest price these shares will have. Choose a project below, pick your blocks and add them to your cart.</p>
           </div>
         </Container>
         <HowItWorks split />

@@ -97,8 +97,7 @@ test('actual public page shares project details, the sold / available split and 
   assert.match(html, /Published description/); assert.match(html, /0\.0036/); assert.match(html, /9,946/);
   assert.match(html, /0x3{40}/); assert.match(html, /Contracts and documents/);
   assert.doesNotMatch(html, /Money flow|Revenue so far|How you earn|Core features/);
-  assert.match(html, /Total project shares/); assert.match(html, /Buy blocks/); assert.match(html, /Invest now/);
-  assert.match(html, /role="img" aria-label="0\.5% sold, 99\.4% available"/);
+  assert.match(html, /aria-label="Share allocation"/); assert.match(html, /Buy blocks/); assert.match(html, /Invest now/);
   assert.match(html, /aria-label="Choose number of blocks"/); assert.match(html, /Seed/);
   assert.ok(!/>Review purchase<\/button>/.test(html)); assert.ok(!html.includes('payment-asset')); assert.ok(!html.includes('Your wallet is not'));
   assert.ok(!html.includes('>Contribute</a>'));
@@ -122,7 +121,7 @@ test('public early-access phases ask for sign-in and never classify an anonymous
   const p = { ...project(), businessOpportunity: true, reservedBlocks: '3000' };
   const phases = { mode: 'phased', totalBlocks: '10000', reservedBlocks: '3000', allocatedBlocks: '7000', unallocatedBlocks: '0', whitelistBlocks: '3000', publicBlocks: '4000', current: { id: '1', name: 'Pre-launch', blocks: '3000', sold: '54', remaining: '2946', unitPriceAtomic: '25000000', open: true, whitelist: true }, phases: [], nextPage: null };
   const { html, requested } = renderPublic({ p, phases, state: { ...chain(), remainingSupply: '6946' } });
-  assert.match(html, /Sign in to check early-access eligibility/); assert.match(html, /Available now<\/dt><dd>2,946/);
+  assert.match(html, /Sign in to check early-access eligibility/); assert.match(html, /2,946/);
   assert.ok(!html.includes('Your wallet is not on')); assert.ok(!html.includes('Wallet approval could not be verified'));
   assert.deepEqual(requested, ['public-project', 'public-project-chain', 'public-project-phases']);
 });

@@ -237,7 +237,7 @@ export function MultichainProduct({ id }: { id: string }) {
         {owned && holding ? (
           <section className="es-own" aria-label="Your shares on each network">
             <div className="es-own-head">
-              <div><small>You own</small><strong>{shares(holding.totalShares)} {holding.totalShares === "1" ? "block" : "blocks"}</strong>{current ? <span>≈ ${(Number(shares(holding.totalShares).replace(/,/g, "")) * Number(current.priceUsdtMicros) / 1e6).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} at Seed price</span> : null}</div>
+              <div><small>You own</small><strong>{shares(holding.totalShares)} {holding.totalShares === "1" ? "block" : "blocks"}</strong>{current ? <span>≈ ${(Number(shares(holding.totalShares).replace(/,/g, "")) * Number(current.priceUsdtMicros) / 1e6).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} at Private Seed price</span> : null}</div>
               <Link className="iv-button" href="/invest/portfolio">My portfolio →</Link>
             </div>
             <div className="es-own-grid">

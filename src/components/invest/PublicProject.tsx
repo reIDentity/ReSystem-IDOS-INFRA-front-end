@@ -10,6 +10,7 @@ import { projectContributionPath, PublicProjectError, publicSale, readPublicChai
 import { multichainNetworks, multichainSaleLimit, multichainState, phasedView } from "@/lib/platform/multichain-view";
 import { COMING_SOON_LABEL, COMING_SOON_NOTICE, isComingSoon, minimumBlocks } from "@/lib/platform/portal";
 import { ActionFeedbackProvider } from "../ActionFeedback";
+import { ProjectAllocation } from "./ProjectAllocation";
 import { DataState, InvestorLogo } from "./InvestorUI";
 import Image from "next/image";
 import { projectArtworkUrl } from "@/lib/platform/media";
@@ -65,7 +66,7 @@ function ProjectPage({ id, initialProject, buy }: { id: string; initialProject?:
           <div className={simple.heroCopy}>
             <Link className={simple.back} href={buy ? "/invest/explore" : "/#where"}>← All projects</Link>
             <h1 className={simple.title}>{p.title}</h1>
-            <span className={simple.status}><i className={!comingSoon && available ? simple.live : ""} />{comingSoon ? COMING_SOON_LABEL : available ? `${view?.current?.name ?? "Seed"} · open to whitelisted investors` : limit === null ? "Availability unverified" : "Purchases closed"}</span>
+            <span className={simple.status}><i className={!comingSoon && available ? simple.live : ""} />{comingSoon ? COMING_SOON_LABEL : available ? `${seedLabel(view?.current?.name)} · open to whitelisted investors` : limit === null ? "Availability unverified" : "Purchases closed"}</span>
           </div>
           {buy ? <nav className="es-pp-nav" aria-label="Project sections"><a href="#product">Project brief</a><a href="#why-buy">Why buy</a><a className="es-pp-nav-cta" href="#invest">{comingSoon ? "Coming soon" : "Invest now"}<span aria-hidden="true">→</span></a></nav> : null}
         </section>
@@ -74,17 +75,9 @@ function ProjectPage({ id, initialProject, buy }: { id: string; initialProject?:
           <p className={simple.lead}>{p.description || "Project information is temporarily unavailable."}</p>
         </section>
 
-        {totalBlocks !== null && totalBlocks > 0n ? <section className={`${simple.card} es-pp-shares`} aria-label="Shares">
-          <h2>Shares</h2>
-          <dl className="es-pp-facts">
-            <div><dt>Total project shares</dt><dd>{formatCount(totalBlocks)}</dd></div>
-            <div><dt>Sold</dt><dd>{split === null ? "—" : <>{formatCount(totalBlocks - split)}<small> · {pctOf(totalBlocks - split, totalBlocks)}</small></>}</dd></div>
-            <div><dt>Available now</dt><dd>{split === null ? "—" : <>{formatCount(split)}<small> · {pctOf(split, totalBlocks)}</small></>}</dd></div>
-            {!comingSoon && !(price && available) && (price || reaedPrice) ? <div><dt>Price per block</dt><dd>{price ? `${units(price.toString(), 6)} USDT` : "—"}{reaedPrice ? <small> · or {units(reaedPrice, 18)} reAED</small> : null}</dd></div> : null}
-          </dl>
-          {split !== null ? <div className="es-pp-bar" role="img" aria-label={`${pctOf(totalBlocks - split, totalBlocks)} sold, ${pctOf(split, totalBlocks)} available`}><span style={{ width: pctOf(totalBlocks - split, totalBlocks) }} /></div> : null}
-          {split !== null ? <div className="es-pp-key"><span><i />Sold</span><span><i className="is-open" />Available</span></div> : null}
-        </section> : null}
+        <section className={`${simple.card} es-pp-alloc`} aria-label="Share allocation">
+          <ProjectAllocation total={total} issued={supply?.totalSupply} remaining={supply?.remainingSupply} phased={multichain || !!p.businessOpportunity} view={view} saleLimit={split} comingSoon={comingSoon} publicView={!buy} />
+        </section>
 
         {why && <section id="product" className={`${simple.card} ${simple.pitch}`} aria-label={`${p.title} project brief`}>
           <span className={simple.eyebrow}>Project brief</span>
@@ -102,8 +95,8 @@ function ProjectPage({ id, initialProject, buy }: { id: string; initialProject?:
 
         <section id="invest" className={simple.card} aria-label="Buy blocks">
           <h2>{comingSoon ? COMING_SOON_LABEL : "Buy blocks"}</h2>
-          {!comingSoon && view?.current?.whitelist && <p className={simple.phase}>{view.current.name} · Early access · Sign in to check early-access eligibility.</p>}
-          {comingSoon ? <p className={simple.notice}>{COMING_SOON_NOTICE}</p> : price && available ? <BlockCalculator id={p.id} price={price} reaedPrice={reaedPrice} available={available} minimum={minimumBlocks(p)} buy={buy} /> : <><p className={simple.notice}>{limit === null ? "Checking what is on sale…" : "Purchases are not open right now. Please check back soon."}</p>{buy ? null : <Link className={`iv-button iv-primary ${simple.cta}`} href={signIn} prefetch={false}>Invest now<span aria-hidden="true">→</span></Link>}</>}
+          {!comingSoon && view?.current?.whitelist && <p className={simple.phase}>{seedLabel(view.current.name)} · Early access · Sign in to check early-access eligibility.</p>}
+          {comingSoon ? <p className={simple.notice}>{COMING_SOON_NOTICE}</p> : price && available ? <BlockCalculator id={p.id} price={price} reaedPrice={reaedPrice} available={available} minimum={minimumBlocks(p)} buy={buy} /> : <>{price || reaedPrice ? <div className="es-pp-price"><span>Price per block</span><strong>{price ? `${units(price.toString(), 6)} USDT` : "—"}</strong>{reaedPrice ? <small>or {units(reaedPrice, 18)} reAED</small> : null}</div> : null}<p className={simple.notice}>{limit === null ? "Checking what is on sale…" : "Purchases are not open right now. Please check back soon."}</p>{buy ? null : <Link className={`iv-button iv-primary ${simple.cta}`} href={signIn} prefetch={false}>Invest now<span aria-hidden="true">→</span></Link>}</>}
         </section>
 
         {(networks?.length || documents.length || p.contractAddress) ? <details className={simple.card}>
@@ -121,6 +114,8 @@ function ProjectPage({ id, initialProject, buy }: { id: string; initialProject?:
   </div></div>;
 }
 
+/** The current round is the Private Seed; the platform names its phase "Seed". */
+export function seedLabel(name?: string | null) { return !name || /^seed$/i.test(name) ? "Private Seed" : name; }
 function formatCount(value: bigint) { return value.toLocaleString("en-US"); }
 function pctOf(part: bigint, total: bigint) { return total > 0n ? `${(Number((part * 1000n) / total) / 10).toLocaleString("en-US", { maximumFractionDigits: 1 })}%` : "—"; }
 /** Pictures chosen for the project page where the uploaded artwork does not show what the product is. */

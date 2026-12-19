@@ -51,7 +51,7 @@ export function useSlot(def: (typeof SLOTS)[number]): Slot {
     available: sale ? Number(sale.limit) : 0,
     minimum: minimumBlocks(p),
     roi: indicativeYieldLabel(p),
-    phase: sale?.current?.name || "Seed",
+    phase: !sale?.current?.name || /^seed$/i.test(sale.current.name) ? "Private Seed" : sale.current.name,
     image: PROJECT_PICTURE[def.id] ?? (media ? projectArtworkUrl(def.id, media.cid, "card") : productForProject(def.id)?.image ?? (def.title === "IDOS" ? "/images/reid.jpg" : "/images/infra-global.jpg")),
     headline: why?.pitch?.headline ?? "",
     tagline: why?.tagline ?? "",

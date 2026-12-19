@@ -132,7 +132,7 @@ test('a public Coming soon project page has no buy path; sign-in and project det
   assert.ok(body.includes(COMING_SOON_NOTICE));
   assert.deepEqual([...page.querySelectorAll('a.iv-button.iv-primary')].map(a => a.textContent), ['Invest now']);
   assert.ok(page.querySelector('header a.iv-button.iv-primary').textContent === 'Invest now');
-  assert.match(body, /Soon description/); assert.match(body, /Total project shares/); assert.match(body, /0x7{40}/);
+  assert.match(body, /Soon description/); assert.match(body, /allocation/i); assert.match(body, /0x7{40}/);
 });
 
 test('a public Live project page keeps its invest actions', () => {

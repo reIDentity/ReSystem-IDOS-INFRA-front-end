@@ -47,7 +47,7 @@ export function InvestorPortfolio() {
         <div className="pf-hero-main">
           <small>Portfolio value</small>
           <strong>{usd(value)}</strong>
-          <span>{totalBlocks.toLocaleString("en-US")} {totalBlocks === 1 ? "block" : "blocks"} in {rows.length} {rows.length === 1 ? "project" : "projects"} · at Seed price</span>
+          <span>{totalBlocks.toLocaleString("en-US")} {totalBlocks === 1 ? "block" : "blocks"} in {rows.length} {rows.length === 1 ? "project" : "projects"} · at Private Seed price</span>
           {value > 0 ? <div className="pf-alloc" aria-label="Allocation by project">{rows.map(r => <i key={r.h.projectId} style={{ flexGrow: r.value || 1, background: TONE[r.slot?.tone ?? "blue"] }} title={r.h.title} />)}</div> : null}
           {value > 0 ? <ul className="pf-legend">{rows.map(r => <li key={r.h.projectId}><i style={{ background: TONE[r.slot?.tone ?? "blue"] }} />{r.h.title}<b>{Math.round((r.value / value) * 100)}%</b></li>)}</ul> : null}
         </div>
