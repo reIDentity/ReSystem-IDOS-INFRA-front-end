@@ -167,11 +167,11 @@ function SharesPanel({ holdings, loading, error, onRetry }: { holdings: Holding[
   );
 }
 
-export function MultichainWallet() {
+export function MultichainWallet({ page = "wallet" }: { page?: "wallet" | "holdings" } = {}) {
   const wallet = useWallet();
   const w = wallet.error ? undefined : wallet.data;
   return (
-    <InvestorShell page="wallet" title="Wallet" subtitle="Your reID wallet on BNB Smart Chain, Ethereum and TRON">
+    <InvestorShell page={page} title="Wallet" subtitle="Your reID wallet on BNB Smart Chain, Ethereum and TRON">
       <DataState loading={wallet.isLoading} error={wallet.error} onRetry={() => void wallet.mutate()} />
       {w ? (
         <>
