@@ -3,26 +3,10 @@ import { Container } from "./Container";
 import { Reveal } from "./Reveal";
 
 const steps = [
-  {
-    n: "01",
-    title: "Create your DeFi profile",
-    body: "Sign up once and you're verified for every product in the ecosystem.",
-  },
-  {
-    n: "02",
-    title: "Fund your investor wallet",
-    body: "Add USDT, or the network coin (BNB, ETH or TRX), to your investor wallet. Funds are ready after network confirmation.",
-  },
-  {
-    n: "03",
-    title: "Buy, list or sell shares",
-    body: "Buy shares, or list and sell them to other investors on the marketplace.",
-  },
-  {
-    n: "04",
-    title: "Withdraw",
-    body: "Claim your incomes and withdraw USDT to your wallet, or buy more.",
-  },
+  { n: "01", phase: "Before you buy", title: "Explore and choose", body: "Read what each project does, how it earns and how many shares are left. Pick your blocks (1 block = 1 share)." },
+  { n: "02", phase: "Before you buy", title: "Add to cart and pay", body: "Pay with USDT, BNB, ETH or TRX and approve in reID. Nothing moves until you approve." },
+  { n: "03", phase: "After you buy", title: "Follow your projects", body: "See your portfolio, the status of each project and the updates from the team in My dashboard." },
+  { n: "04", phase: "After you buy", title: "Collect, sell or withdraw", body: "Income starts on 20 February 2027. Claim it, list or sell shares on the marketplace, or withdraw from your wallet." },
 ];
 
 /** Signed-in Exclusive Seed home: what happens before you buy, and what you can do after. */
@@ -59,6 +43,7 @@ export function HowItWorks({ split = false }: { split?: boolean }) {
                 <span className="inline-block rounded-md bg-white px-2.5 py-1 font-display text-[11px] font-bold text-ink transition-colors duration-300 group-hover:bg-brand/15">
                   STEP {s.n}
                 </span>
+                <span className="ml-2 text-[11px] font-semibold uppercase tracking-wide text-white/70">{s.phase}</span>
                 <h3 className="mt-5 font-display text-[19px] font-bold">{s.title}</h3>
                 <p className="mt-2 max-w-[290px] text-[14px] leading-snug text-white/80">{s.body}</p>
               </Reveal>
