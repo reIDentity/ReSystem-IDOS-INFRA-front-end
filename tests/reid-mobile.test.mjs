@@ -40,16 +40,16 @@ function screen({ phone = false, status = 'pending' } = {}) {
   async function scheduledIn(ms) { await waitFor(() => assert.equal([...timers.values()].filter(task => task.due === now + ms).length, 1)); }
   return { view, calls, navigations, timers, advance, scheduledIn };
 }
-test('desktop starts only on click, shows own QR, sends CSRF and honours server slow-down before navigating after approval', async () => {
+test('sign-in starts only on click, offers email only, sends CSRF and honours server slow-down before navigating after approval', async () => {
   const f = screen(); assert.equal(f.calls.length, 0);
   fireEvent.submit(f.view.getByRole('button', { name: 'Continue with reID' }).closest('form'));
   await waitFor(() => assert.ok(f.view.getByRole('dialog')));
   assert.equal(f.calls.length, 2);
   assert.equal(f.calls[1].options.headers['X-CSRF-Token'], 'synthetic-csrf');
   assert.equal(f.calls[1].options.cache, 'no-store'); assert.equal(f.calls[1].options.redirect, 'error');
-  assert.ok(f.view.getByRole('img', { name: /Scan with the reID app scanner/ }));
+  assert.equal(f.view.queryByRole('img', { name: /Scan with the reID app scanner/ }), null);
   assert.ok(f.view.getByText('BCDF-GHJK'));
-  const browser = f.view.getByRole('link', { name: 'Continue in your browser' });
+  const browser = f.view.getByRole('link', { name: 'Continue with email' });
   assert.equal(browser.getAttribute('href'), origin + '/connect/device?user_code=BCDF-GHJK');
   assert.equal(browser.getAttribute('target'), '_blank');
   assert.match(browser.getAttribute('rel'), /noopener/);

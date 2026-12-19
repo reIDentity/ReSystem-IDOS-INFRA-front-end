@@ -30,8 +30,8 @@ function Actions({ next, mobileConnect, linkOrigin, downloads }: Props) {
 
   async function login() {
     if (starting.current) return;
-    const phone = window.matchMedia?.("(pointer: coarse)").matches;
-    if (!DEMO_MODE && (!mobileConnect || phone)) { setConnecting(true); startForm.current?.submit(); return; }
+    // Email sign-in for now on every device: the popup's "Continue with email" opens the reID web page.
+    if (!DEMO_MODE && !mobileConnect) { setConnecting(true); startForm.current?.submit(); return; }
     starting.current = true; setConnecting(true); setError("");
     try {
       const session = await deviceRequest<{ csrfToken: string }>("GET", "auth/session");

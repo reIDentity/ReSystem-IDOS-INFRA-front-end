@@ -22,7 +22,6 @@ import { publicIpfsUrl } from "@/lib/platform/media";
 import { useActionFeedback } from "../ActionFeedback";
 import { usePlatform, useResource } from "./PlatformProvider";
 import { Asset as AssetIcon, DataState, InvestorShell, Modal, Panel, Tag } from "./InvestorUI";
-import { ReidApprovalQr } from "./platform/ReidMobile";
 import { ProjectOverview, SupplyTiles, type ProjectNetwork } from "./ProjectOverview";
 import { isOpen, phasedView } from "@/lib/platform/multichain-view";
 import { ShareAllocation } from "./ShareAllocation";
@@ -384,9 +383,8 @@ export function MultichainReview({ command, network, onClose }: { command: Comma
         </div>
       ) : status === "AWAITING_APPROVAL" && url ? (
         <div className="iv-flow-approve">
-          <p><strong>Approve in your reID app or your browser.</strong> We sent the request to your reID app. Scan this code with the app, or continue in your browser and sign in with your email.</p>
-          <ReidApprovalQr url={url} />
-          <a className="iv-button iv-primary" href={url} target="_blank" rel="noopener noreferrer" onClick={DEMO_MODE && id ? (e) => { e.preventDefault(); void demoApprove(id); } : undefined}>Continue in your browser</a>
+          <p><strong>Approve with your email.</strong> Open the approval page, confirm with the code we send to your email, then review and approve the transaction. This window updates by itself.</p>
+          <a className="iv-button iv-primary" href={url} target="_blank" rel="noopener noreferrer" onClick={DEMO_MODE && id ? (e) => { e.preventDefault(); void demoApprove(id); } : undefined}>Approve with email</a>
         </div>
       ) : status === "BROADCAST" ? (
         <div className="iv-flow-processing" role="status" aria-live="polite">
