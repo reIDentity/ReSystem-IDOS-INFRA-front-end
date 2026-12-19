@@ -2,7 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import useSWR from "swr";
+import useSWR, { mutate as revalidate } from "swr";
 import type { ProjectSupplyResponse } from "@/lib/platform/api.generated";
 import type { Project } from "@/lib/platform/types";
 import { projectArtworkUrl } from "@/lib/platform/media";
@@ -26,8 +26,8 @@ export type Slot = { category: string | null; description: string; reasons: stri
 
 const usd = (n: number) => `${n.toLocaleString("en-US", { maximumFractionDigits: 2 })} USDT`;
 const pct = (part: number, total: number | null) => (total ? `${((part / total) * 100).toLocaleString("en-US", { maximumFractionDigits: 3 })}%` : "—");
-function readCart(): Cart { try { const c = JSON.parse(window.localStorage.getItem(CART_KEY) || "{}"); return c && typeof c === "object" ? c : {}; } catch { return {}; } }
-function writeCart(c: Cart) { try { window.localStorage.setItem(CART_KEY, JSON.stringify(c)); } catch { /* storage may be unavailable */ } }
+export function readCart(): Cart { try { const c = JSON.parse(window.localStorage.getItem(CART_KEY) || "{}"); return c && typeof c === "object" ? c : {}; } catch { return {}; } }
+export function writeCart(c: Cart) { try { window.localStorage.setItem(CART_KEY, JSON.stringify(c)); } catch { /* storage may be unavailable */ } void revalidate("es_cart_count"); }
 const checkoutHref = (id: string, qty: number) => `/invest/products/${id}?qty=${qty}#invest`;
 
 export function useSlot(def: (typeof SLOTS)[number]): Slot {

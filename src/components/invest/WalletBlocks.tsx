@@ -1,11 +1,11 @@
 "use client";
 import { ArrowUpRight } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import useSWR from "swr";
 import type { MultichainWalletResponse } from "@/lib/platform/api.generated";
 import { units } from "@/lib/platform/money";
 import { CopyButton, Modal, Tag } from "./InvestorUI";
+import { usePlatform } from "./PlatformProvider";
 
 type Wallet = MultichainWalletResponse;
 type Network = Wallet["networks"][number];
@@ -105,59 +105,88 @@ function ImportToken({ network, onAdd, onClose }: { network: Network; onAdd: (t:
   </Modal>;
 }
 
-function NetworkBlock({ network, prices, currency, onTotal }: { network: Network; prices?: Prices; currency: Currency; onTotal: (key: string, usd: number) => void }) {
+function WalletQr({ value }: { value: string }) {
+  const [qr, setQr] = useState<{ value: string; data: string } | null>(null);
+  useEffect(() => {
+    let current = true;
+    void import("qrcode").then(({ toDataURL }) => toDataURL(value, { width: 220, margin: 1, errorCorrectionLevel: "M" })).then(data => { if (current) setQr({ value, data }); }).catch(() => { if (current) setQr(null); });
+    return () => { current = false; };
+  }, [value]);
+  // eslint-disable-next-line @next/next/no-img-element
+  return qr?.value === value ? <img className="iv-wb-qr" src={qr.data} alt="QR code of your address" width={160} height={160} /> : <span className="iv-wb-qr is-empty" aria-hidden="true" />;
+}
+
+type Action = "deposit" | "withdraw" | null;
+/** One network, opened from its button: tokens, address with QR, then deposit or withdraw step by step (token first). */
+function NetworkBlock({ network, prices, open, onTotal }: { network: Network; prices?: Prices; open: boolean; onTotal: (key: string, usd: number) => void }) {
   const look = LOOK[network.network] ?? { label: network.name, tone: "bnb", mark: network.native.symbol };
   const imported = useImported(network);
+  const { approvalOrigin } = usePlatform();
   const [importing, setImporting] = useState(false);
+  const [action, setAction] = useState<Action>(null);
+  const [token, setToken] = useState<string | null>(null);
   const rows = rowsFor(network, imported.tokens, prices);
   const total = sum(rows);
   useEffect(() => { onTotal(network.network, total); }, [network.network, total, onTotal]);
-  return <article className={`iv-wb-block iv-wb-${look.tone}`}>
+  if (!open) return null;
+  const chosen = rows.find(r => r.key === token);
+  const pick = (next: Action) => { setAction(action === next ? null : next); setToken(null); };
+  return <article className={`iv-wb-block iv-wb-open iv-wb-${look.tone}`} aria-label={`${look.label} wallet`}>
     <header className="iv-wb-head">
       <span className="iv-wb-chain"><TokenLogo symbol={look.mark} /></span>
       <div><h3>{look.label}</h3><small>{network.status === "ok" ? "Live" : "Could not read right now"}</small></div>
-      {network.status === "ok" ? <Tag tone="green">Live</Tag> : <Tag tone="amber">Unavailable</Tag>}
+      <div className="iv-wb-total"><small>Balance</small><strong>{prices ? money(total, "USD", prices) : "—"}</strong></div>
     </header>
-    <div className="iv-wb-total"><small>Balance</small><strong>{prices ? money(total, currency, prices) : "—"}</strong></div>
+    <div className="iv-wb-actions">
+      <button type="button" className={`iv-button ${action === "deposit" ? "iv-primary" : ""}`} aria-pressed={action === "deposit"} onClick={() => pick("deposit")}>Deposit</button>
+      <button type="button" className={`iv-button ${action === "withdraw" ? "iv-primary" : ""}`} aria-pressed={action === "withdraw"} onClick={() => pick("withdraw")}>Withdraw</button>
+    </div>
+    {action ? <div className="iv-wb-flow">
+      <p className="iv-wb-step">1. Which token do you want to {action}?</p>
+      <div className="iv-wb-chips" role="radiogroup" aria-label="Token">{rows.map(r => <button type="button" role="radio" aria-checked={token === r.key} key={r.key} onClick={() => setToken(r.key)}><TokenLogo symbol={r.symbol} />{r.symbol}</button>)}</div>
+      {chosen && action === "deposit" ? <div className="iv-wb-deposit">
+        <p className="iv-wb-step">2. Send {chosen.symbol} on {look.label} to this address</p>
+        <div className="iv-wb-addr"><WalletQr value={network.address} /><div><code className="mono">{network.address}</code><div className="iv-action-row"><CopyButton value={network.address} /><Tag tone="amber">{look.label} only</Tag></div><small className="iv-add-warning">Send only {chosen.symbol} on {look.label}. Tokens sent on another network can be lost.</small></div></div>
+      </div> : null}
+      {chosen && action === "withdraw" ? <div className="iv-wb-deposit">
+        <p className="iv-wb-step">2. Send {chosen.symbol} from your reID wallet</p>
+        <p className="iv-muted">You have {chosen.amount} {chosen.symbol} on {look.label}. Your funds stay in your own wallet, so withdrawals are signed in reID: choose {look.label}, then {chosen.symbol}, enter the address and approve.</p>
+        <a className="iv-button iv-primary" href={approvalOrigin} target="_blank" rel="noopener noreferrer">Withdraw in reID <ArrowUpRight className="ext-arrow" size={14} strokeWidth={2.4} aria-hidden="true" /></a>
+      </div> : null}
+    </div> : null}
     <ul className="iv-wb-tokens">
       {rows.map(r => <li key={r.key} className="iv-wb-row">
         <TokenLogo symbol={r.symbol} />
         <div><strong>{r.symbol}</strong><small>{r.name}</small></div>
-        <div className="iv-wb-amt"><b>{r.amount}</b><small>{r.usd === null ? (prices ? "No price" : "—") : money(r.usd, currency, prices)}</small></div>
+        <div className="iv-wb-amt"><b>{r.amount}</b><small>{r.usd === null ? (prices ? "No price" : "—") : money(r.usd, "USD", prices)}</small></div>
         {r.contract ? <button className="iv-wb-remove" aria-label={`Remove ${r.symbol}`} onClick={() => imported.remove(r.contract!)}>×</button> : null}
       </li>)}
     </ul>
     <button className="iv-wb-import-btn" onClick={() => setImporting(true)}>+ Import token</button>
-    <p className="iv-mcw-address mono">{network.address}</p>
-    <div className="iv-action-row">
-      <CopyButton value={network.address} />
-      <a className="iv-button iv-small" href={network.explorerUrl} target="_blank" rel="noopener noreferrer">Explorer <ArrowUpRight className="ext-arrow" size={14} strokeWidth={2.4} aria-hidden="true" /></a>
-      <Link className="iv-button iv-small iv-primary" href={`/invest/deposit?network=${network.network}`}>Deposit</Link>
-    </div>
+    <div className="iv-wb-foot"><p className="iv-mcw-address mono">{network.address}</p><div className="iv-action-row"><CopyButton value={network.address} /><a className="iv-button iv-small" href={network.explorerUrl} target="_blank" rel="noopener noreferrer">Explorer <ArrowUpRight className="ext-arrow" size={14} strokeWidth={2.4} aria-hidden="true" /></a></div></div>
     {importing ? <ImportToken network={network} onAdd={imported.add} onClose={() => setImporting(false)} /> : null}
   </article>;
 }
 
+const SHORT: Record<string, string> = { "bsc-testnet": "BNB Chain", sepolia: "Ethereum", "tron-nile": "TRON" };
 export function WalletBlocks({ wallet }: { wallet: Wallet }) {
   const prices = useSWR<Prices>("/api/public/prices", jsonFetch, { refreshInterval: 60000, shouldRetryOnError: false });
-  const [currency, setCurrency] = useState<Currency>("USD");
   const [totals, setTotals] = useState<Record<string, number>>({});
+  const [openNet, setOpenNet] = useState<string | null>(null);
   const onTotal = useState(() => (key: string, usd: number) => setTotals(t => (t[key] === usd ? t : { ...t, [key]: usd })))[0];
   const p = prices.data;
   const overall = wallet.networks.reduce((s, n) => s + (totals[n.network] ?? 0), 0);
   return <>
-    <section className="iv-wb-summary">
-      <div className="iv-wb-summary-main">
-        <div className="iv-wb-summary-label"><span>Total balance</span><div className="iv-wb-switch" role="group" aria-label="Show balance in">{(["USD", "USDT"] as const).map(c => <button key={c} aria-pressed={currency === c} onClick={() => setCurrency(c)}>{c}</button>)}</div></div>
-        <strong>{p ? money(overall, currency, p) : prices.error ? "Prices unavailable" : "…"}</strong>
-        <small>{p ? `${currency === "USD" ? `≈ ${money(overall, "USDT", p)}` : `≈ ${money(overall, "USD", p)}`} · Updated ${new Date(p.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "Fetching live prices"}{wallet.complete ? "" : " · Some networks could not be read"}</small>
-        <div className="iv-action-row"><Link className="iv-button iv-primary" href="/invest/deposit">Deposit</Link><Link className="iv-button" href="/invest/withdraw">Withdraw</Link></div>
-      </div>
-      <div className="iv-wb-split">
-        <div className="iv-wb-bar" aria-hidden="true">{wallet.networks.map(n => <i key={n.network} className={`iv-wb-${LOOK[n.network]?.tone}`} style={{ flexGrow: overall > 0 ? (totals[n.network] ?? 0) : 1 }} />)}</div>
-        <ul>{wallet.networks.map(n => <li key={n.network} className={`iv-wb-${LOOK[n.network]?.tone}`}><span><i />{LOOK[n.network]?.label ?? n.name}</span><b>{p ? money(totals[n.network] ?? 0, currency, p) : "—"}</b><small>{overall > 0 ? `${Math.round(((totals[n.network] ?? 0) / overall) * 100)}%` : "0%"}</small></li>)}</ul>
+    <section className="iv-wb-summary iv-wb-center">
+      <span className="iv-wb-summary-label">Overall balance</span>
+      <strong>{p ? money(overall, "USD", p) : prices.error ? "Prices unavailable" : "…"}</strong>
+      <small>{p ? `Across BNB Chain, Ethereum and TRON · Updated ${new Date(p.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "Fetching live prices"}{wallet.complete ? "" : " · Some networks could not be read"}</small>
+      <div className="iv-wb-nets" role="group" aria-label="Open a network">
+        {wallet.networks.map(n => { const look = LOOK[n.network]; return <button type="button" key={n.network} className={`iv-wb-net iv-wb-${look?.tone}`} aria-expanded={openNet === n.network} onClick={() => setOpenNet(openNet === n.network ? null : n.network)}>
+          <TokenLogo symbol={look?.mark ?? n.native.symbol} /><span><b>{SHORT[n.network] ?? n.name}</b><small>{p ? money(totals[n.network] ?? 0, "USD", p) : "—"}</small></span><i aria-hidden="true">{openNet === n.network ? "▴" : "▾"}</i>
+        </button>; })}
       </div>
     </section>
-    <div className="iv-wb-grid">{wallet.networks.map(n => <NetworkBlock key={n.chainId} network={n} prices={p} currency={currency} onTotal={onTotal} />)}</div>
+    {wallet.networks.map(n => <NetworkBlock key={n.chainId} network={n} prices={p} open={openNet === n.network} onTotal={onTotal} />)}
   </>;
 }

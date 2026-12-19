@@ -248,22 +248,31 @@ const multichainPortfolio = { wallet, tronWallet: 'TSyntheticTron', items: [{ pr
   { chainId: 3448148188, network: 'tron-nile', contract: 'Tc', shares: '1', claimableAtomic: '0', claimedAtomic: '250000', usdtDecimals: 6 },
 ] }] };
 
-test('multichain wallet shows a total balance with a USD/USDT switch, a wallet block per network with its tokens, and INFRA as coming soon', () => {
+test('multichain wallet shows one overall USD balance, three network buttons that open one network at a time, deposit by token, and INFRA as coming soon', () => {
   const { mod } = multichainFixture({ 'multichain/wallet': multichainWallet, 'multichain/portfolio': multichainPortfolio });
   const view = render(React.createElement(mod.MultichainWallet));
-  assert.ok(view.getByText(/Total balance/));
-  assert.ok(view.getByRole('button', { name: 'USD' }));
-  assert.ok(view.getByRole('button', { name: 'USDT' }));
+  assert.ok(view.getByText(/Overall balance/));
+  assert.equal(view.queryByRole('button', { name: 'USDT' }), null);
   assert.ok(view.getByText(/Some networks could not be read/));
-  assert.ok(view.getAllByText('2').length);
-  assert.ok(view.getAllByText('3.5').length);
-  assert.equal(view.getAllByRole('button', { name: '+ Import token' }).length, 3);
-  assert.ok(view.getByText('TSyntheticTron'));
-  assert.equal(view.getAllByText('Unavailable').length, 1);
-  assert.ok(view.getByText(/Could not read right now/));
+  const nets = view.container.querySelectorAll('.iv-wb-net');
+  assert.equal(nets.length, 3);
+  assert.equal(view.queryAllByRole('button', { name: '+ Import token' }).length, 0);
+  const tron = [...nets].find(b => /TRON/.test(b.textContent));
+  fireEvent.click(tron);
+  assert.equal(view.getAllByRole('button', { name: '+ Import token' }).length, 1);
+  assert.ok(view.getAllByText('TSyntheticTron').length);
+  fireEvent.click(view.getByRole('button', { name: 'Deposit' }));
+  fireEvent.click(view.getByRole('radio', { name: /USDT/ }));
+  assert.ok(view.getByText(/Send USDT on TRON Nile to this address/));
+  assert.ok(view.getByText(/Send only USDT on TRON Nile/));
+  fireEvent.click(view.getByRole('button', { name: 'Withdraw' }));
+  assert.ok(view.getByText(/Which token do you want to withdraw/));
+  const bnb = [...nets].find(b => /BNB/.test(b.textContent));
+  fireEvent.click(bnb);
+  assert.equal(view.getAllByRole('button', { name: '+ Import token' }).length, 1);
+  assert.equal(view.queryByText('TSyntheticTron'), null);
   assert.ok(view.getByText(/INFRA wallet balances will appear here/));
   assert.equal(view.container.querySelectorAll('.iv-share-card').length, 2);
-  assert.ok(view.getAllByRole('link', { name: 'Deposit' }).some(link => link.getAttribute('href') === '/invest/deposit?network=tron-nile'));
 });
 
 test('multichain earnings total claimable and claimed USDT and claim only networks with earnings', () => {
@@ -294,7 +303,7 @@ test('add money asks what and which network, then shows that network address wit
   assert.equal(view.getByRole('radio', { name: /^Fee coin/ }).checked, true);
 });
 
-test('Explore filters by the admin category and tags owned projects from the multichain portfolio', () => {
+test('Projects lists every project as a big card and tags owned projects from the multichain portfolio', () => {
   const project = (id, title, category) => ({ id, title, category, deploymentMode: 'MULTICHAIN', maxFractions: '10000', description: `${title} project`, media: [] });
   const { InvestorExplore } = clientRenderer({
     'next/image': props => React.createElement('img', props),
@@ -313,11 +322,9 @@ test('Explore filters by the admin category and tags owned projects from the mul
   assert.ok(view.getByText(/You own 12/));
   assert.ok(view.getByText(/Public sale open/));
   assert.ok(view.getByText(/Sales not started/));
-  fireEvent.click(view.getByRole('tab', { name: 'Identity' }));
-  assert.equal(view.queryByText('INFRA Global'), null);
   assert.ok(view.getByText('reID'));
-  fireEvent.click(view.getByRole('tab', { name: 'Services' }));
-  assert.ok(view.getByText('Nothing in this category yet'));
+  assert.ok(view.getAllByText('View project and buy blocks →').length >= 2);
+  assert.equal(view.queryByRole('tab', { name: 'Identity' }), null);
 });
 
 test('buying with USDT adds the one-time allowance step by itself and goes straight to reID approval', async () => {

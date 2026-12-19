@@ -2,7 +2,6 @@
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import { DashboardLanding } from "./DashboardLanding";
-import { InvestSimulator } from "./InvestSimulator";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -593,10 +592,8 @@ export function MultichainActivity() {
 export function MultichainHome() {
   const { user } = usePlatform();
   return (
-    <InvestorShell page="home" title={`Welcome back, ${user.name.split(/\s+/)[0]}`} subtitle="Explore Exclusive Seed">
+    <InvestorShell page="home" title={`Welcome back, ${user.name.split(/\s+/)[0]}`} subtitle="Exclusive Seed">
       <DashboardLanding />
-      <InvestSimulator />
-      <ComingSoonRow what="INFRA projects and balances will appear here when INFRA launches." />
     </InvestorShell>
   );
 }

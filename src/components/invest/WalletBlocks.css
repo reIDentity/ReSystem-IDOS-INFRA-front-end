@@ -113,3 +113,40 @@
 @media (max-width:1023px) { .iv-div-hero { grid-template-columns:1fr; } .iv-hold-grid { grid-template-columns:1fr; } }
 @media (max-width:640px) { .iv-div-hero-grid { grid-template-columns:1fr 1fr; } .iv-div-count { grid-column:1 / -1; } .iv-hold-stats { grid-template-columns:1fr 1fr; } }
 @media (prefers-reduced-motion: reduce) { .iv-hold-blocks i { animation:none; } }
+
+/* Wallet v3: centred overall balance, three network buttons, one network open at a time */
+.iv-wb-summary.iv-wb-center { display:flex; flex-direction:column; align-items:center; text-align:center; gap:6px; padding:28px 20px 22px; grid-template-columns:none; }
+.iv-wb-center .iv-wb-summary-label { color:#64748b; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; }
+.iv-wb-center > strong { color:#0f172a; font-size:clamp(34px,6vw,48px); font-weight:800; letter-spacing:-.02em; line-height:1.1; }
+.iv-wb-center > small { color:#64748b; font-size:13px; }
+.iv-wb-nets { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; width:100%; max-width:720px; margin-top:16px; }
+.iv-wb-net { display:flex; align-items:center; gap:10px; min-width:0; padding:10px 12px; border-radius:14px; border:1px solid #e2e8f0; background:#f8fafc; text-align:left; transition:border-color .15s, background .15s; }
+.iv-wb-net:hover { border-color:#c7d2fe; }
+.iv-wb-net[aria-expanded="true"] { border-color:var(--iv-accent); background:#eef4ff; }
+.iv-wb-net .iv-wb-logo, .iv-wb-net .iv-wb-mark { width:30px; height:30px; flex:0 0 30px; }
+.iv-wb-net span { display:grid; min-width:0; flex:1; }
+.iv-wb-net b { color:#0f172a; font-size:14px; }
+.iv-wb-net small { color:#475569; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.iv-wb-net i { color:#64748b; font-style:normal; font-size:12px; }
+.iv-wb-open { margin-top:14px; }
+.iv-wb-open .iv-wb-head { align-items:center; }
+.iv-wb-open .iv-wb-head .iv-wb-total { margin:0 0 0 auto; text-align:right; }
+.iv-wb-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0 4px; }
+.iv-wb-flow { margin:10px 0; padding:14px; border-radius:14px; background:#f5f7fb; }
+.iv-wb-step { margin:0 0 10px; color:#0f172a; font-size:14px; font-weight:700; }
+.iv-wb-chips { display:flex; flex-wrap:wrap; gap:8px; }
+.iv-wb-chips button { display:inline-flex; align-items:center; gap:6px; padding:6px 12px 6px 6px; border-radius:999px; border:1px solid #dbe2ec; background:#fff; font-size:13px; font-weight:700; color:#0f172a; }
+.iv-wb-chips button .iv-wb-logo, .iv-wb-chips button .iv-wb-mark { width:22px; height:22px; font-size:8px; }
+.iv-wb-chips button[aria-checked="true"] { border-color:var(--iv-accent); background:#eef4ff; }
+.iv-wb-deposit { margin-top:14px; }
+.iv-wb-addr { display:flex; gap:14px; align-items:flex-start; }
+.iv-wb-addr code { display:block; padding:10px; border-radius:10px; background:#fff; border:1px solid #e2e8f0; font-size:13px; word-break:break-all; }
+.iv-wb-addr .iv-action-row { margin-top:8px; }
+.iv-wb-addr .iv-add-warning { display:block; margin-top:8px; }
+.iv-wb-qr { flex:0 0 160px; width:160px; height:160px; border-radius:12px; background:#fff; border:1px solid #e2e8f0; }
+.iv-wb-foot { margin-top:12px; padding-top:12px; border-top:1px solid #eef1f6; }
+@media (max-width: 640px) {
+  .iv-wb-nets { grid-template-columns:1fr; }
+  .iv-wb-addr { flex-direction:column; align-items:center; }
+  .iv-wb-addr > div { width:100%; }
+}

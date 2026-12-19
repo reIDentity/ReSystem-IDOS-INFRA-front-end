@@ -14,6 +14,8 @@ import type {
 } from "@/lib/platform/api.generated";
 import type { Project, ProjectState, RewardView } from "@/lib/platform/types";
 import Link from "next/link";
+import { mutate as revalidate } from "swr";
+import { CART_COUNT_KEY, CART_STORE } from "./InvestorUI";
 import { api, PlatformError } from "@/lib/platform/client";
 import { percentage, safeApproval, units, validWhole } from "@/lib/platform/money";
 import { publicIpfsUrl } from "@/lib/platform/media";
@@ -61,6 +63,11 @@ const validAtomic = (v: string | null | undefined): v is string => typeof v === 
 const count = (v: string | null | undefined) => (validAtomic(v) ? units(v, 0) : "—");
 const NO_REVENUE = { data: undefined as RewardView | undefined, isLoading: false, error: undefined, mutate: () => undefined };
 const noSubscribe = () => () => undefined;
+/** Puts the chosen blocks in the shared cart (same store as the home page cards); payment happens in the cart. */
+function addToCart(id: string, quantity: number) {
+  try { const cart = JSON.parse(window.localStorage.getItem(CART_STORE) || "{}"); window.localStorage.setItem(CART_STORE, JSON.stringify({ ...(cart && typeof cart === "object" ? cart : {}), [id]: quantity })); } catch { /* storage may be unavailable */ }
+  void revalidate(CART_STORE); void revalidate(CART_COUNT_KEY);
+}
 const storedReferral = () => readReferralCookie(document.cookie);
 function usdtSix(atomic: string | null, places: number) {
   if (!validAtomic(atomic)) return 0n;
@@ -110,6 +117,7 @@ export function MultichainProduct({ id }: { id: string }) {
   const deployment = deployments.find((d) => d.chainId === chain?.chainId);
   const asset: Asset = pay?.asset ?? "USDT";
   const [command, setCommand] = useState<Command | null>(null);
+  const [added, setAdded] = useState(0);
   const p = project.error ? undefined : project.data;
   const s = supply.error ? undefined : supply.data;
   const current = s?.phases.find((ph) => ph.status === "ACTIVE");
@@ -153,18 +161,15 @@ export function MultichainProduct({ id }: { id: string }) {
     <InvestorShell page="product" title={p?.title || "Project details"} subtitle="One project, available on several networks. Shares bought on any network come from the same supply.">
       <DataState loading={project.isLoading || supply.isLoading} error={project.error || supply.error} onRetry={() => { void project.mutate(); void supply.mutate(); }} />
       <div className={`iv-product-detail iv-pd-page ${styles.content}`}>
-        <DashboardProjectStory id={id} buy={{ qty: valid ? Number(quantity) : 0, onQty: (n) => setQuantity(String(n)), allocation: <ShareAllocation total={s?.maxFractions} issued={s?.sold} remaining={s?.available} phased view={view} saleLimit={saleLimit} walletLimit={null} asset="USDT" saleOpen={anyOpen} paused={false} noGas={false} phasedLoading={supply.isLoading} selected={allowed ? quantity : undefined} comingSoon={comingSoon} />, panel: (
-              <div className="iv-order-summary iv-dashboard-buy">
+        <DashboardProjectStory id={id} buy={{ qty: valid ? Number(quantity) : 0, onQty: (n) => setQuantity(String(n)), panel: (
+              <div className="es-buy-wrap">
+              <div className="es-cart-actions">{comingSoon ? null : <div className="es-cart-buttons">
+                <button type="button" className="iv-button iv-full" disabled={!minimumOk || saleLimit === 0n} onClick={() => { addToCart(id, Number(quantity)); setAdded(Number(quantity)); }}>{added === Number(quantity) ? `✓ In cart · ${quantity}` : "Add to cart"}</button>
+                {added ? <Link className="iv-button iv-full" href="/invest/cart">Go to cart →</Link> : null}
+              </div>}</div>
+              <div className="iv-order-summary iv-dashboard-buy es-pay-card">
+                {comingSoon ? null : <p className="es-pay-title">Or pay for this project now</p>}
                 {comingSoon ? null : <>
-                <div className="iv-block-controls">
-                  <div>
-                    <button type="button" aria-label="Decrease share quantity" disabled={!valid || BigInt(quantity) <= lowest} onClick={() => adjust(-1n)}>−</button>
-                    <input id="buy-quantity" type="text" inputMode="numeric" aria-label="Share quantity" value={quantity} onChange={(event) => setQuantity(event.target.value.replace(/\D/g, ""))} />
-                    <button type="button" aria-label="Increase share quantity" disabled={!valid || saleLimit === null || BigInt(quantity) >= saleLimit} onClick={() => adjust(1n)}>+</button>
-                  </div>
-                  <span>SHARES</span>
-                  {["1", "10", "50"].map((value) => <button type="button" aria-pressed={quantity === value} disabled={saleLimit === null || BigInt(value) > saleLimit || !meetsMinimum(BigInt(value), minBlocks, phaseRemaining)} key={value} onClick={() => setQuantity(value)}>{value}</button>)}
-                </div>
                 {!valid ? <p className="iv-form-error" role="alert">Enter a whole share quantity greater than zero.</p> : !minimumOk ? <p className="iv-form-error" role="alert">{phaseRemaining !== null && phaseRemaining < BigInt(minBlocks) ? `Only ${units(String(phaseRemaining), 0)} shares remain in this phase, so this purchase must be exactly ${units(String(phaseRemaining), 0)}.` : `The minimum purchase for this project is ${minBlocks} ${minBlocks === 1 ? "share" : "shares"}.`}</p> : saleLimit !== null && saleLimit > 0n && !allowed ? <p className="iv-form-error">Choose up to {units(String(saleLimit), 0)} shares.</p> : null}
                 </>}
                 {comingSoon ? null : <>
@@ -219,6 +224,7 @@ export function MultichainProduct({ id }: { id: string }) {
                 <p className="iv-muted">{notice === "coming_soon" ? COMING_SOON_NOTICE : saleLimit === 0n ? (current && !anyOpen ? "Sales haven't opened yet." : "There are no shares on sale now.") : notice === "kyc" ? KYC_NOTICE : notice === "hni" ? <>{HNI_NOTICE} <Link className="iv-text-link" href="/invest/support">Contact support</Link> to join the waitlist.</> : "You'll approve the payment in your reID app. The first USDT payment on a network asks you to approve twice."}</p>
                 <small>Returns depend on future revenue. Review the exact transaction before signing.</small>
                 </div>
+              </div>
               </div>
         ) }} />
 

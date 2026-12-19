@@ -931,3 +931,17 @@ textarea.iv-input { resize:vertical; }
 .demo-steps li.is-done { color:#067647; border-top-color:#12b76a; } .demo-steps li.is-done::before { content:"✓"; background:#12b76a; color:#fff; }
 .demo-deposit { margin-top:10px; }
 @media (prefers-reduced-motion: reduce) { .demo-scan, .demo-wait i, .demo-check { animation:none; } }
+
+/* Two flows: Exclusive Seed site header vs My dashboard header */
+.iv-dash-link { margin-left:18px; margin-right:6px; white-space:nowrap; }
+.iv-cart-link { position:relative; display:grid; place-items:center; width:40px; height:40px; border-radius:50%; background:#f3f4f7; color:#0f172a; }
+.iv-cart-link:hover { background:#e8edf5; }
+.iv-cart-link b { position:absolute; top:-3px; right:-3px; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:var(--iv-accent); color:#fff; font-size:11px; line-height:18px; text-align:center; }
+@media (max-width: 760px) {
+  .iv-dash-link { margin-left:0; margin-right:0; min-height:36px; padding:0 12px; font-size:12px; }
+}
+.es-intro { margin:36px 0 8px; padding:28px; border-radius:20px; background:#fff; border:1px solid #e6e9f0; }
+.es-intro-kicker { color:var(--iv-accent); font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+.es-intro h2 { margin-top:8px; max-width:860px; color:#0f172a; font-size:clamp(22px,3vw,30px); font-weight:700; line-height:1.2; letter-spacing:-.01em; }
+.es-intro p:not(.es-intro-kicker) { margin-top:12px; max-width:900px; color:#475569; font-size:16px; line-height:1.6; }
+@media (max-width: 640px) { .es-intro { padding:20px; margin-top:24px; } .es-intro p:not(.es-intro-kicker) { font-size:15px; } }

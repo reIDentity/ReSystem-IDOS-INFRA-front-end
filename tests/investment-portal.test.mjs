@@ -229,24 +229,17 @@ function checkout({ project = {}, phase = {}, kycStatus = 'approved', api, porta
 const buyButton = view => view.getByRole('button', { name: /^Buy / });
 
 test('checkout starts at the project minimum and disables smaller presets and decrements', () => {
+  // The quantity is picked in the block calculator above (mocked here); checkout starts at the minimum.
   const { view } = checkout();
-  assert.equal(view.getByLabelText('Share quantity').value, '4');
-  assert.equal(view.getByRole('button', { name: '1' }).disabled, true);
-  assert.equal(view.getByRole('button', { name: '10' }).disabled, false);
-  assert.equal(view.getByLabelText('Decrease share quantity').disabled, true);
   assert.match(buyButton(view).textContent, /Buy 4 shares · 100 USDT/);
-  fireEvent.change(view.getByLabelText('Share quantity'), { target: { value: '3' } });
-  assert.ok(view.getByText('The minimum purchase for this project is 4 shares.'));
-  assert.equal(buyButton(view).disabled, true);
+  assert.equal(view.getByRole('button', { name: 'Add to cart' }).disabled, false);
   assert.equal(view.queryByText(/Referral code/), null);
   assert.ok(view.getByRole('button', { name: 'Add a referral code' }));
 });
 
 test('when fewer blocks than the minimum remain, checkout offers exactly the rest', () => {
   const { view } = checkout({ phase: { available: '2' } });
-  assert.equal(view.getByLabelText('Share quantity').value, '2');
-  assert.equal(view.getByRole('button', { name: '1' }).disabled, true);
-  assert.equal(view.getByRole('button', { name: '10' }).disabled, true);
+  assert.match(buyButton(view).textContent, /Buy 2 shares/);
   assert.equal(buyButton(view).disabled, false);
 });
 
@@ -370,10 +363,11 @@ function shell(portal) {
   return render(React.createElement(InvestorShell, { title: 'Home', subtitle: 'x', page: 'home' }, null));
 }
 
-test('Referrals is an account-menu item; the six navigation tabs are unchanged', () => {
+test('Referrals is an account-menu item; the site and dashboard navigation tabs are unchanged', () => {
   const view = shell(true);
-  const nav = view.getByRole('navigation', { name: 'Investor navigation' });
-  assert.deepEqual([...nav.querySelectorAll('a')].map(a => a.textContent), ['Home', 'Wallet', 'My dividends', 'Support']);
+  const nav = view.getByRole('navigation', { name: 'Exclusive Seed navigation' });
+  assert.deepEqual([...nav.querySelectorAll('a')].map(a => a.textContent), ['Home', 'Projects']);
+  assert.equal(view.getByRole('link', { name: 'My dashboard' }).getAttribute('href'), '/invest/portfolio');
   assert.equal(view.queryByRole('link', { name: 'Referrals' }), null);
   fireEvent.click(view.getByRole('button', { name: /Synthetic QA/ }));
   assert.equal(view.getByRole('link', { name: 'Referrals' }).getAttribute('href'), '/invest/referrals');
@@ -455,9 +449,7 @@ test('PlatformProvider exposes the flag to client components and defaults it to 
 test('with the flag off and today\'s backend, checkout is unchanged: no referral line, code or KYC notice', async () => {
   document.cookie = 'resystem_ref=abc123; Path=/';
   const { view, calls } = checkout({ portal: false, legacy: true, kycStatus: 'not_requested', session: { user: { kycStatus: 'not_requested' } } });
-  assert.equal(view.getByLabelText('Share quantity').value, '1');
-  for (const value of ['1', '10', '50']) assert.equal(view.getByRole('button', { name: value }).disabled, false, value);
-  assert.equal(view.getByLabelText('Decrease share quantity').disabled, true);
+  assert.match(buyButton(view).textContent, /Buy 1 share/);
   assert.equal(view.queryByText(/Referral code/), null);
   assert.equal(view.queryByText(/ABC123/), null);
   assert.equal(view.queryByRole('button', { name: 'Change' }), null);
@@ -481,7 +473,7 @@ test('with the flag off, portal notices and the minimum appear only when the bac
   assert.equal(soon.view.queryByRole('button', { name: /^Buy / }), null);
   cleanup();
   const minimum = checkout({ portal: false });
-  assert.equal(minimum.view.getByLabelText('Share quantity').value, '4');
+  assert.match(buyButton(minimum.view).textContent, /Buy 4 shares/);
   assert.equal(minimum.view.queryByRole('button', { name: 'Add a referral code' }), null);
   cleanup();
   const hni = checkout({ portal: false, phase: { requiresHni: true } });

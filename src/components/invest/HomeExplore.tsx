@@ -15,7 +15,6 @@ import { DataState, InvestorShell, Tag } from "./InvestorUI";
 import "./HomeExplore.css";
 import "./Explore.css";
 
-const CATEGORIES = ["All", "Finance", "Real-world assets", "Identity", "Services", "Infrastructure"] as const;
 
 export function ProjectCard({ project, ownedQuantity }: { project: Project; ownedQuantity?: string }) {
   const multichain = project.deploymentMode === "MULTICHAIN";
@@ -41,25 +40,28 @@ export function ProjectCard({ project, ownedQuantity }: { project: Project; owne
       <div className="iv-product-supply"><span>{issued === "—" ? shared.isLoading ? "Loading supply…" : "Supply unavailable" : `${issued} issued`}</span><span>{supply?.remainingSupply != null ? `${units(supply.remainingSupply, 0)} left` : "—"}</span></div>
       <div className="iv-progress" aria-hidden="true">{issued !== "—" ? <span style={{ width: issued }} /> : null}</div>
       {sharedSupply && <p>{current?.name ?? "No active phase"} · {units(sharedSupply.reservedBlocks, 0)} Sold out · {units(current?.available ?? "0", 0)} blocks remaining</p>}
-      <div className="iv-product-revenue"><span>Price per share</span><strong>{price != null ? `${units(price, 6)} USDT` : "—"}</strong></div>
+      <div className="iv-product-revenue"><span>Price per block</span><strong>{price != null ? `${units(price, 6)} USDT` : "—"}</strong></div>
     </> : null}
+    <span className="es-card-cta">View project and buy blocks →</span>
   </Link>;
 }
 
 export function InvestorExplore() {
   const [cursor, setCursor] = useState<string | null>(null);
-  const [category, setCategory] = useState<(typeof CATEGORIES)[number]>("All");
   const projects = useResource<ProjectPage>(`projects${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`);
   const portfolio = useResource<MultichainPortfolioResponse>("multichain/portfolio");
   const holdings = new Map((portfolio.error ? [] : portfolio.data?.items || []).map(holding => [holding.projectId, holding.totalShares]));
   const items = (projects.error ? [] : projects.data?.items || []) as Project[];
-  const shown = category === "All" ? items : items.filter(project => project.category === category);
-  return <InvestorShell page="explore" title="Explore products" subtitle="Pick a product to see what it does, how it earns and what you could get">
-    <div className="iv-explore-page">
-      <div className="iv-tabs iv-categories" role="tablist" aria-label="Product category">{CATEGORIES.map(name => <button key={name} role="tab" aria-selected={category === name} onClick={() => setCategory(name)}>{name}</button>)}</div>
+  return <InvestorShell page="explore" title="Projects" subtitle="The projects open in Exclusive Seed">
+    <div className="iv-explore-page es-projects">
+      <section className="es-intro es-projects-intro">
+        <p className="es-intro-kicker">Projects</p>
+        <h2>The projects you can invest in</h2>
+        <p>Every project is a live product of the reSystem ecosystem. Open a project to read what it does, how it earns, how many shares are left and the price per block, then add your blocks to the cart.</p>
+      </section>
       <DataState loading={projects.isLoading} error={projects.error} onRetry={() => void projects.mutate()} />
-      {projects.data && !projects.error && shown.length === 0 ? <section className="iv-explore-empty"><h2>{items.length ? "Nothing in this category yet" : "Discover your next investment"}</h2><p>{items.length ? "Try another category, or see all products." : "Published projects will appear here when they’re ready."}</p></section> : null}
-      <div className="iv-products iv-explore-grid">{shown.map(project => <ProjectCard key={project.id} project={project} ownedQuantity={holdings.get(project.id)} />)}</div>
+      {projects.data && !projects.error && items.length === 0 ? <section className="iv-explore-empty"><h2>Discover your next investment</h2><p>Published projects will appear here when they’re ready.</p></section> : null}
+      <div className="iv-products iv-explore-grid es-big-grid">{items.map(project => <ProjectCard key={project.id} project={project} ownedQuantity={holdings.get(project.id)} />)}</div>
       {projects.data && !projects.error && (cursor || projects.data.nextCursor) ? <div className="iv-explore-pagination"><div>{cursor ? <button className="iv-button" onClick={() => setCursor(null)}>First page</button> : null}{projects.data.nextCursor ? <button className="iv-button iv-primary" onClick={() => setCursor(projects.data!.nextCursor)}>Next projects →</button> : null}</div></div> : null}
     </div>
   </InvestorShell>;

@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Logo } from "@/components/Logo";
+import { ShoppingCart } from "lucide-react";
+import useSWR from "swr";
 import { usePlatform, useResource } from "./PlatformProvider";
 import { routeResources } from "@/lib/platform/read-ahead";
 import { api } from "@/lib/platform/client";
@@ -20,6 +22,13 @@ export function notificationPath(href: string) {
   const project = href.match(/^\/projects\/([a-zA-Z0-9_-]+)$/); if (project) return `/invest/products/${project[1]}`;
   return "/invest/activity";
 }
+/** Pages of the Exclusive Seed site; everything else is My dashboard. */
+const SITE_PAGES = ["home", "explore", "product", "cart"];
+/** Same storage key as the cart in ProductSlots; kept here to avoid an import cycle. */
+export const CART_STORE = "es_cart_v1";
+/** SWR key of the header cart count; ProductSlots revalidates it whenever the cart changes. */
+export const CART_COUNT_KEY = "es_cart_count";
+function readCartCount() { try { const c = JSON.parse(window.localStorage.getItem(CART_STORE) || "{}"); return c && typeof c === "object" ? Object.values(c).filter(v => Number(v) > 0).length : 0; } catch { return 0; } }
 export function InvestorShell({ title, subtitle, children, page = "" }: { title: string; subtitle: string; children: ReactNode; page?: string; liveData?: boolean; networkBlock?: number | string | null }) {
   const path = usePathname(); const router = useRouter(); const platform = usePlatform();
   const [account, setAccount] = useState(false); const [notifications, setNotifications] = useState(false);
@@ -45,11 +54,17 @@ export function InvestorShell({ title, subtitle, children, page = "" }: { title:
     } catch { /* A malformed link cannot interrupt navigation or the current view. */ }
   }
   const initials = platform.user.name.split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join("").toUpperCase();
-  const nav = [["Home", "home"], ["Wallet", "wallet"], ["My dividends", "earnings"], ["Support", "support"]];
-  const active = path.includes("/products/") || page === "explore" ? "home" : ["deposit", "withdraw", "marketplace", "activity"].includes(page) ? "wallet" : page;
+  // Two flows: the Exclusive Seed site (promote and purchase) and My dashboard (manage what you own).
+  const site = SITE_PAGES.includes(page) || path.includes("/products/");
+  const nav = site ? [["Home", "home"], ["Projects", "explore"]] : [["Portfolio", "portfolio"], ["Projects", "projects"], ["My dividends", "earnings"], ["Project updates", "updates"], ["Wallet", "wallet"], ["Support", "support"]];
+  const active = path.includes("/products/") ? "explore" : page === "cart" ? "" : ["deposit", "withdraw", "marketplace", "activity"].includes(page) ? "wallet" : page;
+  const cart = useSWR(CART_COUNT_KEY, readCartCount, { revalidateOnFocus: true });
+  const cartCount = cart.data ?? 0;
   async function logout() { try { if (platform.live) { await api("auth/logout", { method: "POST" }); router.replace("/invest"); router.refresh(); } else { const form = document.createElement("form"); form.method = "post"; form.action = "/api/auth/reid/logout"; document.body.append(form); form.submit(); } } catch { platform.notify("Sign out could not be confirmed. Please retry."); } }
   return <div className={`investor-app iv-${page}`} onPointerOver={event => warmLink(event.target)} onFocusCapture={event => warmLink(event.target)}><div className="iv-frame">
-    <header className="iv-header"><Link href="/invest/home" aria-label="My dashboard"><InvestorLogo label="My dashboard" /></Link><nav aria-label="Investor navigation">{nav.map(([label, slug]) => <Link key={slug} href={`/invest/${slug}`} prefetch={true} aria-current={active === slug ? "page" : undefined}>{label}</Link>)}</nav><div className="iv-account-area" ref={accountArea}>
+    <header className={`iv-header ${site ? "iv-site-header" : "iv-dash-header"}`}><Link href={site ? "/invest/home" : "/invest/portfolio"} aria-label={site ? "Exclusive Seed home" : "My dashboard"}><InvestorLogo label={site ? undefined : "My dashboard"} /></Link><nav aria-label={site ? "Exclusive Seed navigation" : "My dashboard navigation"}>{nav.map(([label, slug]) => <Link key={slug} href={`/invest/${slug}`} prefetch={true} aria-current={active === slug ? "page" : undefined}>{label}</Link>)}</nav><div className="iv-account-area" ref={accountArea}>
+      {site ? <Link className="iv-button iv-primary iv-dash-link" href="/invest/portfolio">My dashboard</Link> : <Link className="iv-button iv-dash-link" href="/invest/home">← Exclusive Seed</Link>}
+      <Link className="iv-cart-link" href="/invest/cart" aria-label={`Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}><ShoppingCart size={18} strokeWidth={2} aria-hidden="true" />{cartCount ? <b>{cartCount}</b> : null}</Link>
       <button className="iv-notification" aria-label="Notifications" aria-expanded={notifications} onClick={() => { setNotifications(!notifications); setAccount(false); }}><Asset name="5bcd1" width={18} />{updates.data?.items.some(n => !n.readAt) ? <i /> : null}</button>
       <button className="iv-account" aria-expanded={account} onClick={() => { setAccount(!account); setNotifications(false); }}><span className="iv-avatar">{initials}</span><span><strong>{platform.user.name}</strong><small><Asset name="4489b" width={12} />Connected with reID</small></span><Asset name="6b211" width={14} /></button>
       {account ? <div className="iv-popover"><strong>{platform.user.name}</strong><p>BNB · Ethereum · TRON testnets · INFRA coming soon</p><p className="iv-connected-wallet">{platform.user.wallet}</p><p>Verification: {platform.user.kycStatus === "not_requested" ? "Not requested" : platform.user.kycStatus}</p><Link href="/invest/marketplace" onClick={() => setAccount(false)}>Resale marketplace</Link>{platform.portal ? <Link href="/invest/referrals" onClick={() => setAccount(false)}>Referrals</Link> : null}<button className="iv-button iv-primary iv-full" onClick={() => void logout()}>Sign out</button><Link href="/">Back to website</Link></div> : null}
@@ -101,7 +116,7 @@ function ReconnectButton() {
     (form.elements.namedItem("next") as HTMLInputElement).value = window.location.pathname + window.location.search;
     form.submit();
   }
-  return <form method="get" action="/access" className="iv-reconnect" onSubmit={e => { e.preventDefault(); void reconnect(e.currentTarget); }}><input type="hidden" name="next" defaultValue="/invest/home" /><button type="submit" className="iv-button iv-small iv-primary" disabled={busy}>{busy ? "Reconnecting…" : "Reconnect with reID"}</button></form>;
+  return <form method="get" action="/access" className="iv-reconnect" onSubmit={e => { e.preventDefault(); void reconnect(e.currentTarget); }}><input type="hidden" name="next" defaultValue="/invest/portfolio" /><button type="submit" className="iv-button iv-small iv-primary" disabled={busy}>{busy ? "Reconnecting…" : "Reconnect with reID"}</button></form>;
 }
 function PrivateDataState({ loading, error, empty, onRetry, children }: DataStateProps) {
   const { live } = usePlatform();

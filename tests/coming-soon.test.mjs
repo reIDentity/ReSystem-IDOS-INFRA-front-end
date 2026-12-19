@@ -127,17 +127,17 @@ test('a public Coming soon project page has no buy path; sign-in and project det
   const html = publicPage(project(soon, 'Soon', 'COMING_SOON')), page = doc(html), body = text(html);
   for (const absent of [/Open to whitelisted investors/, /SHARES ON SALE/, /Choose your blocks/, /Connect to check your access/, /3,963 shares/, /on sale now/]) assert.doesNotMatch(body, absent);
   assert.equal([...page.querySelectorAll('a')].find(a => a.textContent === 'Contribute'), undefined);
-  assert.match(body, /Coming soon/); assert.match(body, /COMING SOON/);
+  assert.match(body, /Coming soon/);
   assert.ok(body.includes(COMING_SOON_NOTICE));
   assert.deepEqual([...page.querySelectorAll('a.iv-button.iv-primary')].map(a => a.textContent), ['Invest now']);
   assert.ok(page.querySelector('header a.iv-button.iv-primary').textContent === 'Invest now');
-  assert.match(body, /Soon description/); assert.match(body, /25 USDT per share/); assert.match(body, /0x7{40}/);
+  assert.match(body, /Soon description/); assert.match(body, /Total project shares/); assert.match(body, /0x7{40}/);
 });
 
 test('a public Live project page keeps its invest actions', () => {
   for (const p of [project(live, 'Live', 'LIVE'), project(old, 'Old')]) {
     const html = publicPage(p), body = text(html);
-    assert.match(body, /Open to whitelisted investors/); assert.match(body, /3,963 SHARES ON SALE/); assert.match(body, /Invest now/);
+    assert.match(body, /open to whitelisted investors/); assert.match(body, /Available now3,963/); assert.match(body, /Price per block25 USDT/); assert.match(body, /Invest now/);
     assert.ok([...doc(html).querySelectorAll('a')].some(a => a.textContent.startsWith('Invest now')));
     assert.equal([...doc(html).querySelectorAll('a')].find(a => a.textContent === 'Contribute'), undefined);
     assert.doesNotMatch(body, /Coming soon|COMING SOON/);
@@ -177,7 +177,8 @@ test('a deep link into checkout for a Coming soon project shows the coming-soon 
 test('a Live checkout keeps its quantity, payment and buy controls', () => {
   for (const p of [project(live, 'Live', 'LIVE'), project(old, 'Old')]) {
     const { page, body } = checkout(p);
-    assert.ok(page.querySelector('#buy-quantity')); assert.ok(page.querySelector('.iv-pay-options'));
+    assert.ok(page.querySelector('.iv-pay-options'));
+    assert.ok([...page.querySelectorAll('button')].some(b => b.textContent === 'Add to cart'));
     assert.match([...page.querySelectorAll('button')].map(b => b.textContent).join('|'), /Buy 1 share · 25 USDT/);
     assert.doesNotMatch(body, /Coming soon|COMING SOON/);
   }
