@@ -966,3 +966,7 @@ textarea.iv-input { resize:vertical; }
 
 /* Site header on phones: five tabs (incl. My dashboard) fit in the grey bar. */
 @media(max-width:480px) { .investor-app .iv-site-header > nav { justify-content:space-between; gap:0; } .investor-app .iv-site-header > nav a { padding:0 7px; font-size:12px; } }
+/* The tab that switches between the site and My dashboard sits after a thin divider, in grey like the rest. */
+.investor-app .iv-site-header > nav a[href="/invest/portfolio"], .investor-app .iv-dash-header > nav a[href="/invest/home"] { position:relative; margin-left:9px; font-weight:700; color:#0f172a; }
+.investor-app .iv-site-header > nav a[href="/invest/portfolio"]::before, .investor-app .iv-dash-header > nav a[href="/invest/home"]::before { content:""; position:absolute; left:-5px; top:25%; bottom:25%; width:1px; background:#cbd5e1; }
+.investor-app .iv-site-header > nav a[href="/invest/portfolio"][aria-current="page"], .investor-app .iv-dash-header > nav a[href="/invest/home"][aria-current="page"] { color:#fff; }
