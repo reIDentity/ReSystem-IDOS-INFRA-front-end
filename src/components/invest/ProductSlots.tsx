@@ -15,6 +15,7 @@ import { Modal } from "./InvestorUI";
 import { CartItemCheckout } from "./CartCheckout";
 import { useResource } from "./PlatformProvider";
 import "./ProductSlots.css";
+import "./DashboardPages.css";
 
 export const SLOTS = [
   { id: "d940abd9-257c-4776-9bd3-38cf07208476", title: "IDOS", tone: "violet" },
@@ -172,7 +173,7 @@ export function ProductSlots() {
         <div className="ps-cards">{visible.length ? null : <p className="ps-empty">No {category.toLowerCase()} projects are on sale yet. More products are coming.</p>}{visible.map(s => <SlotCard key={s.id} slot={s} qty={qty[s.id]} setQty={n => setPicked(p => ({ ...p, [s.id]: n }))} inCart={cart[s.id]} onCart={() => setCart({ ...cart, [s.id]: qty[s.id] })} />)}</div>
         <Simulation slots={slots} qty={qty} cartCount={items.length} onCheckout={() => setCheckout(true)} />
       </div>
-      {items.length ? <div className="ps-cartbar"><span>{items.map(s => `${s.title} × ${cart[s.id]}`).join("  ·  ")}</span><b>{usd(cartTotal)}</b><button type="button" onClick={() => setCheckout(true)}>Checkout</button></div> : null}
+      {items.length ? <div className="ps-cartbar"><span>{items.map(s => `${s.title} × ${cart[s.id]}`).join("  ·  ")}</span><b>{usd(cartTotal)}</b><button type="button" onClick={() => setCheckout(true)}>Checkout</button><button type="button" className="ps-cartbar-cancel" aria-label="Cancel order and empty the cart" onClick={() => setCart({})}>Cancel</button></div> : null}
       {checkout ? <Modal title={`Checkout · ${items.length} ${items.length === 1 ? "project" : "projects"}`} onClose={() => setCheckout(false)}>
         <div className="ps-checkout">
           {items.length ? items.map(s => <div key={s.id} className="ps-co-wrap">
@@ -181,6 +182,7 @@ export function ProductSlots() {
           </div>) : <p className="iv-muted">Your cart is empty.</p>}
           {items.length ? <div className="ps-checkout-total"><span>Cart total</span><b>{usd(cartTotal)}</b></div> : null}
           <p className="iv-muted">Each project is its own on-chain purchase. Pay them here one after the other and approve each in reID; nothing moves until you approve.</p>
+          {items.length ? <div className="ps-co-cancel"><button type="button" className="iv-button" onClick={() => setCheckout(false)}>Close</button><button type="button" className="iv-button dp-cancel" onClick={() => { setCart({}); setCheckout(false); }}>Cancel order</button></div> : null}
         </div>
       </Modal> : null}
     </section>

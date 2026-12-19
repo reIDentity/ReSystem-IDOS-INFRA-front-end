@@ -87,8 +87,8 @@ test('a landing card for a Coming soon project uses the INFRA coming-soon badge;
 
 function explore(items) {
   const requested = [];
-  const { InvestorExplore } = clientRenderer({
-    'next/image': props => React.createElement('img', props), 'next/link': link, './InvestorUI': ui,
+  const { ProjectCard } = clientRenderer({
+    'next/image': props => React.createElement('img', props), 'next/link': link, './InvestorUI': ui, './ProductSlots': { ProductSlots: () => null },
     './PlatformProvider': { useResource(path) {
       requested.push(path);
       if (path === 'projects') return resource({ items, nextCursor: null });
@@ -97,10 +97,11 @@ function explore(items) {
       return resource(undefined);
     } },
   }).load('src/components/invest/HomeExplore.tsx');
-  return { page: doc(renderToStaticMarkup(React.createElement(InvestorExplore))), requested };
+  // The project card (used by the portfolio and project lists) renders each project the same way.
+  return { page: doc(renderToStaticMarkup(React.createElement('div', null, items.map(p => React.createElement(ProjectCard, { key: p.id, project: p }))))), requested };
 }
 
-test('Explore shows a Coming soon card like the INFRA card, without sale figures, while Live cards keep theirs', () => {
+test('A project card shows Coming soon like the INFRA card, without sale figures, while Live cards keep theirs', () => {
   const { page, requested } = explore([project(live, 'Live', 'LIVE'), project(soon, 'Soon', 'COMING_SOON'), { ...project(old, 'Infra'), deploymentMode: 'INFRA' }]);
   const [liveCard, soonCard, infraCard] = [...page.querySelectorAll('.iv-explore-card')];
   assert.equal(liveCard.querySelector('.iv-tag').textContent, 'Public sale open');

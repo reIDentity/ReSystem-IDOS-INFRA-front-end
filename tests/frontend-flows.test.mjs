@@ -261,12 +261,11 @@ test('multichain wallet shows one overall USD balance, three network buttons tha
   fireEvent.click(tron);
   assert.equal(view.getAllByRole('button', { name: '+ Import token' }).length, 1);
   assert.ok(view.getAllByText('TSyntheticTron').length);
-  fireEvent.click(view.getByRole('button', { name: 'Deposit USDT' }));
+  fireEvent.click(view.getByRole('button', { name: 'USDT: deposit or withdraw' }));
   assert.ok(view.getByText(/Send USDT on TRON Nile to this address/));
-  assert.ok(view.getByText(/Send only USDT on TRON Nile/));
-  fireEvent.click(view.getByRole('radio', { name: /TRX/ }));
-  assert.ok(view.getByText(/Send TRX on TRON Nile to this address/));
-  fireEvent.click(view.getByRole('button', { name: 'Withdraw USDT' }));
+  assert.ok(view.getByText(/Only send USDT on the TRON Nile network/));
+  assert.equal(view.queryByRole('radio', { name: /TRX/ }), null);
+  fireEvent.click(view.getByRole('tab', { name: 'Withdraw' }));
   assert.ok(view.getByLabelText(/Recipient address on TRON Nile/));
   fireEvent.change(view.getByLabelText(/Recipient address/), { target: { value: 'bad' } });
   assert.ok(view.getByText(/Enter a valid TRON Nile address/));
@@ -306,7 +305,7 @@ test('add money asks what and which network, then shows that network address wit
   assert.equal(view.getByRole('radio', { name: /^Fee coin/ }).checked, true);
 });
 
-test('Projects lists every project as a big card and tags owned projects from the multichain portfolio', () => {
+test('Projects shows the intro and the project block picker; project cards tag owned projects', () => {
   const project = (id, title, category) => ({ id, title, category, deploymentMode: 'MULTICHAIN', maxFractions: '10000', description: `${title} project`, media: [] });
   const { InvestorExplore } = clientRenderer({
     'next/image': props => React.createElement('img', props),
@@ -319,15 +318,26 @@ test('Projects lists every project as a big card and tags owned projects from th
       return resource(undefined);
     } },
     './InvestorUI': ui,
+    './ProductSlots': { ProductSlots: () => React.createElement('section', null, 'Choose your blocks') },
   }).load('src/components/invest/HomeExplore.tsx');
-  const view = render(React.createElement(InvestorExplore));
+  const page = render(React.createElement(InvestorExplore));
+  assert.ok(page.getByText('The projects you can invest in'));
+  assert.ok(page.getByText('Choose your blocks'));
+  cleanup();
+  const { ProjectCard } = clientRenderer({
+    'next/image': props => React.createElement('img', props),
+    'next/link': ({ href, children, ...rest }) => React.createElement('a', { href, ...rest }, children),
+    './PlatformProvider': { useResource: path => resource(path === 'projects/p-identity/supply' ? { projectId: 'p-identity', maxFractions: '10000', reservedBlocks: '3000', saleable: '7000', sold: '12', pendingReservations: '0', available: '6988', issuedOnChains: '12', chains: [{ chainId: 97, network: 'bsc-testnet', name: 'BSC', status: 'DEPLOYED', contract: null, explorerUrl: null, issued: '12', chainCap: '7000', saleOpen: true }], phases: [{ number: 2, name: 'Public sale', status: 'ACTIVE', whitelist: false, blocks: '4000', sold: '12', reserved: '0', available: '3988', priceUsdtMicros: '25000000', startsAt: null, endsAt: null }] } : path === 'projects/p-finance/supply' ? { projectId: 'p-finance', maxFractions: '10000', reservedBlocks: '3000', saleable: '7000', sold: '0', pendingReservations: '0', available: '7000', issuedOnChains: '0', chains: [{ chainId: 97, network: 'bsc-testnet', name: 'BSC', status: 'DEPLOYED', contract: null, explorerUrl: null, issued: '0', chainCap: '7000', saleOpen: false }], phases: [{ number: 1, name: 'Pre-launch', status: 'DRAFT', whitelist: true, blocks: '3000', sold: '0', reserved: '0', available: '3000', priceUsdtMicros: '25000000', startsAt: null, endsAt: null }] } : undefined) },
+    './InvestorUI': ui,
+    './ProductSlots': { ProductSlots: () => null },
+  }).load('src/components/invest/HomeExplore.tsx');
+  const view = render(React.createElement('div', null, React.createElement(ProjectCard, { project: project('p-finance', 'INFRA Global', 'Finance') }), React.createElement(ProjectCard, { project: project('p-identity', 'reID', 'Identity'), ownedQuantity: '12' })));
   assert.ok(view.getByText('INFRA Global'));
   assert.ok(view.getByText(/You own 12/));
   assert.ok(view.getByText(/Public sale open/));
   assert.ok(view.getByText(/Sales not started/));
   assert.ok(view.getByText('reID'));
   assert.ok(view.getAllByText('View project and buy blocks →').length >= 2);
-  assert.equal(view.queryByRole('tab', { name: 'Identity' }), null);
 });
 
 test('buying with USDT adds the one-time allowance step by itself and goes straight to reID approval', async () => {

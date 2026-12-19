@@ -14,6 +14,7 @@ import { useResource } from "./PlatformProvider";
 import { DataState, InvestorShell, Tag } from "./InvestorUI";
 import "./HomeExplore.css";
 import "./Explore.css";
+import { ProductSlots } from "./ProductSlots";
 
 
 export function ProjectCard({ project, ownedQuantity }: { project: Project; ownedQuantity?: string }) {
@@ -57,12 +58,9 @@ export function InvestorExplore() {
       <section className="es-intro es-projects-intro">
         <p className="es-intro-kicker">Projects</p>
         <h2>The projects you can invest in</h2>
-        <p>Every project is a live product of the reSystem ecosystem. Open a project to read what it does, how it earns, how many shares are left and the price per block, then add your blocks to the cart.</p>
+        <p>Every project is a live product of the reSystem ecosystem. Choose your blocks here and add them to the cart, or open a project to read what it does, how it earns and how many shares are left.</p>
       </section>
-      <DataState loading={projects.isLoading} error={projects.error} onRetry={() => void projects.mutate()} />
-      {projects.data && !projects.error && items.length === 0 ? <section className="iv-explore-empty"><h2>Discover your next investment</h2><p>Published projects will appear here when they’re ready.</p></section> : null}
-      <div className="iv-products iv-explore-grid es-big-grid">{items.map(project => <ProjectCard key={project.id} project={project} ownedQuantity={holdings.get(project.id)} />)}</div>
-      {projects.data && !projects.error && (cursor || projects.data.nextCursor) ? <div className="iv-explore-pagination"><div>{cursor ? <button className="iv-button" onClick={() => setCursor(null)}>First page</button> : null}{projects.data.nextCursor ? <button className="iv-button iv-primary" onClick={() => setCursor(projects.data!.nextCursor)}>Next projects →</button> : null}</div></div> : null}
+      <ProductSlots />
     </div>
   </InvestorShell>;
 }

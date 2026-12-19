@@ -6,7 +6,7 @@ import { Hero } from "../Hero";
 import { HowItWorks } from "../HowItWorks";
 import { LandingData } from "../LandingData";
 import { MotionEffects } from "../MotionEffects";
-import { ProductSlots } from "./ProductSlots";
+import { Products } from "../Products";
 
 /** Exclusive Seed home for signed-in investors: the design, a short explanation, the two projects, how it works, what to expect. */
 export function DashboardLanding() {
@@ -24,7 +24,7 @@ export function DashboardLanding() {
         </Container>
         <HowItWorks split />
         <Compare />
-        <ProductSlots />
+        <Products />
       </LandingData>
       <MotionEffects />
     </section>

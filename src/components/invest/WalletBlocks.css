@@ -167,3 +167,15 @@
 @media (max-width: 640px) {
   .iv-wb-row-acts { width:100%; margin:8px 0 0 42px; }
 }
+.iv-wb-row-acts { display:none; }
+.iv-wb-row { flex-wrap:nowrap; }
+.iv-wb-row-click { cursor:pointer; border-radius:12px; transition:background .15s; }
+.iv-wb-row-click:hover { background:#f5f7fb; }
+.iv-wb-row-open { margin-left:6px; width:28px; height:28px; border-radius:50%; background:#eef4ff; color:var(--iv-accent); font-size:18px; line-height:1; }
+.iv-wb-token-head { display:flex; align-items:center; gap:10px; }
+.iv-wb-token-head strong { display:block; font-size:18px; color:#0f172a; }
+.iv-wb-token-head small { color:#64748b; }
+.iv-wb-tabs { display:grid; grid-template-columns:1fr 1fr; padding:4px; border-radius:999px; background:#f1f4f9; }
+.iv-wb-tabs button { padding:9px; border-radius:999px; font-weight:700; font-size:14px; color:#475569; }
+.iv-wb-tabs button[aria-selected="true"] { background:#fff; color:#0f172a; box-shadow:0 1px 4px rgba(15,23,42,.12); }
+.iv-wb-qr-box .iv-wb-qr { width:180px; height:180px; }

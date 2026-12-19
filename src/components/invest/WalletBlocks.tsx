@@ -120,26 +120,32 @@ type Mode = "deposit" | "withdraw";
 const validAddress = (network: string, v: string) => network === "tron-nile" ? /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(v) : /^0x[0-9a-fA-F]{40}$/.test(v);
 /** Deposit or withdraw one token: pick the token, then its address with QR (deposit) or the recipient and amount (withdraw). */
 function TokenAction({ mode, initial, rows, network, label, approvalOrigin, onClose }: { mode: Mode; initial: string | null; rows: Row[]; network: Network; label: string; approvalOrigin: string; onClose: () => void }) {
-  const [token, setToken] = useState<string | null>(initial ?? rows[1]?.key ?? rows[0]?.key ?? null);
+  const [token, setToken] = useState<string | null>(initial ?? null);
+  const [tab, setTab] = useState<Mode>(mode);
+  const fixed = initial !== null;
   const [to, setTo] = useState(""); const [amount, setAmount] = useState("");
   const chosen = rows.find(r => r.key === token);
   const balance = chosen && chosen.amount !== "—" ? Number(chosen.amount.replace(/,/g, "")) : null;
   const addressOk = validAddress(network.network, to.trim());
   const value = Number(amount);
   const amountOk = amount !== "" && value > 0 && (balance === null || value <= balance);
-  return <Modal title={`${mode === "deposit" ? "Deposit" : "Withdraw"}${chosen ? ` ${chosen.symbol}` : ""} · ${label}`} onClose={onClose}>
+  return <Modal title={chosen ? `${chosen.symbol} · ${label}` : `${tab === "deposit" ? "Deposit" : "Withdraw"} · ${label}`} onClose={onClose}>
     <div className="iv-wb-modal">
-      <p className="iv-wb-step">1. Choose the token</p>
-      <div className="iv-wb-chips" role="radiogroup" aria-label="Token">{rows.map(r => <button type="button" role="radio" aria-checked={token === r.key} key={r.key} onClick={() => setToken(r.key)}><TokenLogo symbol={r.symbol} />{r.symbol}</button>)}</div>
-      {chosen && mode === "deposit" ? <>
-        <p className="iv-wb-step">2. Send {chosen.symbol} on {label} to this address</p>
-        <div className="iv-wb-qr-box"><WalletQr value={network.address} /><div className="iv-wb-qr-tag"><TokenLogo symbol={chosen.symbol} />{chosen.symbol} · {label}</div></div>
+      {chosen && fixed ? <div className="iv-wb-token-head"><TokenLogo symbol={chosen.symbol} /><div><strong>{chosen.amount} {chosen.symbol}</strong><small>{chosen.name}</small></div></div> : null}
+      <div className="iv-wb-tabs" role="tablist" aria-label="Deposit or withdraw">{(["deposit", "withdraw"] as const).map(m => <button key={m} type="button" role="tab" aria-selected={tab === m} onClick={() => setTab(m)}>{m === "deposit" ? "Deposit" : "Withdraw"}</button>)}</div>
+      {fixed ? null : <>
+        <p className="iv-wb-step">Choose the token</p>
+        <div className="iv-wb-chips" role="radiogroup" aria-label="Token">{rows.map(r => <button type="button" role="radio" aria-checked={token === r.key} key={r.key} onClick={() => setToken(r.key)}><TokenLogo symbol={r.symbol} />{r.symbol}</button>)}</div>
+      </>}
+      {chosen && tab === "deposit" ? <>
+        <p className="iv-wb-step">Send {chosen.symbol} on {label} to this address</p>
+        <div className="iv-wb-qr-box"><WalletQr value={network.address} /></div>
         <code className="iv-wb-code mono">{network.address}</code>
         <div className="iv-action-row"><CopyButton value={network.address} /><Tag tone="amber">{label} only</Tag></div>
-        <p className="iv-add-warning">Send only {chosen.symbol} on {label}. Tokens sent on another network, or other tokens, can be lost. Your balance updates after network confirmation.</p>
+        <p className="iv-add-warning">Only send {chosen.symbol} on the {label} network.</p>
       </> : null}
-      {chosen && mode === "withdraw" ? <>
-        <p className="iv-wb-step">2. Where and how much</p>
+      {chosen && tab === "withdraw" ? <>
+        
         <label className="iv-form-label">Recipient address on {label}
           <input className="iv-input mono" value={to} onChange={e => setTo(e.target.value)} placeholder={network.network === "tron-nile" ? "T…" : "0x…"} spellCheck={false} />
         </label>
@@ -149,8 +155,7 @@ function TokenAction({ mode, initial, rows, network, label, approvalOrigin, onCl
         </label>
         <small className="iv-muted">Available: {chosen.amount} {chosen.symbol}</small>
         {amount && !amountOk ? <p className="iv-form-error">Enter an amount up to your available balance.</p> : null}
-        <p className="iv-wb-step">3. Approve in reID</p>
-        <p className="iv-muted">Your funds stay in your own wallet, so the transfer is signed in reID. Send {amountOk ? `${amount} ` : ""}{chosen.symbol} on {label}{addressOk ? ` to ${to.trim().slice(0, 8)}…${to.trim().slice(-6)}` : ""} and approve it there.</p>
+                <p className="iv-muted">Your funds stay in your own wallet, so the transfer is signed in reID. Send {amountOk ? `${amount} ` : ""}{chosen.symbol} on {label}{addressOk ? ` to ${to.trim().slice(0, 8)}…${to.trim().slice(-6)}` : ""} and approve it there.</p>
         <a className={`iv-button iv-primary iv-full${addressOk && amountOk ? "" : " is-disabled"}`} aria-disabled={!(addressOk && amountOk)} href={addressOk && amountOk ? approvalOrigin : undefined} target="_blank" rel="noopener noreferrer" onClick={e => { if (!(addressOk && amountOk)) e.preventDefault(); }}>Continue in reID <ArrowUpRight className="ext-arrow" size={14} strokeWidth={2.4} aria-hidden="true" /></a>
       </> : null}
     </div>
@@ -178,14 +183,11 @@ function NetworkBlock({ network, prices, open, onTotal }: { network: Network; pr
       <button type="button" className="iv-button" onClick={() => setAction({ mode: "withdraw", token: null })}>Withdraw</button>
     </div>
     <ul className="iv-wb-tokens">
-      {rows.map(r => <li key={r.key} className="iv-wb-row">
+      {rows.map(r => <li key={r.key} className="iv-wb-row iv-wb-row-click" onClick={e => { if (!(e.target as HTMLElement).closest("button")) setAction({ mode: "deposit", token: r.key }); }}>
         <TokenLogo symbol={r.symbol} />
         <div><strong>{r.symbol}</strong><small>{r.name}</small></div>
         <div className="iv-wb-amt"><b>{r.amount}</b><small>{r.usd === null ? (prices ? "No price" : "—") : money(r.usd, "USD", prices)}</small></div>
-        <div className="iv-wb-row-acts">
-          <button type="button" aria-label={`Deposit ${r.symbol}`} onClick={() => setAction({ mode: "deposit", token: r.key })}>Deposit</button>
-          <button type="button" aria-label={`Withdraw ${r.symbol}`} onClick={() => setAction({ mode: "withdraw", token: r.key })}>Withdraw</button>
-        </div>
+        <button type="button" className="iv-wb-row-open" aria-label={`${r.symbol}: deposit or withdraw`} onClick={() => setAction({ mode: "deposit", token: r.key })}>›</button>
         {r.contract ? <button className="iv-wb-remove" aria-label={`Remove ${r.symbol}`} onClick={() => imported.remove(r.contract!)}>×</button> : null}
       </li>)}
     </ul>

@@ -133,6 +133,7 @@ export function CartPage() {
           </div>)}
           <div className="ps-checkout-total"><span>Cart total</span><b>{total.toLocaleString("en-US", { maximumFractionDigits: 2 })} USDT</b></div>
           <p className="iv-muted">Each project is its own on-chain purchase. Pay them here one after the other and approve each in reID; nothing moves until you approve.</p>
+          <div className="dp-cart-actions"><Link className="iv-button" href="/invest/explore">Continue shopping</Link><button type="button" className="iv-button dp-cancel" onClick={() => set({})}>Cancel order</button></div>
         </> : <div className="dp-empty"><p>Your cart is empty.</p><Link className="iv-button iv-primary" href="/invest/explore">See projects</Link></div>}
       </section>
     </InvestorShell>
