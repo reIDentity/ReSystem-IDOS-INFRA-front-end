@@ -309,3 +309,11 @@
 .ps-feat-est small { display:block; color:#86efac; font-size:11px; font-weight:600; }
 .ps-feat-est b { display:block; margin-top:4px; color:#fff; font-size:17px; font-weight:800; }
 @media (max-width:520px) { .ps-feat-est { grid-template-columns:1fr; } }
+/* Payment: step 1 network, step 2 token. */
+.ps-co-step { display:flex; align-items:center; gap:8px; margin:14px 0 8px; font-size:14px; font-weight:700; color:#0f172a; }
+.ps-co-step b { display:grid; place-items:center; width:22px; height:22px; border-radius:50%; background:#eef2ff; color:#4f46e5; font-size:12px; }
+.ps-co-nets { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.ps-co-nets button { display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 6px; border:1.5px solid #e4eaf4; border-radius:14px; background:#fff; font:inherit; font-size:13px; font-weight:600; color:#334155; cursor:pointer; text-align:center; }
+.ps-co-nets button:hover { border-color:#9cc9ff; }
+.ps-co-nets button.is-selected { border-color:#7c3aed; box-shadow:0 0 0 3px rgba(124,58,237,.12); color:#0f172a; }
+.ps-co-nets img, .ps-co-nets svg { width:30px; height:30px; }

@@ -38,6 +38,10 @@ export function CartItemCheckout({ id, title, tone, quantity, onPaid }: { id: st
     ];
   });
   const pay = options.find(o => o.key === payKey) ?? options.find(o => o.asset === "USDT" && o.enough) ?? options.find(o => o.funded && o.enough !== false) ?? options[0];
+  // Step 1 picks the network, step 2 the token on that network.
+  const networks = live.map(c => ({ chainId: c.chainId, name: PLAIN[c.network] ?? c.name, coin: c.nativeSymbol }));
+  const tokens = options.filter(o => o.chainId === pay?.chainId);
+  const pickNetwork = (chainId: number) => { const same = options.filter(o => o.chainId === chainId); const keep = same.find(o => o.asset === pay?.asset); setPayKey((keep ?? same.find(o => o.enough) ?? same[0])?.key ?? null); };
   const saleOk = !!current && isOpen(current, now) && BigInt(current.available) >= BigInt(quantity);
   const quote = useResource<MultichainQuoteResponse>(pay && saleOk ? `projects/${id}/multichain-quote?chainId=${pay.chainId}&asset=${pay.asset}&quantity=${quantity}` : null, 15000);
   const q = !quote.error && quote.data?.quantity === String(quantity) && quote.data.asset === pay?.asset && quote.data.chainId === pay?.chainId ? quote.data : undefined;
@@ -46,17 +50,23 @@ export function CartItemCheckout({ id, title, tone, quantity, onPaid }: { id: st
     <div className={`ps-co ps-${tone}`}>
       <div className="ps-co-head"><strong>{title}</strong><span>{quantity} {quantity === 1 ? "block" : "blocks"} · {current ? `${units(current.priceUsdtMicros, 6)} USDT each` : "—"}</span></div>
       {!saleOk && s ? <p className="ps-co-warn">Only {current?.available ?? 0} blocks are on sale right now. Lower the quantity in your cart.</p> : null}
-      <div className="ps-co-pay" role="radiogroup" aria-label={`Pay ${title} with`}>
-        {options.map(o => (
-          <label key={o.key} className={`${pay?.key === o.key ? "is-selected" : ""} ${o.enough === false ? "is-short" : ""}`}>
-            <input type="radio" name={`pay-${id}`} checked={pay?.key === o.key} onChange={() => setPayKey(o.key)} />
-            <TokenLogo symbol={o.symbol} />
-            <span><b>{o.symbol}</b><small>{o.network}</small></span>
-            <em>{o.balance}</em>
-          </label>
-        ))}
-        {!options.length ? <p className="iv-muted">{wallet.isLoading || chains.isLoading ? "Checking your balances…" : "No network is selling this project right now."}</p> : null}
-      </div>
+      {options.length ? <>
+        <p className="ps-co-step"><b>1</b>Choose a network</p>
+        <div className="ps-co-nets" role="radiogroup" aria-label={`Network for ${title}`}>
+          {networks.map(n => <button type="button" role="radio" key={n.chainId} aria-checked={pay?.chainId === n.chainId} className={pay?.chainId === n.chainId ? "is-selected" : ""} onClick={() => pickNetwork(n.chainId)}><TokenLogo symbol={n.coin} /><span>{n.name}</span></button>)}
+        </div>
+        <p className="ps-co-step"><b>2</b>Choose a token</p>
+        <div className="ps-co-pay" role="radiogroup" aria-label={`Pay ${title} with`}>
+          {tokens.map(o => (
+            <label key={o.key} className={`${pay?.key === o.key ? "is-selected" : ""} ${o.enough === false ? "is-short" : ""}`}>
+              <input type="radio" name={`pay-${id}`} checked={pay?.key === o.key} onChange={() => setPayKey(o.key)} />
+              <TokenLogo symbol={o.symbol} />
+              <span><b>{o.symbol}</b><small>{o.asset === "USDT" ? "Stablecoin · 1 USDT ≈ 1 USD" : `${o.network} coin`}</small></span>
+              <em>{o.balance}</em>
+            </label>
+          ))}
+        </div>
+      </> : <p className="iv-muted">{wallet.isLoading || chains.isLoading ? "Checking your balances…" : "No network is selling this project right now."}</p>}
       {pay?.enough === false ? <p className="ps-co-warn">Not enough {pay.symbol} on {pay.network}. <Link href={`/invest/deposit?network=${pay.networkKey}${pay.asset === "NATIVE" ? "&asset=fee" : ""}`}>Add money</Link></p> : null}
       <div className="ps-co-foot">
         <div><small>Total</small><b>{q ? `${shortDisplay(q.costDisplay)} ${q.symbol}` : quote.isLoading ? "Loading…" : "—"}</b>{q && q.symbol !== "USDT" ? <small>≈ {units(q.usdMicros, 6)} USDT · plus network fee</small> : <small>Plus a small network fee</small>}</div>
