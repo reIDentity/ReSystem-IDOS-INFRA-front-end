@@ -6,7 +6,7 @@ import useSWR from "swr";
 import type { MultichainPortfolioResponse } from "@/lib/platform/api.generated";
 import { units } from "@/lib/platform/money";
 import { formatShares, unitsPerBlockOf } from "@/lib/platform/portal";
-import { announceCart, DataState, InvestorShell } from "./InvestorUI";
+import { announceCart, DataState, InvestorShell, Modal } from "./InvestorUI";
 import { useResource } from "./PlatformProvider";
 import { CART_KEY, ProductSlots, readCart, SLOTS, useSlot, writeCart, type Slot } from "./ProductSlots";
 import { CartItemCheckout } from "./CartCheckout";
@@ -141,20 +141,52 @@ export function CartPage() {
   const { cart, set } = useCart();
   const items = [a, b].filter(s => cart[s.id]);
   const total = items.reduce((t, s) => t + (s.price ?? 0) * cart[s.id], 0);
+  const blocks = items.reduce((t, s) => t + cart[s.id], 0);
+  // Checkout: one payment per project, shown one after the other in a pop-up.
+  const [paying, setPaying] = useState<number | null>(null);
+  const [paid, setPaid] = useState<string[]>([]);
+  const current = paying !== null ? items[paying] : undefined;
+  const step = (s: Slot, dir: 1 | -1) => { const min = Math.max(1, s.minimum); const next = cart[s.id] + dir * min; if (next < min) return; set({ ...cart, [s.id]: Math.min(next, Math.max(min, s.available)) }); };
+  const remove = (id: string) => { const next = { ...cart }; delete next[id]; set(next); };
   return (
-    <InvestorShell page="cart" title="Cart" subtitle="Pay for the blocks in your cart">
+    <InvestorShell page="cart" title="Cart" subtitle="Review your blocks, then buy">
       <section className="dp-section dp-cart">
         <div className="dp-head"><h2>Your cart</h2><Link href="/invest/explore">Add more projects →</Link></div>
-        {items.length ? <>
-          {items.map(s => <div key={s.id} className="ps-co-wrap">
-            <CartItemCheckout id={s.id} title={s.title} tone={s.tone} quantity={cart[s.id]} onPaid={() => undefined} />
-            <button type="button" className="ps-remove" aria-label={`Remove ${s.title}`} onClick={() => { const next = { ...cart }; delete next[s.id]; set(next); }}>Remove</button>
-          </div>)}
-          <div className="ps-checkout-total"><span>Cart total</span><b>{total.toLocaleString("en-US", { maximumFractionDigits: 2 })} USDT</b></div>
-          <p className="iv-muted">Each project is its own on-chain purchase. Pay them here one after the other and approve each in reID; nothing moves until you approve.</p>
-          <div className="dp-cart-actions"><Link className="iv-button" href="/invest/explore">Continue shopping</Link><button type="button" className="iv-button dp-cancel" onClick={() => set({})}>Cancel order</button></div>
-        </> : <div className="dp-empty"><p>Your cart is empty.</p><Link className="iv-button iv-primary" href="/invest/explore">See projects</Link></div>}
+        {items.length ? <div className="ec-layout">
+          <ul className="ec-items">
+            {items.map(s => <li key={s.id} className="ec-item">
+              <div className="ec-thumb" style={{ background: s.tone }}>{s.image ? <Image src={s.image} alt="" width={96} height={96} unoptimized={s.image.endsWith(".svg") || s.image.startsWith("/api/")} /> : null}</div>
+              <div className="ec-info">
+                <strong>{s.title}</strong>
+                <small>{[s.category, s.phase].filter(Boolean).join(" · ")}</small>
+                <small>{s.price !== null ? `${s.price.toLocaleString("en-US")} USDT per block` : "Price loading…"}</small>
+                <button type="button" className="ec-remove" onClick={() => remove(s.id)}>Remove</button>
+              </div>
+              <div className="ec-qty" role="group" aria-label={`${s.title} blocks`}>
+                <button type="button" aria-label="Fewer blocks" disabled={cart[s.id] <= Math.max(1, s.minimum)} onClick={() => step(s, -1)}>−</button>
+                <span>{cart[s.id]}<small>{cart[s.id] === 1 ? "block" : "blocks"}</small></span>
+                <button type="button" aria-label="More blocks" onClick={() => step(s, 1)}>+</button>
+              </div>
+              <b className="ec-line">{s.price !== null ? `${(s.price * cart[s.id]).toLocaleString("en-US", { maximumFractionDigits: 2 })} USDT` : "—"}</b>
+            </li>)}
+          </ul>
+          <aside className="ec-summary" aria-label="Order summary">
+            <h3>Order summary</h3>
+            <div><span>Projects</span><b>{items.length}</b></div>
+            <div><span>Blocks</span><b>{blocks}</b></div>
+            <div className="ec-total"><span>Total</span><b>{total.toLocaleString("en-US", { maximumFractionDigits: 2 })} USDT</b></div>
+            <p>Plus a small network fee. You choose how to pay in the next step; nothing moves until you approve.</p>
+            <button type="button" className="iv-button iv-primary ec-buy" onClick={() => { setPaid([]); setPaying(0); }}>Buy now</button>
+            <div className="ec-links"><Link href="/invest/explore">Continue shopping</Link><button type="button" onClick={() => set({})}>Cancel order</button></div>
+          </aside>
+        </div> : <div className="dp-empty"><p>Your cart is empty.</p><Link className="iv-button iv-primary" href="/invest/explore">See projects</Link></div>}
       </section>
+      {current ? <Modal title={items.length > 1 ? `Payment ${paying! + 1} of ${items.length} · ${current.title}` : `Pay for ${current.title}`} onClose={() => setPaying(null)}>
+        <div className="ec-pay-head"><span>{cart[current.id]} {cart[current.id] === 1 ? "block" : "blocks"} of {current.title}</span><b>{current.price !== null ? `${(current.price * cart[current.id]).toLocaleString("en-US", { maximumFractionDigits: 2 })} USDT` : ""}</b></div>
+        <p className="ec-pay-hint">Choose how you want to pay.</p>
+        <CartItemCheckout key={current.id} id={current.id} title={current.title} tone={current.tone} quantity={cart[current.id]} onPaid={() => setPaid(p => [...p, current.id])} />
+        {paid.includes(current.id) ? <div className="ec-pay-next">{paying! + 1 < items.length ? <button type="button" className="iv-button iv-primary" onClick={() => setPaying(paying! + 1)}>Next: pay for {items[paying! + 1].title} →</button> : <button type="button" className="iv-button iv-primary" onClick={() => { setPaying(null); set({}); }}>Done</button>}</div> : null}
+      </Modal> : null}
     </InvestorShell>
   );
 }

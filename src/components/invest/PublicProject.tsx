@@ -75,7 +75,7 @@ function ProjectPage({ id, initialProject, buy }: { id: string; initialProject?:
             <h1 className={simple.title}>{p.title}</h1>
             <span className={simple.status}><i className={!comingSoon && available ? simple.live : ""} />{comingSoon ? COMING_SOON_LABEL : available ? `${seedLabel(view?.current?.name)} · open to whitelisted investors` : limit === null ? "Availability unverified" : "Purchases closed"}</span>
           </div>
-          <div className="es-pp-nav" role="tablist" aria-label="Project sections">{TABS.filter(([t]) => t !== "docs" || why || networks?.length || documents.length || p.contractAddress).map(([t, label]) => <button type="button" role="tab" key={t} aria-selected={tab === t} className={t === "invest" ? "es-pp-nav-cta" : undefined} onClick={() => setTab(t)}>{t === "invest" && comingSoon ? "Coming soon" : label}{t === "invest" ? <span aria-hidden="true">→</span> : null}</button>)}</div>
+          <div className="es-pp-nav" role="tablist" aria-label="Project sections">{TABS.map(([t, label]) => <button type="button" role="tab" key={t} aria-selected={tab === t} className={t === "invest" ? "es-pp-nav-cta" : undefined} onClick={() => setTab(t)}>{t === "invest" && comingSoon ? "Coming soon" : label}{t === "invest" ? <span aria-hidden="true">→</span> : null}</button>)}</div>
         </section>
         <div className="es-pp-tab" hidden={tab !== "overview"}>
         {picture ? <figure className="es-pp-picture"><Image src={picture} alt={p.title} width={1200} height={560} unoptimized={picture.startsWith("/api/") || picture.endsWith(".svg")} loading="eager" /></figure> : null}
@@ -103,12 +103,12 @@ function ProjectPage({ id, initialProject, buy }: { id: string; initialProject?:
           {comingSoon ? <p className={simple.notice}>{COMING_SOON_NOTICE}</p> : price && available ? <BlockCalculator id={p.id} price={price} reaedPrice={reaedPrice} available={available} totalBlocks={totalBlocks} minimum={minimumBlocks(p)} buy={buy} /> : <>{price || reaedPrice ? <div className="es-pp-price"><span>Price per block</span><strong>{price ? `${units(price.toString(), 6)} USDT` : "—"}</strong>{reaedPrice ? <small>or {units(reaedPrice, 18)} reAED</small> : null}</div> : null}<p className={simple.notice}>{limit === null ? "Checking what is on sale…" : "Purchases are not open right now. Please check back soon."}</p>{buy ? null : <Link className={`iv-button iv-primary ${simple.cta}`} href={signIn} prefetch={false}>Invest now<span aria-hidden="true">→</span></Link>}</>}
         </section>
 
-        {why ? <section id="more" hidden={tab !== "docs"} className={`${simple.card} ${simple.pitch}`} aria-label={`More about ${p.title}`}>
+        {why ? <section id="more" hidden={tab !== "overview"} className={`${simple.card} ${simple.pitch}`} aria-label={`More about ${p.title}`}>
           {why.pitch ? <><h2>Key points</h2><ul className={simple.points}>{why.pitch.points.map(pt => <li key={pt.title}><strong>{pt.title}</strong><span>{pt.text}</span></li>)}</ul></> : null}
           <h3>What it does</h3>
           <ul className={simple.details}>{why.details.map(d => <li key={d.title}><strong>{d.title}</strong><span>{d.text}</span></li>)}</ul>
         </section> : null}
-        {(networks?.length || documents.length || p.contractAddress) ? <section id="documents" hidden={tab !== "docs"} className={simple.card} aria-label="Contracts and documents">
+        {(networks?.length || documents.length || p.contractAddress) ? <section id="documents" hidden={tab !== "overview"} className={simple.card} aria-label="Contracts and documents">
           <h2>Contracts and documents</h2>
           {!networks && p.contractAddress && <div className={simple.contract}><span>INFRA network</span><code>{p.contractAddress}</code></div>}
           {networks?.map(n => <div className={simple.contract} key={n.chainId}><span>{n.name}</span><code>{n.contract ?? "—"}</code>{n.explorerUrl && <a href={n.explorerUrl} target="_blank" rel="noopener noreferrer">View <ArrowUpRight className="ext-arrow" size={14} strokeWidth={2.4} aria-hidden="true" /></a>}</div>)}
@@ -119,14 +119,14 @@ function ProjectPage({ id, initialProject, buy }: { id: string; initialProject?:
   </>;
   if (buy) return <div className={`iv-public-project iv-dashboard-project ${simple.page}`}><div className={simple.main}>{body}</div></div>;
   return <div className={`investor-app iv-product iv-public-project ${styles.publicPage} ${simple.page}`}><div className={`iv-frame ${styles.publicFrame}`}>
-    <header className={`iv-header iv-public-header ${styles.publicHeader}`}><Link href="/" aria-label="Exclusive Seed website"><InvestorLogo /></Link><nav aria-label="Project navigation"><a href="#overview">Overview</a><a href="#why-buy">Why buy</a><a href="#invest">Buy shares</a></nav><Link className="iv-button iv-primary" href={signIn} prefetch={false}>Invest now</Link></header>
+    <header className={`iv-header iv-public-header ${styles.publicHeader}`}><Link href="/" aria-label="Exclusive Seed website"><InvestorLogo /></Link><nav aria-label="Project navigation"><a href="#product">Product</a><a href="#why-buy">Why buy</a><a href="#invest">Buy shares</a></nav><Link className="iv-button iv-primary" href={signIn} prefetch={false}>Invest now</Link></header>
     <main className={simple.main}>{body}</main>
   </div></div>;
 }
 
 type Tab = "overview" | "why" | "invest" | "docs";
-const TABS: [Tab, string][] = [["overview", "Overview"], ["why", "Why buy"], ["invest", "Invest now"], ["docs", "More details"]];
-const HASH_TAB: Record<string, Tab> = { overview: "overview", product: "overview", "why-buy": "why", invest: "invest", documents: "docs", more: "docs" };
+const TABS: [Tab, string][] = [["overview", "Product"], ["why", "Why buy"], ["invest", "Invest now"]];
+const HASH_TAB: Record<string, Tab> = { overview: "overview", product: "overview", "why-buy": "why", invest: "invest", documents: "overview", more: "overview" };
 
 /** The current round is the Private Seed; the platform names its phase "Seed". */
 export function seedLabel(name?: string | null) { return !name || /^seed$/i.test(name) ? "Private Seed" : name; }

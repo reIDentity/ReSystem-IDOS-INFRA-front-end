@@ -24,6 +24,8 @@ export function notificationPath(href: string) {
   return "/invest/activity";
 }
 /** Pages of the Exclusive Seed site; everything else is My dashboard. */
+/** Shorter tab names for My dashboard on phones, so its tabs fit in two tidy rows. */
+const SHORT_TAB: Record<string, string> = { "My dividends": "Dividends", "Project updates": "Updates", "← Exclusive Seed": "← Exclusive Seed" };
 const SITE_PAGES = ["home", "explore", "product", "cart", "support", "wallet", "deposit", "withdraw", "activity", "marketplace"];
 /** Same storage key as the cart in ProductSlots; kept here to avoid an import cycle. */
 export const CART_STORE = "es_cart_v1";
@@ -85,7 +87,7 @@ export function InvestorShell({ title, subtitle, children, page = "" }: { title:
   const cartCount = cart.data ?? 0;
   async function logout() { try { if (platform.live) { await api("auth/logout", { method: "POST" }); router.replace("/invest"); router.refresh(); } else { const form = document.createElement("form"); form.method = "post"; form.action = "/api/auth/reid/logout"; document.body.append(form); form.submit(); } } catch { platform.notify("Sign out could not be confirmed. Please retry."); } }
   return <div className={`investor-app iv-${page}`} onPointerOver={event => warmLink(event.target)} onFocusCapture={event => warmLink(event.target)}><div className="iv-frame">
-    <header className={`iv-header ${site ? "iv-site-header" : "iv-dash-header"}`}><Link href={site ? "/invest/home" : "/invest/portfolio"} aria-label={site ? "Exclusive Seed home" : "My dashboard"}><InvestorLogo label={site ? undefined : "My dashboard"} /></Link><nav aria-label={site ? "Exclusive Seed navigation" : "My dashboard navigation"}>{nav.map(([label, slug]) => <Link key={slug} href={`/invest/${slug}`} prefetch={true} aria-current={active === slug ? "page" : undefined}>{label}</Link>)}</nav><div className="iv-account-area" ref={accountArea}>
+    <header className={`iv-header ${site ? "iv-site-header" : "iv-dash-header"}`}><Link href={site ? "/invest/home" : "/invest/portfolio"} aria-label={site ? "Exclusive Seed home" : "My dashboard"}><InvestorLogo label={site ? undefined : "My dashboard"} /></Link><nav aria-label={site ? "Exclusive Seed navigation" : "My dashboard navigation"}>{nav.map(([label, slug]) => <Link key={slug} href={`/invest/${slug}`} prefetch={true} aria-label={SHORT_TAB[label] ? label : undefined} aria-current={active === slug ? "page" : undefined}>{SHORT_TAB[label] ? <><span className="iv-tab-long">{label}</span><span className="iv-tab-short" aria-hidden="true">{SHORT_TAB[label]}</span></> : label}</Link>)}</nav><div className="iv-account-area" ref={accountArea}>
       <CartToast /><Link key={cartCount} className={`iv-cart-link${cartCount ? " iv-cart-bump" : ""}`} href="/invest/cart" aria-label={`Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}><ShoppingCart size={18} strokeWidth={2} aria-hidden="true" />{cartCount ? <b>{cartCount}</b> : null}</Link>
       <button className="iv-notification" aria-label="Notifications" aria-expanded={notifications} onClick={() => { setNotifications(!notifications); setAccount(false); }}><Asset name="5bcd1" width={18} />{updates.data?.items.some(n => !n.readAt) ? <i /> : null}</button>
       <button className="iv-account" aria-expanded={account} onClick={() => { setAccount(!account); setNotifications(false); }}><span className="iv-avatar">{initials}</span><span><strong>{platform.user.name}</strong><small><Asset name="4489b" width={12} />Connected with reID</small></span><Asset name="6b211" width={14} /></button>

@@ -173,16 +173,16 @@ export function ProductSlots() {
   return (
     <section id="products" className="ps-section" aria-label="Our products">
       <div className="ps-title"><div><p>Exclusive Seed · {a.phase}</p><h2>Choose your blocks</h2></div>
-        <button type="button" className="ps-cart-pill" disabled={!items.length} onClick={() => setCheckout(true)}>🛒 Cart · {items.length} {items.length === 1 ? "item" : "items"}{items.length ? ` · ${usd(cartTotal)}` : ""}</button>
+        <button type="button" className="ps-cart-pill" disabled={!items.length} onClick={() => { window.location.href = "/invest/cart"; }}>🛒 Cart · {items.length} {items.length === 1 ? "item" : "items"}{items.length ? ` · ${usd(cartTotal)}` : ""}</button>
       </div>
       <div className="ps-filter" role="tablist" aria-label="Product category">
         {categories.map(c => { const n = c === "All" ? slots.length : slots.filter(s => s.category === c).length; return <button type="button" role="tab" key={c} aria-selected={category === c} onClick={() => setCategory(c)}>{c}{n ? <em>{n}</em> : null}</button>; })}
       </div>
       <div className="ps-layout">
         <div className="ps-cards">{visible.length ? null : <p className="ps-empty">No {category.toLowerCase()} projects are on sale yet. More products are coming.</p>}{visible.map(s => <SlotCard key={s.id} slot={s} qty={qty[s.id]} setQty={n => setPicked(p => ({ ...p, [s.id]: n }))} inCart={cart[s.id]} onCart={() => { setCart({ ...cart, [s.id]: qty[s.id] }); announceCart(s.title, qty[s.id]); }} />)}</div>
-        <Simulation slots={slots} qty={qty} cartCount={items.length} onCheckout={() => setCheckout(true)} />
+        <Simulation slots={slots} qty={qty} cartCount={items.length} onCheckout={() => { window.location.href = "/invest/cart"; }} />
       </div>
-      {items.length ? <div className="ps-cartbar"><span>{items.map(s => `${s.title} × ${cart[s.id]}`).join("  ·  ")}</span><b>{usd(cartTotal)}</b><button type="button" onClick={() => setCheckout(true)}>Checkout</button><button type="button" className="ps-cartbar-cancel" aria-label="Cancel order and empty the cart" onClick={() => setCart({})}>Cancel</button></div> : null}
+      {items.length ? <div className="ps-cartbar"><span>{items.map(s => `${s.title} × ${cart[s.id]}`).join("  ·  ")}</span><b>{usd(cartTotal)}</b><Link href="/invest/cart" className="ps-cartbar-go">Checkout</Link><button type="button" className="ps-cartbar-cancel" aria-label="Cancel order and empty the cart" onClick={() => setCart({})}>Cancel</button></div> : null}
       {checkout ? <Modal title={`Checkout · ${items.length} ${items.length === 1 ? "project" : "projects"}`} onClose={() => setCheckout(false)}>
         <div className="ps-checkout">
           {items.length ? items.map(s => <div key={s.id} className="ps-co-wrap">
