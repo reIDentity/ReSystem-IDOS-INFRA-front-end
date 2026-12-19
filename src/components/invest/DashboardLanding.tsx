@@ -22,9 +22,9 @@ export function DashboardLanding() {
             <p>Seed is open only to whitelisted investors, at the lowest price these shares will have. Choose a project below, pick your blocks and add them to your cart.</p>
           </div>
         </Container>
-        <ProductSlots />
         <HowItWorks split />
         <Compare />
+        <ProductSlots />
       </LandingData>
       <MotionEffects />
     </section>

@@ -75,19 +75,18 @@ function HowItWorksSplit() {
   return (
     <section id="how-it-works" className="mt-12 scroll-mt-24">
       <Container>
-        <div className="how-panel relative overflow-hidden rounded-[20px] p-6 text-white sm:p-10">
-          <Image src="/images/figma/32-11494-1af7f.png" alt="" fill sizes="(max-width:1352px) 100vw, 1352px" className="how-background object-fill" />
-          <span aria-hidden className="absolute inset-0 bg-gradient-to-b from-black/30 to-black/85" />
-          <h2 className="relative text-[34px] font-normal tracking-tight sm:text-[44px]">How it works</h2>
-          <div className="relative mt-10 grid gap-8 lg:grid-cols-2 lg:gap-10">
+        <div className="es-how">
+          <Image src="/images/figma/32-11494-1af7f.png" alt="" fill sizes="(max-width:1352px) 100vw, 1352px" className="es-how-bg" />
+          <h2>How it works</h2>
+          <div className="es-how-grid">
             {PHASES.map(phase => (
-              <div key={phase.title} className="rounded-2xl border border-white/15 bg-white/5 p-5 sm:p-6">
-                <h3 className="font-display text-[20px] font-bold">{phase.title}</h3>
-                <ol className="mt-5 grid gap-5">
+              <div key={phase.title} className="es-how-phase">
+                <h3>{phase.title}</h3>
+                <ol>
                   {phase.steps.map(s => (
-                    <li key={s.n} className="flex gap-4">
-                      <span className="h-fit shrink-0 rounded-md bg-white px-2.5 py-1 font-display text-[11px] font-bold text-ink">STEP {s.n}</span>
-                      <span><strong className="block font-display text-[16px] font-bold">{s.title}</strong><span className="mt-1 block text-[14px] leading-snug text-white/80">{s.body}</span></span>
+                    <li key={s.n}>
+                      <b className="es-how-step">STEP {s.n}</b>
+                      <div><strong>{s.title}</strong><p>{s.body}</p></div>
                     </li>
                   ))}
                 </ol>
