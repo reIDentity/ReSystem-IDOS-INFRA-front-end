@@ -123,7 +123,7 @@ function ProjectPage({ id, initialProject, buy }: { id: string; initialProject?:
 function formatCount(value: bigint) { return value.toLocaleString("en-US"); }
 function pctOf(part: bigint, total: bigint) { return total > 0n ? `${(Number((part * 1000n) / total) / 10).toLocaleString("en-US", { maximumFractionDigits: 1 })}%` : "—"; }
 /** Pictures chosen for the project page where the uploaded artwork does not show what the product is. */
-const PAGE_PICTURE: Record<string, string> = { "ec716296-1b87-4df7-aa87-8e645ceffbee": "/images/infra-global-wallets.svg" };
+const PAGE_PICTURE: Record<string, string> = { "ec716296-1b87-4df7-aa87-8e645ceffbee": "/images/infra-global-network.svg" };
 
 /** Price per block, how many blocks, the total, then add to cart (payment happens in the cart). */
 function BlockCalculator({ id, price, reaedPrice, available, minimum, buy }: { id: string; price: bigint; reaedPrice?: string | null; available: bigint; minimum: number; buy?: DashboardBuy }) {
