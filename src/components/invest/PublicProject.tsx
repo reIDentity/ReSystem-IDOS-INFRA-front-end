@@ -66,6 +66,7 @@ function ProjectPage({ id, initialProject, buy }: { id: string; initialProject?:
             <h1 className={simple.title}>{p.title}</h1>
             <span className={simple.status}><i className={!comingSoon && available ? simple.live : ""} />{comingSoon ? COMING_SOON_LABEL : available ? `${view?.current?.name ?? "Seed"} · open to whitelisted investors` : limit === null ? "Availability unverified" : "Purchases closed"}</span>
           </div>
+          {buy ? <nav className="es-pp-nav" aria-label="Project sections"><a href="#product">Project brief</a><a href="#why-buy">Why buy</a><a className="es-pp-nav-cta" href="#invest">{comingSoon ? "Coming soon" : "Invest now"}<span aria-hidden="true">→</span></a></nav> : null}
         </section>
         {picture ? <figure className="es-pp-picture"><Image src={picture} alt={p.title} width={1200} height={560} unoptimized={picture.startsWith("/api/")} loading="eager" /></figure> : null}
         <section className={`${simple.card} es-pp-text`} aria-label={`About ${p.title}`}>
@@ -132,7 +133,7 @@ function BlockCalculator({ id, price, reaedPrice, available, minimum, buy }: { i
   const qty = buy ? Math.min(max, Math.max(min, buy.qty || min)) : ownQty;
   const set = (n: number) => { const next = Math.min(max, Math.max(min, Math.floor(n) || min)); if (buy) buy.onQty(next); else setOwnQty(next); };
   const usd = (n: number) => units((price * BigInt(n)).toString(), 6);
-  const picks = [1, 2, 5, 10].map(k => k * min).filter((n, i, all) => n <= max && all.indexOf(n) === i);
+  const picks = [1, 2, 5, 10, 20, 50].map(k => k * min).filter((n, i, all) => n <= max && all.indexOf(n) === i);
   const href = `/invest?next=${encodeURIComponent(`/invest/products/${id}?qty=${qty}#invest`)}`;
   return <div className={simple.calc}>
     <div className="es-pp-price"><span>Price per block</span><strong>{usd(1)} USDT</strong>{reaedPrice ? <small>or {units(reaedPrice, 18)} reAED</small> : null}{min > 1 ? <small>Minimum {min} blocks</small> : null}</div>

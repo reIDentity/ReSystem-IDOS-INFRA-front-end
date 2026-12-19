@@ -95,3 +95,17 @@
 .iv-modal .es-pay-card .iv-pay-balance b { white-space:nowrap; }
 .iv-modal .es-pay-card .iv-checkout-summary { padding:16px; border-radius:14px; border:1px solid #e4eaf4; background:#fbfcfe; box-shadow:none; }
 @media (max-width:520px) { .iv-modal .es-pay-card .iv-pay-options { grid-template-columns:1fr; } }
+.iv-dashboard-project section[aria-label="Project introduction"] { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px; }
+.es-pp-nav { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:5px; border-radius:999px; background:#f3f4f7; }
+.es-pp-nav a { padding:9px 16px; border-radius:999px; color:#475569; font-size:14px; font-weight:600; white-space:nowrap; }
+.es-pp-nav a:hover { background:#e8edf5; }
+.es-pp-nav .es-pp-nav-cta { display:inline-flex; gap:6px; background:var(--iv-accent); color:#fff; }
+.es-pp-nav .es-pp-nav-cta:hover { background:var(--iv-accent); filter:brightness(1.05); }
+#product, #why-buy, #invest { scroll-margin-top:90px; }
+@media (max-width:640px) {
+  .es-pp-nav { width:100%; justify-content:space-between; }
+  .es-pp-nav a { padding:8px 10px; font-size:13px; }
+}
+/* Project brief: section headings inside the dark card stay readable */
+#product > h3 { margin:22px 0 10px; color:#fff !important; font-size:20px; font-weight:700; }
+.es-cart-buttons .iv-button:not(.iv-primary) { min-height:52px; border-radius:16px; border:1.5px solid var(--iv-accent); background:#fff; color:var(--iv-accent); font-size:16px; font-weight:700; }
