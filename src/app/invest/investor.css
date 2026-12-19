@@ -991,3 +991,6 @@ textarea.iv-input { resize:vertical; }
 @media(prefers-reduced-motion:reduce) { .iv-cart-toast, .iv-cart-bump { animation:none; } }
 /* Site/dashboard tab bar fits without a scrollbar up to tablet width. */
 @media(max-width:760px) { .investor-app .iv-header > nav { justify-content:space-between; gap:0; scrollbar-width:none; } .investor-app .iv-header > nav::-webkit-scrollbar { display:none; } .investor-app .iv-header > nav a { padding:0 9px; } }
+/* My dashboard on phones: its tabs wrap onto two rows instead of hiding off-screen. */
+@media(max-width:760px) { .investor-app .iv-dash-header > nav { flex-wrap:wrap; justify-content:center; overflow:visible; row-gap:2px; } .investor-app .iv-dash-header > nav a { min-height:38px; } }
+.investor-app .iv-header > nav a:focus:not(:focus-visible) { outline:none; box-shadow:none; }
