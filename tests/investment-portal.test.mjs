@@ -224,9 +224,13 @@ function checkout({ project = {}, phase = {}, kycStatus = 'approved', api, porta
     'next/link': ({ href, children, ...rest }) => React.createElement('a', { href, ...rest }, children),
     '@/lib/platform/client': { PlatformError, api: async (path, options = {}) => { calls.push([path, options.body]); if (api) return api(path, options); return { id: 't1', status: 'AWAITING_APPROVAL', approvalUrl: null }; } },
   }).load('src/components/invest/MultichainProduct.tsx');
-  return { view: render(React.createElement(MultichainProduct, { id: 'p1' })), calls };
+  const view = render(React.createElement(MultichainProduct, { id: 'p1' }));
+  // Payment opens as a popup from "Buy now".
+  const open = view.queryByRole('button', { name: /^Buy now/ });
+  if (open && !open.disabled) fireEvent.click(open);
+  return { view, calls };
 }
-const buyButton = view => view.getByRole('button', { name: /^Buy / });
+const buyButton = view => view.getByRole('button', { name: /^Buy (\d|shares)/ });
 
 test('checkout starts at the project minimum and disables smaller presets and decrements', () => {
   // The quantity is picked in the block calculator above (mocked here); checkout starts at the minimum.
@@ -276,7 +280,7 @@ test('Change reveals one input; an invalid code blocks buying and an empty one b
 
 test('a Coming soon project shows the coming-soon treatment and no buy button', () => {
   const { view } = checkout({ project: { listingStatus: 'COMING_SOON' } });
-  assert.equal(view.queryByRole('button', { name: /^Buy / }), null);
+  assert.equal(view.queryByRole('button', { name: /^Buy (\d|shares)/ }), null);
   assert.ok(view.getByText('Coming soon'));
   assert.ok(view.getByText(COMING_SOON_NOTICE));
   assert.equal(view.queryByRole('button', { name: 'Add a referral code' }), null);
@@ -470,7 +474,7 @@ test('with the flag off, portal notices and the minimum appear only when the bac
   cleanup();
   const soon = checkout({ portal: false, project: { listingStatus: 'COMING_SOON' } });
   assert.ok(soon.view.getByText(COMING_SOON_NOTICE));
-  assert.equal(soon.view.queryByRole('button', { name: /^Buy / }), null);
+  assert.equal(soon.view.queryByRole('button', { name: /^Buy (\d|shares)/ }), null);
   cleanup();
   const minimum = checkout({ portal: false });
   assert.match(buyButton(minimum.view).textContent, /Buy 4 shares/);

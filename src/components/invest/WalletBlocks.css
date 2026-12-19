@@ -150,3 +150,20 @@
   .iv-wb-addr { flex-direction:column; align-items:center; }
   .iv-wb-addr > div { width:100%; }
 }
+.iv-wb-row { flex-wrap:wrap; }
+.iv-wb-row-acts { display:flex; gap:6px; margin-left:8px; }
+.iv-wb-row-acts button { padding:6px 10px; border-radius:999px; border:1px solid #dbe2ec; background:#fff; color:#0f172a; font-size:12px; font-weight:700; }
+.iv-wb-row-acts button:first-child { background:var(--iv-accent); border-color:var(--iv-accent); color:#fff; }
+.iv-wb-modal { display:grid; gap:12px; min-width:0; }
+.iv-wb-qr-box { display:grid; justify-items:center; gap:8px; padding:14px; border-radius:16px; background:#f5f7fb; }
+.iv-wb-qr-box .iv-wb-qr { width:200px; height:200px; flex-basis:auto; }
+.iv-wb-qr-tag { display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:700; color:#0f172a; }
+.iv-wb-qr-tag .iv-wb-logo, .iv-wb-qr-tag .iv-wb-mark { width:20px; height:20px; font-size:8px; }
+.iv-wb-code { display:block; padding:10px; border-radius:10px; background:#fff; border:1px solid #e2e8f0; font-size:13px; word-break:break-all; }
+.iv-wb-amount { display:flex; gap:8px; }
+.iv-wb-amount input { flex:1; min-width:0; }
+.iv-wb-amount button { padding:0 14px; border-radius:10px; border:1px solid #dbe2ec; background:#fff; font-weight:700; }
+.iv-button.is-disabled { opacity:.5; pointer-events:auto; cursor:not-allowed; }
+@media (max-width: 640px) {
+  .iv-wb-row-acts { width:100%; margin:8px 0 0 42px; }
+}

@@ -252,3 +252,34 @@
 .ps-cards .ps-view { align-self:center; display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; font-size:13px; font-weight:700; color:var(--c); text-decoration:none; transition:gap .2s, background .2s; }
 .ps-cards .ps-view:hover { gap:9px; background:var(--soft); }
 .ps-cards .ps-view:focus-visible { outline:2px solid var(--c); outline-offset:2px; }
+
+/* Phones: the two project cards side by side, compact */
+@media (max-width:760px) {
+  .ps-cards { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:10px; }
+  .ps-cards .ps-card { border-radius:16px; }
+  .ps-cards .ps-media { aspect-ratio:4/3; }
+  .ps-cards .ps-badge { font-size:9px; padding:3px 7px; max-width:calc(100% - 16px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ps-cards .ps-media-title { left:10px; right:10px; bottom:8px; }
+  .ps-cards .ps-media-title h3 { font-size:17px; }
+  .ps-cards .ps-tag { font-size:8.5px; letter-spacing:.06em; }
+  .ps-cards .ps-body { padding:10px; gap:7px; }
+  .ps-cards .ps-headline { font-size:12px; line-height:1.35; }
+  .ps-cards .ps-desc, .ps-cards .ps-why, .ps-cards .ps-supply-key { display:none; }
+  .ps-cards .ps-facts { grid-template-columns:1fr 1fr !important; gap:6px; }
+  .ps-cards .ps-facts > div:nth-child(n+3) { display:none; }
+  .ps-cards .ps-facts > div { padding:7px; }
+  .ps-cards .ps-facts dt { font-size:10px; }
+  .ps-cards .ps-facts dd { font-size:12px; }
+  .ps-cards .ps-label { font-size:12px; }
+  .ps-cards .ps-picks { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:6px; }
+  .ps-cards .ps-picks button { padding:7px 4px; font-size:14px; }
+  .ps-cards .ps-picks small { font-size:9.5px; }
+  .ps-cards .ps-stepper { flex-wrap:wrap; gap:6px; padding:6px; }
+  .ps-cards .ps-stepper input { width:42px; }
+  .ps-cards .ps-stepper button { width:30px; height:30px; }
+  .ps-cards .ps-pay { width:100%; text-align:left; }
+  .ps-cards .ps-pay b { font-size:15px; }
+  .ps-cards .ps-actions { grid-template-columns:1fr !important; display:grid; gap:6px; }
+  .ps-cards .ps-cart-btn, .ps-cards .ps-buy-btn { min-height:38px; font-size:13px; padding:0 8px; }
+  .ps-cards .ps-more { font-size:12px; }
+}

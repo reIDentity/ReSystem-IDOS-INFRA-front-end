@@ -3,7 +3,7 @@ import { DashboardProjectStory } from "./PublicProject";
 import { DEMO_MODE } from "@/lib/demo";
 import { demoApprove } from "@/lib/platform/demo-engine";
 import { TokenLogo } from "./WalletBlocks";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type {
   ChainsResponse,
   MultichainPortfolioResponse,
@@ -63,6 +63,10 @@ const validAtomic = (v: string | null | undefined): v is string => typeof v === 
 const count = (v: string | null | undefined) => (validAtomic(v) ? units(v, 0) : "—");
 const NO_REVENUE = { data: undefined as RewardView | undefined, isLoading: false, error: undefined, mutate: () => undefined };
 const noSubscribe = () => () => undefined;
+/** Payment opens as a popup (exchange-style); a Coming soon project shows its notice in place. */
+function PayFrame({ modal, title, onClose, children }: { modal: boolean; title: string; onClose: () => void; children: ReactNode }) {
+  return modal ? <Modal title={title} onClose={onClose}>{children}</Modal> : <>{children}</>;
+}
 /** Puts the chosen blocks in the shared cart (same store as the home page cards); payment happens in the cart. */
 function addToCart(id: string, quantity: number) {
   try { const cart = JSON.parse(window.localStorage.getItem(CART_STORE) || "{}"); window.localStorage.setItem(CART_STORE, JSON.stringify({ ...(cart && typeof cart === "object" ? cart : {}), [id]: quantity })); } catch { /* storage may be unavailable */ }
@@ -118,6 +122,7 @@ export function MultichainProduct({ id }: { id: string }) {
   const asset: Asset = pay?.asset ?? "USDT";
   const [command, setCommand] = useState<Command | null>(null);
   const [added, setAdded] = useState(0);
+  const [paying, setPaying] = useState(false);
   const p = project.error ? undefined : project.data;
   const s = supply.error ? undefined : supply.data;
   const current = s?.phases.find((ph) => ph.status === "ACTIVE");
@@ -165,10 +170,10 @@ export function MultichainProduct({ id }: { id: string }) {
               <div className="es-buy-wrap">
               <div className="es-cart-actions">{comingSoon ? null : <div className="es-cart-buttons">
                 <button type="button" className="iv-button iv-full" disabled={!minimumOk || saleLimit === 0n} onClick={() => { addToCart(id, Number(quantity)); setAdded(Number(quantity)); }}>{added === Number(quantity) ? `✓ In cart · ${quantity}` : "Add to cart"}</button>
-                {added ? <Link className="iv-button iv-full" href="/invest/cart">Go to cart →</Link> : null}
-              </div>}</div>
+                <button type="button" className="iv-button iv-primary iv-full" disabled={!minimumOk || saleLimit === 0n} onClick={() => setPaying(true)}>Buy now →</button>
+              </div>}{added && !comingSoon ? <Link className="es-go-cart" href="/invest/cart">Go to cart →</Link> : null}</div>
+              {comingSoon || paying ? <PayFrame modal={!comingSoon} title={`Pay for ${p?.title ?? "this project"}`} onClose={() => setPaying(false)}>
               <div className="iv-order-summary iv-dashboard-buy es-pay-card">
-                {comingSoon ? null : <p className="es-pay-title">Or pay for this project now</p>}
                 {comingSoon ? null : <>
                 {!valid ? <p className="iv-form-error" role="alert">Enter a whole share quantity greater than zero.</p> : !minimumOk ? <p className="iv-form-error" role="alert">{phaseRemaining !== null && phaseRemaining < BigInt(minBlocks) ? `Only ${units(String(phaseRemaining), 0)} shares remain in this phase, so this purchase must be exactly ${units(String(phaseRemaining), 0)}.` : `The minimum purchase for this project is ${minBlocks} ${minBlocks === 1 ? "share" : "shares"}.`}</p> : saleLimit !== null && saleLimit > 0n && !allowed ? <p className="iv-form-error">Choose up to {units(String(saleLimit), 0)} shares.</p> : null}
                 </>}
@@ -225,6 +230,7 @@ export function MultichainProduct({ id }: { id: string }) {
                 <small>Returns depend on future revenue. Review the exact transaction before signing.</small>
                 </div>
               </div>
+              </PayFrame> : null}
               </div>
         ) }} />
 
