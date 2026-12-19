@@ -56,11 +56,12 @@ export function Compare() {
             </table>
           </div>
           <ul className="comparison-cards" aria-label="Equity compared with Product Incomes">
+            <li className="comparison-head" aria-hidden="true"><span className="comparison-tag comparison-tag-a">Equity</span><span className="comparison-tag">Product Incomes</span></li>
             {rows.map(([label, a, b]) => (
               <li key={label}>
                 <p>{label}</p>
-                <div><span className="comparison-tag comparison-tag-a">Equity</span><b>{a}</b></div>
-                <div><span className="comparison-tag">Product Incomes</span><b>{b}</b></div>
+                <div><span className="sr-only">Equity: </span><b>{a}</b></div>
+                <div><span className="sr-only">Product Incomes: </span><b>{b}</b></div>
               </li>
             ))}
           </ul>

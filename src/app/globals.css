@@ -1064,3 +1064,14 @@ button:active > .faq-icon img {
   .product-grid .product-stats dt { font-size:9.5px !important; white-space:normal !important; line-height:1.2; }
   .product-grid .product-stats dd { margin-top:2px; font-size:12px !important; white-space:nowrap; }
 }
+/* What you can expect on phones: one compact two-column comparison */
+@media (max-width:767px) {
+  .comparison-cards { gap:0 !important; border:1px solid #eef1f6; border-radius:16px; overflow:hidden; background:#fff; }
+  .comparison-cards li { grid-template-columns:1fr 1fr !important; gap:0 !important; padding:0 !important; border-radius:0 !important; border:0 !important; border-top:1px solid #eef1f6 !important; background:#fff !important; }
+  .comparison-cards li.comparison-head { position:sticky; top:0; border-top:0 !important; background:#f7f9fc !important; }
+  .comparison-cards li.comparison-head span { margin:10px 12px; justify-self:start; }
+  .comparison-cards p { grid-column:1 / -1; padding:10px 12px 0; font-size:10.5px !important; }
+  .comparison-cards li > div { padding:4px 12px 12px !important; border-radius:0 !important; background:transparent !important; }
+  .comparison-cards li > div:first-of-type { background:linear-gradient(#eaf5ff,#eaf5ff) left bottom / 100% calc(100% - 0px) no-repeat !important; }
+  .comparison-cards b { font-size:13px !important; line-height:1.35 !important; }
+}
