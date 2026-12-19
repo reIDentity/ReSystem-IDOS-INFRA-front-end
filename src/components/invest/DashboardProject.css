@@ -109,3 +109,6 @@
 /* Project brief: section headings inside the dark card stay readable */
 #product > h3 { margin:22px 0 10px; color:#fff !important; font-size:20px; font-weight:700; }
 .es-cart-buttons .iv-button:not(.iv-primary) { min-height:52px; border-radius:16px; border:1.5px solid var(--iv-accent); background:#fff; color:var(--iv-accent); font-size:16px; font-weight:700; }
+/* Six block options: one row of 6 on desktop, 3 + 3 on tablets and phones */
+[role="group"][aria-label="Choose number of blocks"] { display:grid !important; grid-template-columns:repeat(6,minmax(0,1fr)) !important; gap:10px; }
+@media (max-width:900px) { [role="group"][aria-label="Choose number of blocks"] { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:8px; } }
