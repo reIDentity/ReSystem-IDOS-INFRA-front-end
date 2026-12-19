@@ -37,6 +37,25 @@ export function announceCart(title: string, quantity: number) {
   try { window.dispatchEvent(new CustomEvent("es-cart-added", { detail: { title, quantity } })); } catch { /* events unavailable */ }
 }
 
+/** Hides the header while scrolling down and brings it back as soon as you scroll up. */
+function useHideOnScroll() {
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY; let ticking = false;
+    const on = () => {
+      if (ticking) return; ticking = true;
+      window.requestAnimationFrame(() => {
+        const y = window.scrollY; const d = y - last;
+        if (y < 80) setHidden(false); else if (d > 6) setHidden(true); else if (d < -6) setHidden(false);
+        if (Math.abs(d) > 6) last = y; ticking = false;
+      });
+    };
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+  return hidden;
+}
+
 function CartToast() {
   const [added, setAdded] = useState<{ title: string; quantity: number; at: number } | null>(null);
   useEffect(() => {
@@ -83,11 +102,14 @@ export function InvestorShell({ title, subtitle, children, page = "" }: { title:
   const site = SITE_PAGES.includes(page) || path.includes("/products/");
   const nav = site ? [["Home", "home"], ["Projects", "explore"], ["Wallet", "wallet"], ["Support", "support"], ["My dashboard", "portfolio"]] : [["Portfolio", "portfolio"], ["Projects", "projects"], ["My dividends", "earnings"], ["Project updates", "updates"], ["Wallet", "holdings"], ["Support", "help"], ["← Exclusive Seed", "home"]];
   const active = path.includes("/products/") ? "explore" : page === "cart" ? "" : ["deposit", "withdraw", "marketplace", "activity"].includes(page) ? "wallet" : page;
+  const headerHidden = useHideOnScroll() && !account && !notifications;
+  // On phones the tab bar scrolls sideways: keep the current tab in view.
+  useEffect(() => { try { document.querySelector<HTMLElement>('.iv-header > nav a[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "center" }); } catch { /* older browsers */ } }, [active]);
   const cart = useSWR(CART_COUNT_KEY, readCartCount, { revalidateOnFocus: true });
   const cartCount = cart.data ?? 0;
   async function logout() { try { if (platform.live) { await api("auth/logout", { method: "POST" }); router.replace("/invest"); router.refresh(); } else { const form = document.createElement("form"); form.method = "post"; form.action = "/api/auth/reid/logout"; document.body.append(form); form.submit(); } } catch { platform.notify("Sign out could not be confirmed. Please retry."); } }
   return <div className={`investor-app iv-${page}`} onPointerOver={event => warmLink(event.target)} onFocusCapture={event => warmLink(event.target)}><div className="iv-frame">
-    <header className={`iv-header ${site ? "iv-site-header" : "iv-dash-header"}`}><Link href={site ? "/invest/home" : "/invest/portfolio"} aria-label={site ? "Exclusive Seed home" : "My dashboard"}><InvestorLogo label={site ? undefined : "My dashboard"} /></Link><nav aria-label={site ? "Exclusive Seed navigation" : "My dashboard navigation"}>{nav.map(([label, slug]) => <Link key={slug} href={`/invest/${slug}`} prefetch={true} aria-label={SHORT_TAB[label] ? label : undefined} aria-current={active === slug ? "page" : undefined}>{SHORT_TAB[label] ? <><span className="iv-tab-long">{label}</span><span className="iv-tab-short" aria-hidden="true">{SHORT_TAB[label]}</span></> : label}</Link>)}</nav><div className="iv-account-area" ref={accountArea}>
+    <header className={`iv-header ${site ? "iv-site-header" : "iv-dash-header"}${headerHidden ? " iv-header-hidden" : ""}`}><Link href={site ? "/invest/home" : "/invest/portfolio"} aria-label={site ? "Exclusive Seed home" : "My dashboard"}><InvestorLogo label={site ? undefined : "My dashboard"} /></Link><nav aria-label={site ? "Exclusive Seed navigation" : "My dashboard navigation"}>{nav.map(([label, slug]) => <Link key={slug} href={`/invest/${slug}`} prefetch={true} aria-label={SHORT_TAB[label] ? label : undefined} aria-current={active === slug ? "page" : undefined}>{SHORT_TAB[label] ? <><span className="iv-tab-long">{label}</span><span className="iv-tab-short" aria-hidden="true">{SHORT_TAB[label]}</span></> : label}</Link>)}</nav><div className="iv-account-area" ref={accountArea}>
       <CartToast /><Link key={cartCount} className={`iv-cart-link${cartCount ? " iv-cart-bump" : ""}`} href="/invest/cart" aria-label={`Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}><ShoppingCart size={18} strokeWidth={2} aria-hidden="true" />{cartCount ? <b>{cartCount}</b> : null}</Link>
       <button className="iv-notification" aria-label="Notifications" aria-expanded={notifications} onClick={() => { setNotifications(!notifications); setAccount(false); }}><Asset name="5bcd1" width={18} />{updates.data?.items.some(n => !n.readAt) ? <i /> : null}</button>
       <button className="iv-account" aria-expanded={account} onClick={() => { setAccount(!account); setNotifications(false); }}><span className="iv-avatar">{initials}</span><span><strong>{platform.user.name}</strong><small><Asset name="4489b" width={12} />Connected with reID</small></span><Asset name="6b211" width={14} /></button>
