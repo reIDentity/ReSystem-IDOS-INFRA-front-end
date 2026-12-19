@@ -334,7 +334,7 @@ test('Projects shows the intro and the project block picker; project cards tag o
   const view = render(React.createElement('div', null, React.createElement(ProjectCard, { project: project('p-finance', 'INFRA Global', 'Finance') }), React.createElement(ProjectCard, { project: project('p-identity', 'reID', 'Identity'), ownedQuantity: '12' })));
   assert.ok(view.getByText('INFRA Global'));
   assert.ok(view.getByText(/You own 12/));
-  assert.ok(view.getByText(/Public sale open/));
+  assert.ok(view.getByText(/Private Seed/));
   assert.ok(view.getByText(/Sales not started/));
   assert.ok(view.getByText('reID'));
   assert.ok(view.getAllByText('View project and buy blocks →').length >= 2);

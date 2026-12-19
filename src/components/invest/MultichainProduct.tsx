@@ -17,7 +17,7 @@ import Link from "next/link";
 import { mutate as revalidate } from "swr";
 import { CART_COUNT_KEY, CART_STORE } from "./InvestorUI";
 import { api, PlatformError } from "@/lib/platform/client";
-import { percentage, safeApproval, units, validWhole } from "@/lib/platform/money";
+import { percentage, safeApproval, shortDisplay, units, validWhole } from "@/lib/platform/money";
 import { publicIpfsUrl } from "@/lib/platform/media";
 import { useActionFeedback } from "../ActionFeedback";
 import { usePlatform, useResource } from "./PlatformProvider";
@@ -218,13 +218,13 @@ export function MultichainProduct({ id }: { id: string }) {
                 <div className="iv-order-total">
                   <span>TOTAL</span>
                   <div>
-                    <strong aria-live="polite" aria-busy={quote.isLoading}>{q ? `${q.costDisplay} ${q.symbol}` : quote.isLoading ? "Loading…" : "—"}</strong>
+                    <strong aria-live="polite" aria-busy={quote.isLoading}>{q ? `${shortDisplay(q.costDisplay)} ${q.symbol}` : quote.isLoading ? "Loading…" : "—"}</strong>
                     <small>{q ? (q.symbol === "USDT" ? `Plus a small network fee in ${chain?.nativeSymbol}` : `${units(q.usdMicros, 6)} USDT at today's rate · plus a small network fee`) : saleLimit === 0n ? "Not on sale right now" : "Choose how many shares"}</small>
                   </div>
                 </div>
                 <DataState error={quote.error} onRetry={() => void quote.mutate()} />
                 </>}
-                {comingSoon ? <Tag tone="neutral">{COMING_SOON_LABEL}</Tag> : <button className="iv-button iv-primary iv-full" disabled={!canBuy} onClick={() => chain && q && setCommand({ type: "BUY", projectId: id, chainId: chain.chainId, asset, quantity, amountAtomic: q.costAtomic, ...(referralCode ? { referralCode } : {}) })}>{q && valid ? `Buy ${count(quantity)} ${quantity === "1" ? "share" : "shares"} · ${q.costDisplay} ${q.symbol}` : "Buy shares"}</button>}
+                {comingSoon ? <Tag tone="neutral">{COMING_SOON_LABEL}</Tag> : <button className="iv-button iv-primary iv-full" disabled={!canBuy} onClick={() => chain && q && setCommand({ type: "BUY", projectId: id, chainId: chain.chainId, asset, quantity, amountAtomic: q.costAtomic, ...(referralCode ? { referralCode } : {}) })}>{q && valid ? `Buy ${count(quantity)} ${quantity === "1" ? "share" : "shares"} · ${shortDisplay(q.costDisplay)} ${q.symbol}` : "Buy shares"}</button>}
                 <p className="iv-muted">{notice === "coming_soon" ? COMING_SOON_NOTICE : saleLimit === 0n ? (current && !anyOpen ? "Sales haven't opened yet." : "There are no shares on sale now.") : notice === "kyc" ? KYC_NOTICE : notice === "hni" ? <>{HNI_NOTICE} <Link className="iv-text-link" href="/invest/support">Contact support</Link> to join the waitlist.</> : "You'll approve the payment in your reID app. The first USDT payment on a network asks you to approve twice."}</p>
                 <small>Returns depend on future revenue. Review the exact transaction before signing.</small>
                 </div>

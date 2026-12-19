@@ -76,8 +76,8 @@ export function multichainSaleLimit(supply: ProjectSupplyResponse, now: number) 
 export type SaleStage = "not_started" | "presale" | "public" | "sold_out" | "closed";
 export const SALE_STAGE_LABELS: Record<SaleStage, string> = {
   not_started: "Sales not started",
-  presale: "Pre-sale open",
-  public: "Public sale open",
+  presale: "Private Seed",
+  public: "Private Seed",
   sold_out: "Sold out",
   closed: "Sales closed",
 };

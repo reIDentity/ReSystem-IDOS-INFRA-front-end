@@ -23,7 +23,7 @@ function ProductCard({ row, publicPath }: { row: LandingProject; publicPath?: st
   const publicArtwork = image ? projectArtworkUrl(project.id, image.cid) : null;
   const artwork = PROJECT_PICTURE[project.id] ?? (publicArtwork && publicArtwork !== failedArtwork ? publicArtwork : product?.image);
   const badge = project.deploymentMode === "MULTICHAIN" ? stats.stage ?? "Checking sales…" : "INFRA · coming soon";
-  const live = stats.stage === "Pre-sale open" || stats.stage === "Public sale open";
+  const live = stats.stage === "Private Seed";
   return (
     <a
       href={publicPath ?? publicProjectPath(project.id, project.title)}

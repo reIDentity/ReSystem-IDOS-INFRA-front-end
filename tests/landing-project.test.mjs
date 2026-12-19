@@ -172,8 +172,8 @@ test('every multichain project gets a sale stage: not started, pre-sale, public,
   const stage = (s) => SALE_STAGE_LABELS[saleStage(s, now)];
   assert.equal(stage(supply([phase(1, 'DRAFT', true, '300'), phase(2, 'DRAFT', false, '400')], false)), 'Sales not started');
   assert.equal(stage(supply([phase(1, 'ACTIVE', true, '300'), phase(2, 'DRAFT', false, '400')], false)), 'Sales not started');
-  assert.equal(stage(supply([phase(1, 'ACTIVE', true, '300'), phase(2, 'DRAFT', false, '400')], true)), 'Pre-sale open');
-  assert.equal(stage(supply([phase(1, 'CLOSED', true, '0'), phase(2, 'ACTIVE', false, '400')], true)), 'Public sale open');
+  assert.equal(stage(supply([phase(1, 'ACTIVE', true, '300'), phase(2, 'DRAFT', false, '400')], true)), 'Private Seed');
+  assert.equal(stage(supply([phase(1, 'CLOSED', true, '0'), phase(2, 'ACTIVE', false, '400')], true)), 'Private Seed');
   assert.equal(stage(supply([phase(1, 'ACTIVE', false, '400', { startsAt: '2026-12-01T00:00:00Z' })], true)), 'Sales not started');
   assert.equal(stage(supply([phase(1, 'DRAFT', true, '300'), phase(2, 'ACTIVE', false, '0', { sold: '400' })], true, '400', '300')), 'Sold out');
   assert.equal(stage(supply([phase(1, 'ACTIVE', false, '0', { reserved: '20' })], true)), 'Sold out');

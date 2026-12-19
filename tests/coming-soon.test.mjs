@@ -43,7 +43,7 @@ test('landing data shows a Coming soon stage and never counts the project as ope
   const open = verifiedLandingProject(project(live, 'Live', 'LIVE'), supply(live), null, now);
   const legacy = verifiedLandingProject(project(old, 'Old'), supply(old), null, now);
   const closed = verifiedLandingProject(project(soon, 'Soon', 'COMING_SOON'), supply(soon), null, now);
-  assert.equal(open.stats.stage, 'Public sale open'); assert.equal(open.stats.sale, 'Open');
+  assert.equal(open.stats.stage, 'Private Seed'); assert.equal(open.stats.sale, 'Open');
   assert.deepEqual(plain(legacy.stats), plain(open.stats));
   assert.equal(closed.stats.stage, COMING_SOON_LABEL); assert.equal(closed.stats.sale, 'Closed');
   assert.equal(closed.stats.sold, open.stats.sold);
@@ -77,7 +77,7 @@ test('a landing card for a Coming soon project uses the INFRA coming-soon badge;
   const { verifiedLandingProject } = clientRenderer().load('src/lib/platform/landing-data.ts');
   const page = landingCards([verifiedLandingProject(project(live, 'Live', 'LIVE'), supply(live), null, now), verifiedLandingProject(project(soon, 'Soon', 'COMING_SOON'), supply(soon), null, now)]);
   const [liveBadge, soonBadge] = [...page.querySelectorAll('.product-badge')];
-  assert.equal(liveBadge.textContent, 'Public sale open'); assert.match(liveBadge.className, /text-forest/); assert.ok(liveBadge.querySelector('span'));
+  assert.equal(liveBadge.textContent, 'Private Seed'); assert.match(liveBadge.className, /text-forest/); assert.ok(liveBadge.querySelector('span'));
   assert.equal(soonBadge.textContent, COMING_SOON_LABEL); assert.equal(soonBadge.getAttribute('aria-label'), 'Sale status: Coming soon');
   assert.match(soonBadge.className, /text-ink-soft/); assert.equal(soonBadge.querySelector('span'), null);
   // Same classes as the existing INFRA · coming soon badge.
@@ -104,7 +104,7 @@ function explore(items) {
 test('A project card shows Coming soon like the INFRA card, without sale figures, while Live cards keep theirs', () => {
   const { page, requested } = explore([project(live, 'Live', 'LIVE'), project(soon, 'Soon', 'COMING_SOON'), { ...project(old, 'Infra'), deploymentMode: 'INFRA' }]);
   const [liveCard, soonCard, infraCard] = [...page.querySelectorAll('.iv-explore-card')];
-  assert.equal(liveCard.querySelector('.iv-tag').textContent, 'Public sale open');
+  assert.equal(liveCard.querySelector('.iv-tag').textContent, 'Private Seed');
   assert.match(liveCard.textContent, /25 USDT/); assert.match(liveCard.textContent, /3,963 blocks remaining/);
   assert.equal(soonCard.querySelector('.iv-tag').className, 'iv-tag iv-tag-neutral');
   assert.equal(soonCard.querySelector('.iv-tag').textContent, COMING_SOON_LABEL);

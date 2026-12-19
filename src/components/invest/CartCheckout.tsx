@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { ChainsResponse, MultichainQuoteResponse, MultichainWalletResponse, ProjectSupplyResponse } from "@/lib/platform/api.generated";
-import { units } from "@/lib/platform/money";
+import { shortDisplay, units } from "@/lib/platform/money";
 import { isOpen } from "@/lib/platform/multichain-view";
 import { useResource } from "./PlatformProvider";
 import { MultichainReview, type Command } from "./MultichainProduct";
@@ -59,8 +59,8 @@ export function CartItemCheckout({ id, title, tone, quantity, onPaid }: { id: st
       </div>
       {pay?.enough === false ? <p className="ps-co-warn">Not enough {pay.symbol} on {pay.network}. <Link href={`/invest/deposit?network=${pay.networkKey}${pay.asset === "NATIVE" ? "&asset=fee" : ""}`}>Add money</Link></p> : null}
       <div className="ps-co-foot">
-        <div><small>Total</small><b>{q ? `${q.costDisplay} ${q.symbol}` : quote.isLoading ? "Loading…" : "—"}</b>{q && q.symbol !== "USDT" ? <small>≈ {units(q.usdMicros, 6)} USDT · plus network fee</small> : <small>Plus a small network fee</small>}</div>
-        <button type="button" className="ps-buy-btn" disabled={!canPay} onClick={() => pay && q && setCommand({ type: "BUY", projectId: id, chainId: pay.chainId, asset: pay.asset, quantity: String(quantity), amountAtomic: q.costAtomic })}>{q ? `Pay ${q.costDisplay} ${q.symbol}` : "Pay"}</button>
+        <div><small>Total</small><b>{q ? `${shortDisplay(q.costDisplay)} ${q.symbol}` : quote.isLoading ? "Loading…" : "—"}</b>{q && q.symbol !== "USDT" ? <small>≈ {units(q.usdMicros, 6)} USDT · plus network fee</small> : <small>Plus a small network fee</small>}</div>
+        <button type="button" className="ps-buy-btn" disabled={!canPay} onClick={() => pay && q && setCommand({ type: "BUY", projectId: id, chainId: pay.chainId, asset: pay.asset, quantity: String(quantity), amountAtomic: q.costAtomic })}>{q ? `Pay ${shortDisplay(q.costDisplay)} ${q.symbol}` : "Pay"}</button>
       </div>
       {command ? <MultichainReview command={command} network={pay?.network ?? ""} onClose={() => { setCommand(null); void supply.mutate(); void wallet.mutate(); onPaid(); }} /> : null}
     </div>

@@ -40,3 +40,8 @@ export function expiryTimestamp(value: string, nowMilliseconds = Date.now()): nu
   if (!Number.isSafeInteger(until) || until <= nowMilliseconds / 1000 || until > nowMilliseconds / 1000 + 365 * 86400) throw new Error("Choose an expiry within the next year.");
   return until;
 }
+/** Shortens a display amount to at most `max` decimals (for long native-coin quotes such as 13.323659389222346811 BNB). Payment still uses the exact atomic amount. */
+export function shortDisplay(value: string, max = 6): string {
+  const m = /^([^.]*)\.(\d+)$/.exec(value); if (!m || m[2].length <= max) return value;
+  const fraction = m[2].slice(0, max).replace(/0+$/, ""); return fraction ? `${m[1]}.${fraction}` : m[1];
+}

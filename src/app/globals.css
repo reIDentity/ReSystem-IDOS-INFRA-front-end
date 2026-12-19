@@ -1064,6 +1064,13 @@ button:active > .faq-icon img {
   .product-grid .product-stats dt { font-size:9.5px !important; white-space:normal !important; line-height:1.2; }
   .product-grid .product-stats dd { margin-top:2px; font-size:12px !important; white-space:nowrap; }
 }
+/* Phones with two cards per row: three columns are too narrow and the values overlap, so stack label and value in rows */
+@media (max-width:640px) {
+  .product-grid .product-stats { grid-template-columns:1fr !important; gap:3px !important; padding:7px 8px !important; }
+  .product-grid .product-stats > div { display:flex !important; justify-content:space-between; align-items:baseline; gap:4px; min-width:0; }
+  .product-grid .product-stats dt { font-size:10px !important; white-space:nowrap !important; overflow:hidden; text-overflow:ellipsis; }
+  .product-grid .product-stats dd { margin-top:0; font-size:11.5px !important; white-space:nowrap; }
+}
 /* What you can expect on phones: one compact two-column comparison */
 @media (max-width:767px) {
   .comparison-cards { gap:0 !important; border:1px solid #eef1f6; border-radius:16px; overflow:hidden; background:#fff; }
