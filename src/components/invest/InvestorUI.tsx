@@ -1,4 +1,5 @@
 "use client";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { useActionFeedback, useFeedbackMessage } from "../ActionFeedback";
 import Link from "next/link";
@@ -65,12 +66,13 @@ function CartToast() {
   }, []);
   useEffect(() => { if (!added) return; const t = window.setTimeout(() => setAdded(null), 6000); return () => window.clearTimeout(t); }, [added]);
   if (!added) return null;
-  return <div className="iv-cart-toast" role="status" key={added.at}>
+  // Rendered on <body>: the header slides (transform), which would otherwise trap a fixed-position card inside it.
+  return createPortal(<div className="iv-cart-toast" role="status" key={added.at}>
     <span className="iv-cart-toast-ok" aria-hidden="true">✓</span>
     <div><strong>Added to your cart</strong><small>{added.quantity} {added.quantity === 1 ? "block" : "blocks"} of {added.title}. Nothing is charged until you pay and approve.</small></div>
     <div className="iv-cart-toast-actions"><Link className="iv-button" href="/invest/cart" onClick={() => setAdded(null)}>View cart</Link><Link className="iv-button iv-primary" href="/invest/cart" onClick={() => setAdded(null)}>Checkout →</Link></div>
     <button type="button" className="iv-cart-toast-x" aria-label="Close" onClick={() => setAdded(null)}>×</button>
-  </div>;
+  </div>, document.body);
 }
 
 export function InvestorShell({ title, subtitle, children, page = "" }: { title: string; subtitle: string; children: ReactNode; page?: string; liveData?: boolean; networkBlock?: number | string | null }) {

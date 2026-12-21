@@ -140,3 +140,8 @@
   .ec-qty span { min-width:40px; }
   .ec-line { grid-column:3; grid-row:2; align-self:center; min-width:0; }
 }
+
+/* Payment pop-up from the cart: one clean sheet (no card inside a card, no repeated project line). */
+.iv-modal .ps-co { border:0; border-left:0; padding:0; background:none; box-shadow:none; }
+.iv-modal .ec-pay-head + .ec-pay-hint + .ps-co .ps-co-head { display:none; }
+.iv-modal .ec-pay-hint { display:none; }

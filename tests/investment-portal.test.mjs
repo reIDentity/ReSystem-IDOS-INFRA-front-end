@@ -236,7 +236,7 @@ test('checkout starts at the project minimum and disables smaller presets and de
   // The quantity is picked in the block calculator above (mocked here); checkout starts at the minimum.
   const { view } = checkout();
   assert.match(buyButton(view).textContent, /Buy 4 shares · 100 USDT/);
-  assert.equal(view.getByRole('button', { name: 'Add to cart' }).disabled, false);
+  assert.ok(view.getByRole('button', { name: '✓ In cart · 4' })); // Buy now also puts the blocks in the cart
   assert.equal(view.queryByText(/Referral code/), null);
   assert.ok(view.getByRole('button', { name: 'Add a referral code' }));
 });

@@ -169,7 +169,7 @@ export function MultichainProduct({ id }: { id: string }) {
               <div className="es-buy-wrap">
               <div className="es-cart-actions">{comingSoon ? null : <div className="es-cart-buttons">
                 <button type="button" className="iv-button iv-full" disabled={!minimumOk || saleLimit === 0n} onClick={() => { addToCart(id, Number(quantity)); setAdded(Number(quantity)); announceCart(p?.title ?? "this project", Number(quantity)); }}>{added === Number(quantity) ? `✓ In cart · ${quantity}` : "Add to cart"}</button>
-                <button type="button" className="iv-button iv-primary iv-full" disabled={!minimumOk || saleLimit === 0n} onClick={() => setPaying(true)}>Buy now →</button>
+                <button type="button" className="iv-button iv-primary iv-full" disabled={!minimumOk || saleLimit === 0n} onClick={() => { addToCart(id, Number(quantity)); setAdded(Number(quantity)); setPaying(true); }}>Buy now →</button>
               </div>}{added && !comingSoon ? <Link className="es-go-cart" href="/invest/cart">Go to cart →</Link> : null}</div>
               {comingSoon || paying ? <PayFrame modal={!comingSoon} title={`Pay for ${p?.title ?? "this project"}`} onClose={() => setPaying(false)}>
               <div className="iv-order-summary iv-dashboard-buy es-pay-card">
