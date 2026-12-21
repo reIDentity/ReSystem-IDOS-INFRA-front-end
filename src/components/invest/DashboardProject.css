@@ -99,8 +99,8 @@
 .es-pp-nav { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:5px; border-radius:999px; background:#f3f4f7; }
 .es-pp-nav a, .es-pp-nav button { border:0; background:transparent; cursor:pointer; padding:9px 16px; border-radius:999px; color:#475569; font-size:14px; font-weight:600; white-space:nowrap; }
 .es-pp-nav a:hover, .es-pp-nav button:hover { background:#e8edf5; }
-.es-pp-nav button[aria-selected="true"]:not(.es-pp-nav-cta) { background:#fff; color:#0f172a; box-shadow:0 1px 3px rgba(15,23,42,.12); }
-.es-pp-nav .es-pp-nav-cta[aria-selected="true"] { box-shadow:0 0 0 2px #fff inset; }
+.es-pp-nav button[aria-pressed="true"]:not(.es-pp-nav-cta) { background:#fff; color:#0f172a; box-shadow:0 1px 3px rgba(15,23,42,.12); }
+.es-pp-nav .es-pp-nav-cta[aria-pressed="true"] { box-shadow:0 0 0 2px #fff inset; }
 .es-pp-next { display:flex; justify-content:center; margin:8px 0 4px; }
 .es-pp-next .iv-button { display:inline-flex; gap:6px; min-height:46px; padding:0 26px; }
 .es-pp-nav .es-pp-nav-cta { display:inline-flex; gap:6px; background:var(--iv-accent); color:#fff; }
@@ -160,3 +160,4 @@
 @keyframes esSheen { 60%, 100% { transform:translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { .es-alloc-sold, .es-alloc-open, .es-alloc-open:after, .es-alloc-key { animation:none; } }
 .iv-public-project [hidden] { display:none !important; }
+#product, #why-buy, #invest, #documents { scroll-margin-top:24px; }
